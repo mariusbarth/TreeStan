@@ -1,0 +1,22 @@
+Package: TreeStan
+Title: Hierarchical Multinomial Processing Tree Models using Stan
+Version: 0.1
+Description: Estimate and compare hierarchical multinomial processing tree models
+    using Hamiltonian Monte Carlo and Bridge Sampling.
+Authors@R: c(
+    person("Marius", "Barth", email = "marius.barth@uni-koeln.de", role = c("aut"), comment = c(ORCID = "0000-0002-3421-6665"))
+    , person("Frederik", "Aust", email = "frederik.aust@uni-koeln.de", role = c("aut", "cre"), comment = c(ORCID = "0000-0003-4900-788X"))
+  )
+URL: https://github.com/mariusbarth/TreeStan
+BugReports: https://github.com/mariusbarth/TreeStan/issues
+Depends:
+  R (>= 2.11.1)
+Imports:
+  rstan,
+  TreeBUGS
+License: MIT + file LICENSE
+LazyData: yes
+Encoding: UTF-8
+RoxygenNote: 6.1.1
+VignetteBuilder: knitr
+Language: en-US
