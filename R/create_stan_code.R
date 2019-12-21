@@ -1,25 +1,40 @@
 
 
-# create_stan_file <- function() {
 
 
-  model_equations <- TreeBUGS::readEQN(system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS"))
-
+create_frame <- function(
+  eqn_file
+  , restrictions
+) {
+  model_equations <- TreeBUGS::readEQN(eqn_file)
   merged_equations <- TreeBUGS:::mergeBranches(model_equations)
-  theta_frame <- TreeBUGS:::thetaHandling(merged_equations, restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g"))
-  theta_frame$mergedTree$Probability <- paste0("probabilities[n][", seq_len(nrow(theta_frame$mergedTree)), "] = ")
-  theta_frame$mergedTree$codeline <- paste0(theta_frame$mergedTree$Probability, theta_frame$mergedTree$Equation, ";")
-  theta_frame$mergedTree$cat_nr <- seq_len(nrow(theta_frame$mergedTree))
+  model_frame <- TreeBUGS:::thetaHandling(merged_equations, restrictions = restrictions)
+  model_frame$mergedTree$Probability <- paste0( "probabilities[n][", seq_len(nrow(model_frame$mergedTree)), "] = ")
+  model_frame$mergedTree$codeline <- paste0("    ", model_frame$mergedTree$Probability, model_frame$mergedTree$Equation, ";")
+  model_frame$mergedTree$cat_nr <- seq_len(nrow(model_frame$mergedTree))
+  model_frame$cats_by_tree <- split(x = model_frame$mergedTree$cat_nr, f = model_frame$mergedTree$Tree)
+  model_frame
+}
+
+
+
+
+create_stan_code <- function(
+  model_frame
+) {
+
+  if(missing(model_frame) || is.null(model_frame)) stop("model_frame missing or null.")
 
   # this code relies on a correct ordering of categories, should be replaced (todo) ---
-  cats_by_tree <- split(x = theta_frame$mergedTree$cat_nr, f = theta_frame$mergedTree$Tree)
+  cats_by_tree <- model_frame$cats_by_tree
   # cats_by_tree <- unlist(lapply(X = cats_by_tree, FUN = function(x){
   #   paste0(range(x), collapse = ":")
   # }))
 
+  res <- character(length = 10L)
 
 
-cat(
+  res[1] <-
 "// Latent-Trait MPT Model -----------------------------------------------------
 
 data {
@@ -29,13 +44,16 @@ data {
   int<lower=1> n_cats;   // categories
   int<lower=0> y[n_subjs, n_cats];
 "
-, paste0("  int idx", seq_along(cats_by_tree), "[", unlist(lapply(cats_by_tree, length)), "];")
-, sep = "\n"
-, file = "test.stan"
-)
+
+  res[2] <- paste(
+    paste0("  int idx", seq_along(cats_by_tree), "[", unlist(lapply(cats_by_tree, length)), "];")
+    , collapse = "\n"
+  )
 
 
-cat("
+
+  res[3] <-
+"
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
@@ -72,27 +90,20 @@ transformed parameters {
   }
 
   // Data generating model ---------------------------------------------------
-  for(n in 1:n_subjs) {
-"
-  , file = "test.stan"
-  , append = TRUE
-)
+  for(n in 1:n_subjs) {"
 
-
-
-# MPT model equations ----
-cat(
-  theta_frame$mergedTree$codeline
-  , sep = "\n"
-  , file = "test.stan"
-  , append = TRUE
-)
+  # MPT model equations ----
+  res[4] <- paste(
+    model_frame$mergedTree$codeline
+    , collapse = "\n"
+  )
 
 
 
 # Hyperpriors ------------------------------------------------------------------
 
-cat("}
+res[5] <-
+"  }
 }
 
 model {
@@ -117,21 +128,18 @@ model {
   if(show_data) {
     for(s in 1:n_subjs) {
 "
-  , file = "test.stan"
-  , append = TRUE
-)
-cat(
-  paste0(
-    "target += multinomial_lpmf(y[s][idx", seq_along(cats_by_tree),"] | probabilities[s][idx", seq_along(cats_by_tree),"]);"
+
+
+  res[6] <- paste(
+    paste0(
+      "target += multinomial_lpmf(y[s][idx", seq_along(cats_by_tree),"] | probabilities[s][idx", seq_along(cats_by_tree),"]);"
+    )
+    , collapse = "\n"
   )
-  , sep = "\n"
-  , file = "test.stan"
-  , append = TRUE
-)
 
 # closing curly braces ----
-cat(
-    "}
+  res[7] <-
+"    }
   }
 }
 
@@ -139,12 +147,5 @@ generated quantities{
   vector[n_params] means = Phi(mu);
 }
 "
-  , file = "test.stan"
-  , append = TRUE
-)
-
-
-
-
-
-# }
+  paste(res, collapse = "\n")
+}

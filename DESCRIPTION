@@ -12,11 +12,12 @@ BugReports: https://github.com/mariusbarth/TreeStan/issues
 Depends:
   R (>= 2.11.1)
 Imports:
+  methods,
   rstan,
   TreeBUGS
 License: MIT + file LICENSE
 LazyData: yes
 Encoding: UTF-8
-RoxygenNote: 6.1.1
+RoxygenNote: 7.0.2
 VignetteBuilder: knitr
 Language: en-US
