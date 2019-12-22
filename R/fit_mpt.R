@@ -20,7 +20,7 @@ fit_mpt <- function(
     eqn_file = eqn_file
     , restrictions = restrictions
   )
-  print(model_frame)
+  # print(model_frame)
 
   # create a Stan representation of the model frame ----
   stan_code <- create_stan_code(model_frame)

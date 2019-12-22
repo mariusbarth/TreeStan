@@ -13,11 +13,11 @@ Depends:
   R (>= 2.11.1)
 Imports:
   methods,
-  rstan,
-  TreeBUGS
-License: MIT + file LICENSE
+  rstan
+License: GPL-3 LICENSE
 LazyData: yes
 Encoding: UTF-8
+URL: https://github.com/mariusbarth/TreeStan
 RoxygenNote: 7.0.2
 VignetteBuilder: knitr
 Language: en-US

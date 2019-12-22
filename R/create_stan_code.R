@@ -1,23 +1,25 @@
 
 
-
+#' @keywords internal
 
 create_frame <- function(
   eqn_file
   , restrictions
 ) {
-  model_equations <- TreeBUGS::readEQN(eqn_file)
-  merged_equations <- TreeBUGS:::mergeBranches(model_equations)
-  model_frame <- TreeBUGS:::thetaHandling(merged_equations, restrictions = restrictions)
+  model_equations <- readEQN(eqn_file)
+  merged_equations <- mergeBranches(model_equations)
+  model_frame <- thetaHandling(merged_equations, restrictions = restrictions)
+
   model_frame$mergedTree$Probability <- paste0( "probabilities[n][", seq_len(nrow(model_frame$mergedTree)), "] = ")
   model_frame$mergedTree$codeline <- paste0("    ", model_frame$mergedTree$Probability, model_frame$mergedTree$Equation, ";")
   model_frame$mergedTree$cat_nr <- seq_len(nrow(model_frame$mergedTree))
   model_frame$cats_by_tree <- split(x = model_frame$mergedTree$cat_nr, f = model_frame$mergedTree$Tree)
+
   model_frame
 }
 
 
-
+#' @keywords internal
 
 create_stan_code <- function(
   model_frame
@@ -145,6 +147,7 @@ model {
 
 generated quantities{
   vector[n_params] means = Phi(mu);
+  corr_matrix[n_params] correlations = multiply_lower_tri_self_transpose(L_Omega);
 }
 "
   paste(res, collapse = "\n")
