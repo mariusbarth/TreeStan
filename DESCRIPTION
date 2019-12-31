@@ -14,10 +14,13 @@ Depends:
 Imports:
   methods,
   rstan
+Suggests: 
+  knitr,
+  rmarkdown
 License: GPL-3 LICENSE
 LazyData: yes
 Encoding: UTF-8
-URL: https://github.com/mariusbarth/TreeStan
 RoxygenNote: 7.0.2
 VignetteBuilder: knitr
 Language: en-US
+

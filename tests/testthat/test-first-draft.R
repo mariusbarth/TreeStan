@@ -21,35 +21,48 @@ out <- fit_mpt(
   , data = data
 )
 
-
-model_equations <- TreeBUGS::readEQN(system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS"))
-merged_equations <- TreeBUGS:::mergeBranches(model_equations)
-TreeBUGS:::thetaHandling(merged_equations, restriction = list("D1 = D2"))
-
-shinystan::launch_shinystan(out)
-
-
-out_TreeBUGS <- traitMPT(
-  eqnfile = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
+out2 <- fit_mpt(
+  eqn_file = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
+  , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g", "b = .7")
   , data = data
-  , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
 )
-summary(out_TreeBUGS)
+
+bayes_factor <- bf(out, out2)
 
 
 
-bench <- microbenchmark(
-  out <- fit_mpt(
-    eqn_file = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
-    , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
-    , data = data
-  )
-    , out_TreeBUGS <- traitMPT(
-      eqnfile = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
-      , data = data
-      , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
-    )
-  , times = 2e1
-)
+
+
+
+
+# model_equations <- TreeBUGS::readEQN(system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS"))
+# merged_equations <- TreeBUGS:::mergeBranches(model_equations)
+# TreeBUGS:::thetaHandling(merged_equations, restriction = list("D1 = D2"))
+#
+# shinystan::launch_shinystan(out)
+#
+#
+# out_TreeBUGS <- traitMPT(
+#   eqnfile = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
+#   , data = data
+#   , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
+# )
+# summary(out_TreeBUGS)
+#
+#
+#
+# bench <- microbenchmark(
+#   out <- fit_mpt(
+#     eqn_file = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
+#     , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
+#     , data = data
+#   )
+#     , out_TreeBUGS <- traitMPT(
+#       eqnfile = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
+#       , data = data
+#       , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
+#     )
+#   , times = 2e1
+# )
 
 

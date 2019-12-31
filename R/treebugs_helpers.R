@@ -141,7 +141,7 @@ thetaHandling <-function(mergedTree, restrictions){
       }else if(any(selFE)){
         # fixed effect: negative index
         index <- - match(splitRestr[!selFE], SubPar$Parameter)
-        SubPar[ - index, "theta"]<- index[1] - 1 # substract one to make it different from equality constraints
+        SubPar[ - index, "theta"]<- index[1] - 1L # substract one to make it different from equality constraints
 
       }else{
         index <- match(splitRestr, SubPar$Parameter)
@@ -181,6 +181,7 @@ thetaHandling <-function(mergedTree, restrictions){
   if(any(isConstant)){
     constants <- SubPar[isConstant,, drop=FALSE]
     SubPar <- SubPar[!isConstant,, drop=FALSE]
+    SubPar$theta <- as.integer(SubPar$theta)
     constants$sub <- - constants$theta
 
     for(j in 1:nrow(constants)){

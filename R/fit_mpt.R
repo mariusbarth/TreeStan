@@ -8,19 +8,21 @@ fit_mpt <- function(
   eqn_file
   , restrictions
   , data
+  , ...
 ) {
+
+  args <- list(...)
 
   # Input validation ----
   if(missing(eqn_file) || is.null(eqn_file)) stop("Argument `eqn_file` not set.")
   if(missing(data) || is.null(data)) stop("Argument `data` not set.")
-
 
   # process eqn file ----
   model_frame <- TreeStan:::create_frame(
     eqn_file = eqn_file
     , restrictions = restrictions
   )
-  # print(model_frame)
+  cats_in_eqn <- model_frame$mergedTree$Category
 
   # create a Stan representation of the model frame ----
   stan_code <- create_stan_code(model_frame)
@@ -28,7 +30,7 @@ fit_mpt <- function(
 
 
   # create a `stanmodel` object, compile code ----
-  message("Compling Stan code...")
+  message("Compling Stan code (if necessary)...")
   stanmodel <- rstan::stan_model(model_code = stan_code)
 
 
@@ -36,7 +38,7 @@ fit_mpt <- function(
   # process data ----
 
   if(TRUE) {
-    agg_data <- data
+    agg_data <- data[, model_frame$mergedTree$Category, drop = FALSE]
 
     standata <- list(
       n_subjs = nrow(agg_data)
@@ -57,16 +59,21 @@ fit_mpt <- function(
 
   # sample from model ----
   message("Sampling...")
-  out <- rstan::sampling(
-    object = stanmodel
-    , data = standata
-    , cores = treestan_options("cores")
-    , refresh = treestan_options("refresh")
-  )
+
+  args$object <- stanmodel
+  args$data <- standata
+  args$cores <- treestan_options("cores")
+  args$refresh <- treestan_options("refresh")
+
+  sampling <- rstan::sampling
+  out <- do.call("sampling", args)
+
+
 
   # Post-processing ----
   parameter_index <- model_frame$SubPar$theta
   names(parameter_index) <- model_frame$SubPar$Parameter
+
 
   # return object ----
   new(
