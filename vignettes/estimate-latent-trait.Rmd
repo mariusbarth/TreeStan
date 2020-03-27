@@ -19,18 +19,15 @@ library(TreeStan)
 ```
 
 ```{r}
-data <- read.csv(system.file("Kuhlmann_dl7.csv", package = "TreeStan"), sep = ";")
-colnames(data)[3:11] <- toupper(gsub(colnames(data)[3:11], pattern = "Y", replacement = ""))
+data <- read.csv2(system.file("Kuhlmann_dl7.csv", package = "TreeStan"))
 
 condition_1 <- fit_mpt(
   data = subset(data, ExpCond == 1)
-  , eqn_file = system.file("2htsm.eqn", package = "TreeStan")
-  , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
+  , eqn_file = system.file("2HTSM_Submodel4.eqn", package = "TreeStan")
 )
 condition_2 <- fit_mpt(
   data = subset(data, ExpCond == 2)
-  , eqn_file = system.file("2htsm.eqn", package = "TreeStan")
-  , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
+  , eqn_file = system.file("2HTSM_Submodel4.eqn", package = "TreeStan")
 )
 ```
 

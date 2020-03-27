@@ -18,61 +18,71 @@ fit_mpt <- function(
   if(missing(data) || is.null(data)) stop("Argument `data` not set.")
 
   # process eqn file ----
-  model_frame <- TreeStan:::create_frame(
+  model_frame <- mpt_frame(
     eqn_file = eqn_file
-    , restrictions = restrictions
   )
-  cats_in_eqn <- model_frame$mergedTree$Category
 
-  # create a Stan representation of the model frame ----
-  stan_code <- create_stan_code(model_frame)
-  if(isTRUE(debug))  cat(stan_code, file = "debug-model.stan") # cat to inspect
-
-
-  # create a `stanmodel` object, compile code ----
-  message("Compling Stan code (if necessary)...")
-  stanmodel <- rstan::stan_model(model_code = stan_code)
-
-
+  which_column <- function(x, data) {
+    y <- rep(NA, length(x))
+    for (i in seq_along(x)) {
+      y[i] <- which(colnames(data) == x[i])
+    }
+    y
+  }
 
   # process data ----
 
   if(TRUE) {
-    agg_data <- data[, model_frame$mergedTree$Category, drop = FALSE]
+    agg_data <- data[, colnames(model_frame$a), drop = FALSE]
+
+    tree_indices <- lapply(
+      X = model_frame$trees
+      , FUN = which_column
+      , data = agg_data
+    )
 
     standata <- list(
       n_subjs = nrow(agg_data)
       , n_conds = 1L
-      , n_params = length(unique(model_frame$SubPar$theta))
-      , n_cats = length(unique(model_frame$mergedTree$Category))
+      , n_params = dim(model_frame$a)[3]
+      , n_branches = nrow(model_frame$a)
+      , n_cats = length(unlist(tree_indices))
+      , n_trees = length(tree_indices)
       , y = agg_data
+      # , matrix_a = model_frame$a
+      # , matrix_b = model_frame$b
+      , theta_to_branch_a = apply(X = model_frame$a, c(1, 3), FUN = sum)
+      , theta_to_branch_b = apply(X = model_frame$b, c(1, 3), FUN = sum)
+      , branches_to_cats = model_frame$c
       , show_data = 1
       , make_predictions = 1
       , set_priors = 1
     )
 
-    for(i in seq_along(model_frame$cats_by_tree)) {
-      standata[[paste0("idx", i)]] <- model_frame$cats_by_tree[[i]]
+    # create empty indices
+    for(i in 1:9) {
+      standata[[paste0("n_cats", i)]] <- 2
+      standata[[paste0("idx", i)]] <- 1:2
     }
 
+
+    for(i in seq_along(tree_indices)) {
+      standata[[paste0("n_cats", i)]] <- length(tree_indices[[i]])
+      standata[[paste0("idx", i)]] <- tree_indices[[i]]
+    }
   }
 
-  # sample from model ----
-  message("Sampling...")
-
-  args$object <- stanmodel
-  args$data <- standata
-  args$cores <- treestan_options("cores")
-  args$refresh <- treestan_options("refresh")
-
-  sampling <- rstan::sampling
-  out <- do.call("sampling", args)
-
-
+  out <- rstan::sampling(
+    stanmodels$new_generic
+    , data = standata
+    , include = FALSE
+    , pars = c("L_Omega", "deltahat_tilde")
+    , ...
+  )
 
   # Post-processing ----
-  parameter_index <- model_frame$SubPar$theta
-  names(parameter_index) <- model_frame$SubPar$Parameter
+  parameter_index <- seq_along(colnames(apply(X = model_frame$a, c(1, 3), FUN = sum)))
+  names(parameter_index) <- colnames(apply(X = model_frame$a, c(1, 3), FUN = sum))
 
 
   # return object ----
