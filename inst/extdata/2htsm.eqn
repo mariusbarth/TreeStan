@@ -1,0 +1,17 @@
+# The two-high threshold model of source monitoring (2HTSM)
+Typical     Yee     D1*d1
+Typical     Yee     D1*(1-d1)*a
+Typical     Yeu     D1*(1-d1)*(1-a)
+Typical     Yee     (1-D1)*b*g
+Typical     Yeu     (1-D1)*b*(1-g)
+Typical     Yen     (1-D1)*(1-b)
+Untypical   Yuu     D2*d2
+Untypical   Yue     D2*(1-d2)*a
+Untypical   Yuu     D2*(1-d2)*(1-a)
+Untypical   	Yue     (1-D2)*b*g
+Untypical   	Yuu     (1-D2)*b*(1-g)
+Untypical   	Yun     (1-D2)*(1-b)
+New     	Ynn     D3
+New     Yne     (1-D3)*b*g
+New     Ynu     (1-D3)*b*(1-g)
+New     Ynn     (1-D3)*(1-b)

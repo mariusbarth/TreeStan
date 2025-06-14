@@ -19,16 +19,50 @@ library(TreeStan)
 ```
 
 ```{r}
-data <- read.csv2(system.file("Kuhlmann_dl7.csv", package = "TreeStan"))
+data <- read.csv2(system.file("extdata/Kuhlmann_dl7.csv", package = "TreeStan"))
+
+set.seed(42)
 
 condition_1 <- fit_mpt(
   data = subset(data, ExpCond == 1)
-  , eqn_file = system.file("2HTSM_Submodel4.eqn", package = "TreeStan")
+  , eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  , refresh = 0
+  , cores = 4L
 )
+
 condition_2 <- fit_mpt(
   data = subset(data, ExpCond == 2)
-  , eqn_file = system.file("2HTSM_Submodel4.eqn", package = "TreeStan")
+  , eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  , refresh = 0
+  , cores = 4L
 )
+
+condition_c <- fit_mpt(
+  data = subset(data, ExpCond == 1)
+  , eqn_file = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , restrictions = list(D = c("D1", "D2", "D3"), d = c("d1", "d2"), g = c("g", "a"))
+  , refresh = 0
+  , cores = 4L
+)
+
+out <- microbenchmark::microbenchmark(
+  treebugs_reference <- TreeBUGS::traitMPT(
+    eqnfile = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+    , data = subset(data, TRUE)
+  )
+  , condition_c <- fit_mpt(
+    data = subset(data, TRUE)
+    , eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+    , refresh = 0
+    , cores = 4L
+  )
+  , times = 1
+)
+out
+```
+
+```{r}
+condition_1
 ```
 
 

@@ -1,4 +1,5 @@
 
+#' @exportMethod summary
 
 setMethod(
   "summary"
@@ -27,14 +28,14 @@ setMethod(
     )
 
     # Correlations
-    # correlations <- callNextMethod(object, pars = "correlations")$summary
-    # rownames(correlations) <- paste0(
-    #   "cor["
-    #   , rep(parameter_names, each = length(parameter_names))
-    #   , ","
-    #   , rep(parameter_names, times = length(parameter_names))
-    #   , "]"
-    # )
+    rho <- callNextMethod(object, pars = "rho")$summary
+    rownames(rho) <- paste0(
+      "cor["
+      , rep(parameter_names, each = length(parameter_names))
+      , ","
+      , rep(parameter_names, times = length(parameter_names))
+      , "]"
+    )
 
     # return
     list(
@@ -42,7 +43,7 @@ setMethod(
       , "mu" = mu
       , "sigma" = sigma
       , "Sigma" = Sigma
-      # , "rho" = correlations
+      , "rho" = rho
       # only for compatibility with print.stanfit(), will be removed
       , "summary" = means
     )

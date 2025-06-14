@@ -5,5 +5,5 @@
 TreeStan is an R package for estimating and comparing hierarchical MPT models.
 It is aimed at providing convenient user-level functions on top of [Stan](https://mc-stan.org) and
 the [bridgesampling](https://github.com/quentingronau/bridgesampling) package.
-It is currently in active dedelopment and should be considered alpha.
+It is currently in active development and should be considered alpha.
 

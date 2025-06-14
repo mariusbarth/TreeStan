@@ -31,6 +31,6 @@ License: GPL-3 LICENSE
 LazyData: true
 Biarch: true
 Encoding: UTF-8
-RoxygenNote: 7.1.0
+RoxygenNote: 7.3.2
 VignetteBuilder: knitr
 Language: en-US

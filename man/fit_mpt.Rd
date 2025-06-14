@@ -4,7 +4,7 @@
 \alias{fit_mpt}
 \title{Estimate a Hierarchical Multinomial Processing Tree Model}
 \usage{
-fit_mpt(eqn_file, restrictions, data)
+fit_mpt(eqn_file, restrictions, data, ...)
 }
 \description{
 Estimate a Hierarchical Multinomial Processing Tree Model

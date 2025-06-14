@@ -16,10 +16,14 @@ fit_mpt <- function(
   # Input validation ----
   if(missing(eqn_file) || is.null(eqn_file)) stop("Argument `eqn_file` not set.")
   if(missing(data) || is.null(data)) stop("Argument `data` not set.")
+  if(missing(restrictions)) restrictions <- NULL
+
+
 
   # process eqn file ----
   model_frame <- mpt_frame(
     eqn_file = eqn_file
+    , restrictions = restrictions
   )
 
   which_column <- function(x, data) {
@@ -60,20 +64,21 @@ fit_mpt <- function(
     )
 
     # create empty indices
-    for(i in 1:9) {
-      standata[[paste0("n_cats", i)]] <- 2
-      standata[[paste0("idx", i)]] <- 1:2
-    }
+    # for(i in 1:9) {
+    #   standata[[paste0("n_cats", i)]] <- 2
+    #   standata[[paste0("idx", i)]] <- 1:2
+    # }
 
-
+    standata$n_cats_per_tree <- vector(mode = "integer", length = length(tree_indices))
     for(i in seq_along(tree_indices)) {
-      standata[[paste0("n_cats", i)]] <- length(tree_indices[[i]])
-      standata[[paste0("idx", i)]] <- tree_indices[[i]]
+      standata$n_cats_per_tree[i] <- length(tree_indices[[i]])
+      standata$first_cat_per_tree[i] <- as.integer(min(tree_indices[[i]]))
     }
   }
+  print(tree_indices)
 
   out <- rstan::sampling(
-    stanmodels$new_generic
+    stanmodels$latent_trait
     , data = standata
     , include = FALSE
     , pars = c("L_Omega", "deltahat_tilde")
