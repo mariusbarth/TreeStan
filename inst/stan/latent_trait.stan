@@ -2,31 +2,17 @@
 
 data {
   int<lower=1> n_subjs;   // subjects
-  int<lower=1> n_conds;   // within-Ss conditions
+  int<lower=1> n_preds;   // number of fixed effects (k)
   int<lower=1> n_params;  // MPT parameters
   int<lower=1> n_branches;// branches
   int<lower=1> n_cats;    // categories
   int<lower=1> n_trees;
   int<lower=0> y[n_subjs, n_cats];
+  // int<lower=1> n_eta;
+  int<lower=1> n_marginal;
+  matrix[n_subjs, n_preds] X;
+  matrix[n_marginal, n_preds] X_marginal;
 
-  // int n_cats1;
-  // int n_cats2;
-  // int n_cats3;
-  // int n_cats4;
-  // int n_cats5;
-  // int n_cats6;
-  // int n_cats7;
-  // int n_cats8;
-  // int n_cats9;
-  // int idx1[n_cats1];
-  // int idx2[n_cats2];
-  // int idx3[n_cats3];
-  // int idx4[n_cats4];
-  // int idx5[n_cats5];
-  // int idx6[n_cats6];
-  // int idx7[n_cats7];
-  // int idx8[n_cats8];
-  // int idx9[n_cats9];
   int n_cats_per_tree[n_trees];
   int first_cat_per_tree[n_trees];
 
@@ -42,14 +28,19 @@ data {
   int<lower=0, upper=1> set_priors;
 }
 
+
 parameters {
   matrix[n_params, n_subjs] deltahat_tilde;
   cholesky_factor_corr[n_params] L_Omega;
   vector<lower=0>[n_params] sigma;
-  vector[n_params] mu;
+  matrix[n_preds, n_params] beta;
 }
 
 transformed parameters {
+  # Fixed effects
+  matrix[n_subjs, n_params] eta;
+
+
   // Random participant effects
   matrix[n_subjs, n_params] deltahat;
 
@@ -61,6 +52,9 @@ transformed parameters {
 
 
   // Rescale parameters ------------------------------------------------------
+  // Fixed effects
+  eta = X * beta;
+
 
   // Draw participant effects from multivariate normal
   deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)';
@@ -68,7 +62,7 @@ transformed parameters {
   // Probitize Parameters
   for(s in 1:n_subjs) {
     for(p in 1:n_params) {
-      theta[s, p] = Phi(mu[p] + deltahat[s, p]);
+      theta[s, p] = Phi(eta[s, p] + deltahat[s, p]);
     }
   }
 
@@ -85,13 +79,13 @@ model {
 
     if(set_priors) {
       // Means of multivariate normal
-      target += std_normal_lpdf(mu);
+      target += std_normal_lpdf(to_vector(beta));
 
       // Correlations of multivariate normal
-      target += lkj_corr_cholesky_lpdf(L_Omega | 2); // L_Omega ~ lkj_corr_cholesky(2);
+      target += lkj_corr_cholesky_lpdf(L_Omega | 1); // L_Omega ~ lkj_corr_cholesky(1);
 
       // Standard deviation of multivariate normal
-      target += gamma_lpdf(sigma | 2, 3); // sigma_4vs8 ~ gamma(2, 3);
+      target += gamma_lpdf(sigma | 2, 3); // sigma ~ gamma(2, 3);
       // target += std_normal_lpdf(sigma) - normal_lccdf(0 | 0, 1); // sigma ~ normal(0, 1) T[0,];
     }
 
@@ -109,9 +103,16 @@ model {
 }
 
 generated quantities{
-  vector[n_params] means = Phi(mu);
+  matrix[n_marginal, n_params] mu = X_marginal * beta;
+  matrix[n_marginal, n_params] means = Phi(mu);
   cov_matrix[n_params] Sigma = multiply_lower_tri_self_transpose(diag_pre_multiply(sigma, L_Omega));
-  corr_matrix[n_params] rho  = multiply_lower_tri_self_transpose(L_Omega);
+  // corr_matrix[n_params] rho  = multiply_lower_tri_self_transpose(L_Omega);
+
+  // Fit statistic
+  // int<lower=0> y_expected[n_subjs, n_cats];
+  // for (s in 1:n_subjs) {
+  //   y_expected[s] = probabilities[s]
+  // }
 }
 
 

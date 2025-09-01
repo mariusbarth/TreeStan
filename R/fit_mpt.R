@@ -1,4 +1,4 @@
-#' Estimate a Hierarchical Multinomial Processing Tree Model
+#' Estimate Latent-Trait Multinomial Processing Tree Models
 #'
 #'
 #'
@@ -8,23 +8,34 @@ fit_mpt <- function(
   eqn_file
   , restrictions
   , data
+  , formula = ~ 1
+  , lm_y = NULL
+  , chains = 4
+  , verbose = FALSE
   , ...
 ) {
 
   args <- list(...)
 
   # Input validation ----
-  if(missing(eqn_file) || is.null(eqn_file)) stop("Argument `eqn_file` not set.")
-  if(missing(data) || is.null(data)) stop("Argument `data` not set.")
+  if(missing(eqn_file) || is.null(eqn_file)) stop("Argument 'eqn_file' not set.")
+  if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
   if(missing(restrictions)) restrictions <- NULL
+
+  do_lm <- 1L
+  if( !length(lm_y) ) {
+    lm_y <- rep(0, nrow(data))
+    do_lm <- 0L
+  }
 
 
 
   # process eqn file ----
   model_frame <- mpt_frame(
     eqn_file = eqn_file
-    , restrictions = restrictions
-  )
+    # , restrictions = restrictions
+  ) |>
+    add_restrictions(restrictions = restrictions, verbose = verbose)
 
   which_column <- function(x, data) {
     y <- rep(NA, length(x))
@@ -45,14 +56,35 @@ fit_mpt <- function(
       , data = agg_data
     )
 
+    X <- model.matrix(object = formula, data = data)
+    model_terms <- attr(terms(formula), "term.labels")
+    if(length(model_terms)) {
+      marginal_means <- data[, model_terms, drop = FALSE] |>
+        lapply(levels) |>
+        do.call(what = "expand.grid")
+      for (i in model_terms) {
+        contrasts(marginal_means[[i]]) <- attr(data[[i]], "contrasts")
+      }
+      X_marginal <- model.matrix(object = formula, data = marginal_means)
+    } else {
+      marginal_means <- data.frame()
+      X_marginal <- matrix(1)
+    }
+
+    fake_constants <- model_frame$constants
+    fake_constants[is.na(fake_constants)] <- 0
+
     standata <- list(
       n_subjs = nrow(agg_data)
-      , n_conds = 1L
+      , n_preds = ncol(X)
       , n_params = dim(model_frame$a)[3]
       , n_branches = nrow(model_frame$a)
       , n_cats = length(unlist(tree_indices))
       , n_trees = length(tree_indices)
       , y = agg_data
+      , X = X
+      , X_marginal = X_marginal
+      , n_marginal = nrow(X_marginal)
       # , matrix_a = model_frame$a
       # , matrix_b = model_frame$b
       , theta_to_branch_a = apply(X = model_frame$a, c(1, 3), FUN = sum)
@@ -61,7 +93,17 @@ fit_mpt <- function(
       , show_data = 1
       , make_predictions = 1
       , set_priors = 1
+      , is_constant = as.integer(!is.na(model_frame$constants))
+      , constants = fake_constants
     )
+
+    if(do_lm) {
+      standata <- c(standata, list(
+        , lm_y = unname(unlist(lm_y))
+        , lm_y_m = mean(lm_y)
+        , lm_y_sd = sd(lm_y)
+      ))
+    }
 
     # create empty indices
     # for(i in 1:9) {
@@ -75,13 +117,33 @@ fit_mpt <- function(
       standata$first_cat_per_tree[i] <- as.integer(min(tree_indices[[i]]))
     }
   }
-  print(tree_indices)
+  # print(tree_indices)
+
+  init_list <- lapply(
+    X = seq_len(chains)
+    , function(chain_id) {
+
+      with(standata, {
+        y <- list(
+          beta       = matrix(runif(n_preds * n_params, -1, 1), n_preds, n_params)
+          , sigma    = runif(n = n_params, min =  0.1, max = 0.8)
+        )
+
+        if(do_lm) {
+          y$lm_beta  <- runif(n = n_params, min = -1  , max = 1  )
+          y$lm_sigma <- runif(n = 1       , min =  0.2, max = 1  )
+        }
+        y
+      })
+    }
+  )
 
   out <- rstan::sampling(
-    stanmodels$latent_trait
+    if(do_lm) stanmodels$mediation else stanmodels$latent_trait
     , data = standata
+    , init = init_list
     , include = FALSE
-    , pars = c("L_Omega", "deltahat_tilde")
+    , pars = c("deltahat_tilde", "eta", "L_Omega", "probabilities", "branch_probabilities")
     , ...
   )
 
@@ -95,5 +157,8 @@ fit_mpt <- function(
     "treestanfit"
     , out
     , parameter_index = parameter_index
+    # , X_marginal = X_marginal
+    , marginal_means = marginal_means
+    , standata = standata
   )
 }

@@ -8,11 +8,25 @@ setMethod(
 
     parameter_names <- names(sort(object@parameter_index[!duplicated(object@parameter_index)]))
 
-    means <- callNextMethod(object, pars = "means")$summary
-    rownames(means) <- parameter_names
+    means <- as.data.frame(
+      callNextMethod(object, pars = "means")$summary
+      , make.names = FALSE
+      , check.names = FALSE
+    )
+    split_names <- strsplit(rownames(means), split = "\\[|\\]|,")
+    cond <- as.integer(vapply(split_names, FUN = "[[", i = 2L, FUN.VALUE = character(1L)))
+    param <- as.integer(vapply(split_names, FUN = "[[", i = 3L, FUN.VALUE = character(1L)))
+
+    means <- cbind(
+      object@marginal_means[cond, , drop = FALSE]
+      , parameter = parameter_names[param]
+      , means
+    )
+    rownames(means) <- NULL
+
 
     mu <- callNextMethod(object, pars = "mu")$summary
-    rownames(mu) <- parameter_names
+    # rownames(mu) <- parameter_names
 
     sigma <- callNextMethod(object, pars = "sigma")$summary
     rownames(sigma) <- parameter_names
@@ -28,14 +42,14 @@ setMethod(
     )
 
     # Correlations
-    rho <- callNextMethod(object, pars = "rho")$summary
-    rownames(rho) <- paste0(
-      "cor["
-      , rep(parameter_names, each = length(parameter_names))
-      , ","
-      , rep(parameter_names, times = length(parameter_names))
-      , "]"
-    )
+    # rho <- callNextMethod(object, pars = "rho")$summary
+    # rownames(rho) <- paste0(
+    #   "cor["
+    #   , rep(parameter_names, each = length(parameter_names))
+    #   , ","
+    #   , rep(parameter_names, times = length(parameter_names))
+    #   , "]"
+    # )
 
     # return
     list(
@@ -43,9 +57,9 @@ setMethod(
       , "mu" = mu
       , "sigma" = sigma
       , "Sigma" = Sigma
-      , "rho" = rho
+      # , "rho" = rho
       # only for compatibility with print.stanfit(), will be removed
-      , "summary" = means
+      , "summary" = callNextMethod(object, pars = c("mu", "sigma", "Sigma"))$summary
     )
   }
 )

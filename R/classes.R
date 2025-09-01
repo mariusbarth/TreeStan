@@ -6,5 +6,8 @@ setClass(
   , contains = "stanfit"
   , slots = c(
     parameter_index = "integer"
+    # , X_marginal = "matrix"
+    , marginal_means = "data.frame"
+    , standata = "list"
   )
 )
