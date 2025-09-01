@@ -69,7 +69,7 @@ fit_mpt <- function(
       X_marginal <- model.matrix(object = formula, data = marginal_means)
     } else {
       marginal_means <- data.frame()
-      X_marginal <- matrix(1)
+      X_marginal <- matrix(1, nrow = 1L, ncol = 1L)
     }
 
     fake_constants <- model_frame$constants
@@ -100,9 +100,10 @@ fit_mpt <- function(
 
     if(do_lm) {
       standata <- c(standata, list(
-        , lm_y = unname(unlist(lm_y))
+          lm_y = unname(unlist(lm_y))
         , lm_y_m = mean(lm_y)
         , lm_y_sd = sd(lm_y)
+        , lm_alpha_scale = array(c(0, rep(1, length.out = standata$n_preds - 1)), dim = standata$n_preds)
       ))
     }
 

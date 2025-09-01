@@ -34,6 +34,8 @@ data {
 
   real lm_y_m;
   real lm_y_sd;
+
+  vector[n_preds] lm_alpha_scale;
 }
 
 transformed data {
@@ -53,7 +55,7 @@ parameters {
   vector<lower=0>[n_params] sigma;
   matrix[n_preds, n_params] beta;
 
-  vector[n_preds] lm_alpha;
+  vector[n_preds] lm_alpha_tilde;
   vector[n_params] lm_beta;
   real <lower=0> lm_sigma;
 }
@@ -112,6 +114,7 @@ transformed parameters {
     }
   }
 
+  vector[n_preds] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
   # we use z-standardized theta as linear predictors
   vector[n_subjs] v_alpha = X * lm_alpha;
   lm_y_z_predicted = theta_z * lm_beta + v_alpha;
@@ -155,10 +158,11 @@ model {
   # target += normal_id_glm_lpdf(lm_y | eta + deltahat, lm_alpha, lm_beta, lm_sigma);
   target += normal_id_glm_lpdf(lm_y_z | theta_z, v_alpha, lm_beta, lm_sigma);
 
-  target += normal_lpdf(lm_alpha| 0, 1);
+  target += normal_lpdf(lm_alpha_tilde| 0, 1);
   target += normal_lpdf(lm_beta | 0, 1);
-  target += student_t_lpdf(lm_sigma | 3, 0, 1);
-  target += student_t_lcdf(0        | 3, 0, 1);
+  # target += student_t_lpdf(lm_sigma | 3, 0, 1);
+  # target += student_t_lcdf(0        | 3, 0, 1);
+  target += gamma_lpdf(lm_sigma | 2, 3);
 }
 
 generated quantities{
