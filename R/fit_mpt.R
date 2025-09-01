@@ -11,6 +11,7 @@ fit_mpt <- function(
   , formula = ~ 1
   , lm_y = NULL
   , chains = 4
+  , cores  = chains
   , verbose = FALSE
   , ...
 ) {
@@ -144,6 +145,8 @@ fit_mpt <- function(
     , init = init_list
     , include = FALSE
     , pars = c("deltahat_tilde", "eta", "L_Omega", "probabilities", "branch_probabilities")
+    , chains = chains
+    , cores  = cores
     , ...
   )
 
