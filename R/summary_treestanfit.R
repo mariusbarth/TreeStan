@@ -4,7 +4,7 @@
 setMethod(
   "summary"
   , signature = c(object = "treestanfit")
-  , definition = function(object, ...) {
+  , definition = function(object, pars = "theta", ...) {
 
     parameter_names <- names(sort(object@parameter_index[!duplicated(object@parameter_index)]))
 
@@ -59,7 +59,7 @@ setMethod(
       , "Sigma" = Sigma
       # , "rho" = rho
       # only for compatibility with print.stanfit(), will be removed
-      , "summary" = callNextMethod(object, pars = c("mu", "sigma", "Sigma"))$summary
+      , "summary" = callNextMethod(object, pars = pars)$summary
     )
   }
 )
