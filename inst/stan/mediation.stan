@@ -74,7 +74,7 @@ transformed parameters {
 
   // Level 1 parameter estimates
   matrix<lower = 0, upper = 1>[n_subjs, n_params] theta;
-  matrix[n_subjs, n_params] theta_z;
+  matrix[n_subjs, n_params] theta_c;
 
   vector<lower = 0, upper = 1>[n_branches] branch_probabilities;
 
@@ -110,14 +110,14 @@ transformed parameters {
       theta_m[p]  = mean(col(theta, p));
     }
     for (s in 1:n_subjs) {
-      theta_z[s, p] = (theta[s, p] - theta_m[p]) / theta_sd[p];
+      theta_c[s, p] = (theta[s, p] - theta_m[p]); #  / theta_sd[p];
     }
   }
 
   vector[n_preds] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
   # we use z-standardized theta as linear predictors
   vector[n_subjs] v_alpha = X * lm_alpha;
-  lm_y_z_predicted = theta_z * lm_beta + v_alpha;
+  lm_y_z_predicted = theta_c * lm_beta + v_alpha;
 
   // Data generating model ---------------------------------------------------
   for(s in 1:n_subjs) {
@@ -156,13 +156,13 @@ model {
 
   # target += normal_id_glm_lpdf(vector lm_y | matrix lm_x, real lm_alpha, vector lm_beta, real lm_sigma);
   # target += normal_id_glm_lpdf(lm_y | eta + deltahat, lm_alpha, lm_beta, lm_sigma);
-  target += normal_id_glm_lpdf(lm_y_z | theta_z, v_alpha, lm_beta, lm_sigma);
+  target += normal_id_glm_lpdf(lm_y_z | theta_c, v_alpha, lm_beta, lm_sigma);
 
   target += normal_lpdf(lm_alpha_tilde| 0, 1);
-  target += normal_lpdf(lm_beta | 0, 1);
-  # target += student_t_lpdf(lm_sigma | 3, 0, 1);
-  # target += student_t_lcdf(0        | 3, 0, 1);
-  target += gamma_lpdf(lm_sigma | 2, 3);
+  target += normal_lpdf(lm_beta | 0, 2);
+  target += student_t_lpdf(lm_sigma | 3, 0, .5);
+  target += student_t_lcdf(0        | 3, 0, .5);
+  // target += gamma_lpdf(lm_sigma | 2, 3);
 }
 
 generated quantities{
@@ -173,7 +173,7 @@ generated quantities{
 
   // vector[n_params] lm_beta_star = lm_beta .* sample_sd / sd(lm_y);
   vector[n_subjs] residuals = (lm_y_z - lm_y_z_predicted) * lm_y_sd; // original-scale residuals
-  matrix[n_subjs, n_params] predictions = diag_post_multiply(theta_z, lm_beta) * lm_y_sd + lm_y_m;
+  matrix[n_subjs, n_params] predictions = diag_post_multiply(theta_c, lm_beta) * lm_y_sd + lm_y_m;
   matrix[n_subjs, n_params] y_marginalized = predictions + rep_matrix(residuals, n_params);
   // corr_matrix[n_params] rho  = multiply_lower_tri_self_transpose(L_Omega);
 
