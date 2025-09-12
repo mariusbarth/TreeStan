@@ -1,5 +1,19 @@
 #' Estimate Latent-Trait Multinomial Processing Tree Models
 #'
+#' This function fits a latent-trait MPT model to the provided data using Stan.
+#' It allows for the inclusion of predictors for the latent traits and can also
+#' perform mediation analysis if an outcome variable is provided.
+#'
+#' @param eqn_file Character. Path to a file containing the MPT model equations.
+#' @param restrictions A list of parameter restrictions. See details.
+#' @param data A data frame containing the observed data. The column names must match the category names in the MPT model
+#' @param formula An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).
+#' @param lm_y An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).
+#' @param chains Integer. Number of Markov chains to run. Default is 4.
+#' @param cores Integer. Number of CPU cores to use for parallel processing. Default is 4.
+#'
+#' @param verbose Logical. If TRUE, prints additional information during processing. Default is FALSE.
+#' @param ... Further arguments passed to [rstan::sampling()].
 #'
 #'
 #' @export
@@ -10,9 +24,9 @@ fit_mpt <- function(
   , data
   , formula = ~ 1
   , lm_y = NULL
-  , chains = 4
-  , cores  = 4
-  , refresh = 0
+  , chains = 4L
+  , cores  = 4L
+  , refresh = 0L
   , verbose = FALSE
   , ...
 ) {

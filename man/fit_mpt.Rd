@@ -2,10 +2,42 @@
 % Please edit documentation in R/fit_mpt.R
 \name{fit_mpt}
 \alias{fit_mpt}
-\title{Estimate a Hierarchical Multinomial Processing Tree Model}
+\title{Estimate Latent-Trait Multinomial Processing Tree Models}
 \usage{
-fit_mpt(eqn_file, restrictions, data, ...)
+fit_mpt(
+  eqn_file,
+  restrictions,
+  data,
+  formula = ~1,
+  lm_y = NULL,
+  chains = 4L,
+  cores = 4L,
+  refresh = 0L,
+  verbose = FALSE,
+  ...
+)
+}
+\arguments{
+\item{eqn_file}{Character. Path to a file containing the MPT model equations.}
+
+\item{restrictions}{A list of parameter restrictions. See details.}
+
+\item{data}{A data frame containing the observed data. The column names must match the category names in the MPT model}
+
+\item{formula}{An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).}
+
+\item{lm_y}{An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).}
+
+\item{chains}{Integer. Number of Markov chains to run. Default is 4.}
+
+\item{cores}{Integer. Number of CPU cores to use for parallel processing. Default is 4.}
+
+\item{verbose}{Logical. If TRUE, prints additional information during processing. Default is FALSE.}
+
+\item{...}{Further arguments passed to \code{\link[rstan:stanmodel-method-sampling]{rstan::sampling()}}.}
 }
 \description{
-Estimate a Hierarchical Multinomial Processing Tree Model
+This function fits a latent-trait MPT model to the provided data using Stan.
+It allows for the inclusion of predictors for the latent traits and can also
+perform mediation analysis if an outcome variable is provided.
 }

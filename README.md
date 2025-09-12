@@ -7,3 +7,13 @@ It is aimed at providing convenient user-level functions on top of [Stan](https:
 the [bridgesampling](https://github.com/quentingronau/bridgesampling) package.
 It is currently in active development and should be considered alpha.
 
+## Installation
+
+TreeStan can be installed from GitHub with:
+
+```r
+if(!requireNamespace("remotes", quietly = TRUE))) install.packages("remotes")
+remotes::install_github("mariusbarth/TreeStan")
+```
+
+## Basic usage
