@@ -28,6 +28,7 @@ fit_mpt <- function(
   , cores  = 4L
   , refresh = 0L
   , verbose = FALSE
+  , show_data = TRUE
   , ...
 ) {
 
@@ -38,6 +39,7 @@ fit_mpt <- function(
   if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
   if(missing(restrictions)) restrictions <- NULL
 
+  show_data <- isTRUE(show_data)
   do_lm <- 1L
   if( !length(lm_y) ) {
     lm_y <- rep(0, nrow(data))
@@ -106,7 +108,7 @@ fit_mpt <- function(
       , theta_to_branch_a = apply(X = model_frame$a, c(1, 3), FUN = sum)
       , theta_to_branch_b = apply(X = model_frame$b, c(1, 3), FUN = sum)
       , branches_to_cats = model_frame$c
-      , show_data = 1
+      , show_data = as.integer(show_data)
       , make_predictions = 1
       , set_priors = 1
       , is_constant = as.integer(!is.na(model_frame$constants))

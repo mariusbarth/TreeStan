@@ -42,6 +42,8 @@ transformed data {
 
   vector[n_subjs] lm_y_z;
 
+  vector[n_params] R2D2_cons_D2 = rep_vector(1, n_params);
+
   if(lm_y_sd > 0) {
     lm_y_z = (lm_y - lm_y_m) / lm_y_sd;
   } else {
@@ -56,8 +58,13 @@ parameters {
   matrix[n_preds, n_params] beta;
 
   vector[n_preds] lm_alpha_tilde;
-  vector[n_params] lm_beta;
+  vector[n_params] lm_zbeta;
   real <lower=0> lm_sigma;
+
+  // parameters of the R2D2 prior
+  real<lower=0,upper=1> R2D2_R2;
+  simplex[n_params] R2D2_phi;
+
 }
 
 transformed parameters {
@@ -80,6 +87,7 @@ transformed parameters {
 
   // Probability of category
   vector<lower = 0, upper = 1>[n_cats] probabilities[n_subjs];
+
 
 
   // Rescale parameters ------------------------------------------------------
@@ -114,6 +122,10 @@ transformed parameters {
     }
   }
 
+  real R2D2_tau2 = lm_sigma^2 * R2D2_R2 / (1 - R2D2_R2);
+  vector[n_params] lm_beta = lm_zbeta .* sqrt(R2D2_phi * R2D2_tau2);
+
+
   vector[n_preds] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
   # we use z-standardized theta as linear predictors
   vector[n_subjs] v_alpha = X * lm_alpha;
@@ -124,6 +136,9 @@ transformed parameters {
     branch_probabilities = exp(theta_to_branch_a * log(theta[s]')) .* exp(theta_to_branch_b * log1m(theta[s]'));
     probabilities[s] = ((branch_probabilities)' * branches_to_cats)';
   }
+
+
+
 }
 
 model {
@@ -156,13 +171,18 @@ model {
 
   # target += normal_id_glm_lpdf(vector lm_y | matrix lm_x, real lm_alpha, vector lm_beta, real lm_sigma);
   # target += normal_id_glm_lpdf(lm_y | eta + deltahat, lm_alpha, lm_beta, lm_sigma);
-  target += normal_id_glm_lpdf(lm_y_z | theta_c, v_alpha, lm_beta, lm_sigma);
-
+  if(show_data) {
+    target += normal_id_glm_lpdf(lm_y_z | theta_c, v_alpha, lm_beta, lm_sigma);
+  }
   target += normal_lpdf(lm_alpha_tilde| 0, 1);
-  target += normal_lpdf(lm_beta | 0, 2);
-  target += student_t_lpdf(lm_sigma | 3, 0, .5);
-  target += student_t_lcdf(0        | 3, 0, .5);
+  // target += normal_lpdf(lm_beta | 0, 2);
+  target += std_normal_lpdf(lm_zbeta);
+  target += student_t_lpdf(lm_sigma | 3, 0, 1);
+  target += student_t_lcdf(0        | 3, 0, 1);
   // target += gamma_lpdf(lm_sigma | 2, 3);
+
+  target += dirichlet_lpdf(R2D2_phi | R2D2_cons_D2);
+  target += beta_lpdf(R2D2_R2 | 1, 1);
 }
 
 generated quantities{
