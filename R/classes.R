@@ -9,5 +9,6 @@ setClass(
     # , X_marginal = "matrix"
     , marginal_means = "data.frame"
     , standata = "list"
+    , model_frame = "data.frame"
   )
 )

@@ -59,6 +59,7 @@ fit_mpt <- function(
     )
 
     X <- model.matrix(object = formula, data = data)
+    mf <- model.frame(formula = formula, data = data)
     model_terms <- attr(terms(formula), "term.labels")
     if(length(model_terms)) {
       marginal_means <- data[, model_terms, drop = FALSE] |>
@@ -166,5 +167,6 @@ fit_mpt <- function(
     # , X_marginal = X_marginal
     , marginal_means = marginal_means
     , standata = standata
+    , model_frame = mf
   )
 }
