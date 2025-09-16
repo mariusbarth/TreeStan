@@ -119,7 +119,7 @@ fit_mpt <- function(
           lm_y = unname(unlist(lm_y))
         , lm_y_m = mean(lm_y)
         , lm_y_sd = sd(lm_y)
-        , lm_alpha_scale = array(c(0, rep(1, length.out = standata$n_preds - 1)), dim = standata$n_preds)
+        , lm_alpha_scale = array(c(0, rep(1/4, length.out = standata$n_preds - 1)), dim = standata$n_preds)
       ))
     }
 

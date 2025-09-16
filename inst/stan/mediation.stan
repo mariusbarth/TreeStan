@@ -47,6 +47,7 @@ transformed data {
   } else {
     lm_y_z = rep_vector(0, n_subjs);
   }
+  real sqrt12 = sqrt(12);
 }
 
 parameters {
@@ -61,6 +62,8 @@ parameters {
 }
 
 transformed parameters {
+
+  matrix[n_preds, n_params] beta_scaled;
   # Fixed effects
   matrix[n_subjs, n_params] eta;
 
@@ -84,7 +87,14 @@ transformed parameters {
 
   // Rescale parameters ------------------------------------------------------
   // Fixed effects (probit scale)
-  eta = X * beta;
+  beta_scaled[1, ] = beta[1, ];
+  if(n_preds > 1) {
+    for (i in 2:n_preds) {
+      beta_scaled[i, ] = beta[i, ] .* transpose(sigma) .* .25;
+    }
+  }
+
+  eta = X * beta_scaled;
 
   // Participants' deviations from group means (probit scale)
   deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)';
@@ -158,8 +168,13 @@ model {
   # target += normal_id_glm_lpdf(lm_y | eta + deltahat, lm_alpha, lm_beta, lm_sigma);
   target += normal_id_glm_lpdf(lm_y_z | theta_c, v_alpha, lm_beta, lm_sigma);
 
+  // Slopes for predictors (i.e., intercept and experimental manipulations)
   target += normal_lpdf(lm_alpha_tilde| 0, 1);
-  target += normal_lpdf(lm_beta | 0, 2);
+
+  // Slopes for MPT parameters predicting lm part
+  target += normal_lpdf(lm_beta | 0, sqrt12);
+
+  // Residual standard deviation
   target += student_t_lpdf(lm_sigma | 3, 0, .5);
   target += student_t_lcdf(0        | 3, 0, .5);
   // target += gamma_lpdf(lm_sigma | 2, 3);
@@ -178,6 +193,10 @@ generated quantities{
   // corr_matrix[n_params] rho  = multiply_lower_tri_self_transpose(L_Omega);
 
   // vector[n_params] lm_beta_original = lm_beta * lm_y_sd / theta_sd;
+
+  // Indirect effects
+  matrix[n_preds, n_params] ab = beta .* rep_matrix(lm_beta', n_preds);
+  vector[n_params] lm_beta_star = lm_beta .* theta_sd;
 
 
 
