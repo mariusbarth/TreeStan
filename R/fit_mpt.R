@@ -74,8 +74,8 @@ fit_mpt <- function(
 
     X <- model.matrix(object = formula, data = data)
     mf <- model.frame(formula = formula, data = data)
-    model_terms <- attr(terms(formula), "term.labels")
-    if(length(model_terms)) {
+
+    if( ncol(mf) > 0L ) {
       marginal_means <- mf |>
         lapply(levels) |>
         do.call(what = "expand.grid")
