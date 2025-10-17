@@ -182,7 +182,7 @@ model {
 
 generated quantities{
   // vector[n_params] sample_sd;
-  matrix[n_marginal, n_params] mu = X_marginal * beta;
+  matrix[n_marginal, n_params] mu = X_marginal * beta_scaled;
   matrix[n_marginal, n_params] means = Phi(mu);
   cov_matrix[n_params] Sigma = multiply_lower_tri_self_transpose(diag_pre_multiply(sigma, L_Omega));
 

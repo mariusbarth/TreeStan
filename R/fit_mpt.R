@@ -76,10 +76,10 @@ fit_mpt <- function(
     mf <- model.frame(formula = formula, data = data)
     model_terms <- attr(terms(formula), "term.labels")
     if(length(model_terms)) {
-      marginal_means <- data[, model_terms, drop = FALSE] |>
+      marginal_means <- mf |>
         lapply(levels) |>
         do.call(what = "expand.grid")
-      for (i in model_terms) {
+      for (i in colnames(mf)) {
         contrasts(marginal_means[[i]]) <- attr(data[[i]], "contrasts")
       }
       X_marginal <- model.matrix(object = formula, data = marginal_means)
