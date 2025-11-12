@@ -97,6 +97,7 @@ fit_eiv <- function(
       , n_branches = nrow(model_frame$a)
       , n_cats = length(unlist(tree_indices))
       , n_trees = length(tree_indices)
+      , n_crit = 1L
       , y = agg_data
       , X = X
       , X_marginal = X_marginal
@@ -127,11 +128,15 @@ fit_eiv <- function(
     , function(chain_id) {
       with(standata, {
         list(
-          dprime_visibility = runif(n = n_subjs, min = .01, max = 1)
-          , criterion_visibility = runif(n = n_subjs, min = -1, max = 1)
-          , theta = matrix(runif(n = n_subjs * n_params, min = .01, max = .99), nrow = n_subjs, ncol = n_params)
-          , probabilities = matrix(runif(n = n_subjs * n_cats, min = .01, max = .99), nrow = n_subjs, ncol = n_cats)
+          beta       = matrix(runif(n_preds * n_params, -1, 1), n_preds, n_params)
+          , sigma    = runif(n = n_params, min =  0.1, max = 0.8)
         )
+        # list(
+          # dprime_visibility = runif(n = n_subjs, min = .01, max = 1)
+          # , criterion_visibility = runif(n = n_subjs, min = -1, max = 1)
+          # , theta = matrix(runif(n = n_subjs * n_params, min = .01, max = .99), nrow = n_subjs, ncol = n_params)
+          # , probabilities = matrix(runif(n = n_subjs * n_cats, min = .01, max = .99), nrow = n_subjs, ncol = n_cats)
+        # )
       })
     }
   )
@@ -155,7 +160,7 @@ fit_eiv <- function(
 
   # return object ----
   new(
-    "treestanfit"
+    "eiv_regression"
     , out
     , parameter_index = parameter_index
     # , X_marginal = X_marginal

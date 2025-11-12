@@ -12,3 +12,8 @@ setClass(
     , model_frame = "data.frame"
   )
 )
+
+setClass(
+  "eiv_regression"
+  , contains = "treestanfit"
+)

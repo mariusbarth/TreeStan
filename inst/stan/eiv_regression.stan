@@ -7,6 +7,7 @@ data {
   int<lower=1> n_branches;// branches
   int<lower=1> n_cats;    // categories
   int<lower=1> n_trees;
+  int<lower=1> n_crit;
   int<lower=0> y[n_subjs, n_cats];
   // int<lower=1> n_eta;
   int<lower=1> n_marginal;
@@ -31,8 +32,12 @@ data {
 
 parameters {
   matrix[n_params, n_subjs] deltahat_tilde;
+  matrix[n_crit  , n_subjs] deltahat_tilde_crit;
   cholesky_factor_corr[n_params] L_Omega;
+  cholesky_factor_corr[n_crit]   L_crit;
   vector<lower=0>[n_params] sigma;
+  vector<lower=0>[n_crit] sigma_crit;
+  row_vector[n_crit] mu_crit;
   matrix[n_preds, n_params] beta;
 
   vector[n_subjs] d_prime_conditioning;
@@ -40,6 +45,11 @@ parameters {
   real lm_alpha;
   vector[1] lm_beta;
   real lm_sigma;
+
+
+  matrix<lower = 0>[n_subjs, 1] d_prime_vis;
+  real<lower=0> mu_d_prime_vis;
+  real<lower=0> sigma2_d_prime_vis;
 }
 
 transformed parameters {
@@ -49,8 +59,9 @@ transformed parameters {
 
   // Random participant effects
   matrix[n_subjs, n_params] deltahat;
+  matrix[n_subjs, n_crit] deltahat_crit;
   matrix[n_subjs, n_params] z;
-  matrix[n_subjs, 1] d_prime_vis;
+  matrix[n_subjs, n_crit] crit;
 
   // Level 1 parameter estimates
   vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
@@ -66,8 +77,11 @@ transformed parameters {
 
   // Draw participant effects from multivariate normal
   deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)';
+  deltahat_crit = (diag_pre_multiply(sigma_crit, L_crit) * deltahat_tilde_crit)';
 
   z = eta + deltahat;
+  crit = rep_matrix(mu_crit, n_subjs) + deltahat_crit;
+
 
 
 
@@ -79,13 +93,13 @@ transformed parameters {
     // theta[s, 3] = Phi(d_prime_conditioning[s] + criterion_conditioning[s]); //conditioning_hit
     // theta[s, 4] = Phi(d_prime_conditioning[s] - criterion_conditioning[s]); //conditioning_cr
 
-    theta[s, 1] = Phi(  d_prime_vis[s, 1]);
-    theta[s, 2] = Phi(- d_prime_vis[s, 1]);
+    theta[s, 1] = Phi( -crit[s, 1] + d_prime_vis[s, 1] );
+    theta[s, 2] = Phi( -crit[s, 1] - d_prime_vis[s, 1] );
 
-    for(p in 1:n_params) {
+    for(p in 3:n_params) {
       theta[s, p] = Phi(z[s, p]);
     }
-    d_prime_vis[s, 1] = z[s, 1] - z[s, 2]; // inv_Phi(H) - inv_Phi(FA)
+    // d_prime_vis[s, 1] = z[s, 1] - z[s, 2]; // inv_Phi(H) - inv_Phi(FA)
   }
 
   // Data generating model ---------------------------------------------------
@@ -102,16 +116,24 @@ model {
     if(set_priors) {
       // Means of multivariate normal
       target += std_normal_lpdf(to_vector(beta));
+      target += std_normal_lpdf(mu_crit);
 
       // Correlations of multivariate normal
       target += lkj_corr_cholesky_lpdf(L_Omega | 1); // L_Omega ~ lkj_corr_cholesky(1);
+      target += lkj_corr_cholesky_lpdf(L_crit | 1);
 
       // Standard deviation of multivariate normal
       target += gamma_lpdf(sigma | 2, 3); // sigma ~ gamma(2, 3);
+      target += gamma_lpdf(sigma_crit | 2, 3);
       // target += std_normal_lpdf(sigma) - normal_lccdf(0 | 0, 1); // sigma ~ normal(0, 1) T[0,];
     }
 
+  target += gamma_lpdf(to_vector(d_prime_vis) | square(mu_d_prime_vis) / sigma2_d_prime_vis, mu_d_prime_vis / sigma2_d_prime_vis);
+  target += gamma_lpdf(mu_d_prime_vis | 1.5, 2);
+  target += gamma_lpdf(sigma2_d_prime_vis | 0.5, 2);
+
   target += std_normal_lpdf(to_vector(deltahat_tilde)); // to_vector(deltahat_tilde) ~ normal(0, 1);
+  target += std_normal_lpdf(to_vector(deltahat_tilde_crit));
 
   target += normal_id_glm_lpdf(d_prime_conditioning | d_prime_vis, lm_alpha, lm_beta, lm_sigma);
 
@@ -136,6 +158,7 @@ generated quantities{
   matrix[n_marginal, n_params] mu = X_marginal * beta;
   matrix[n_marginal, n_params] means = Phi(mu);
   cov_matrix[n_params] Sigma = multiply_lower_tri_self_transpose(diag_pre_multiply(sigma, L_Omega));
+  real sigma_d_prime_vis = sqrt(sigma2_d_prime_vis);
   // corr_matrix[n_params] rho  = multiply_lower_tri_self_transpose(L_Omega);
 
   // Fit statistic
