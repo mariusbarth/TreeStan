@@ -82,7 +82,7 @@ transformed parameters {
     theta[s, 1] = Phi(  d_prime_vis[s, 1]);
     theta[s, 2] = Phi(- d_prime_vis[s, 1]);
 
-    for(p in 3:n_params) {
+    for(p in 1:n_params) {
       theta[s, p] = Phi(z[s, p]);
     }
     d_prime_vis[s, 1] = z[s, 1] - z[s, 2]; // inv_Phi(H) - inv_Phi(FA)
