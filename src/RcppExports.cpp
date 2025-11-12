@@ -13,11 +13,13 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 
 
 RcppExport SEXP _rcpp_module_boot_stan_fit4beta_corrected_latent_trait_mod();
+RcppExport SEXP _rcpp_module_boot_stan_fit4eiv_regression_mod();
 RcppExport SEXP _rcpp_module_boot_stan_fit4latent_trait_mod();
 RcppExport SEXP _rcpp_module_boot_stan_fit4mediation_mod();
 
 static const R_CallMethodDef CallEntries[] = {
     {"_rcpp_module_boot_stan_fit4beta_corrected_latent_trait_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4beta_corrected_latent_trait_mod, 0},
+    {"_rcpp_module_boot_stan_fit4eiv_regression_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4eiv_regression_mod, 0},
     {"_rcpp_module_boot_stan_fit4latent_trait_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4latent_trait_mod, 0},
     {"_rcpp_module_boot_stan_fit4mediation_mod", (DL_FUNC) &_rcpp_module_boot_stan_fit4mediation_mod, 0},
     {NULL, NULL, 0}

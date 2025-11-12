@@ -28,6 +28,7 @@ fit_mpt <- function(
   , cores  = 4L
   , refresh = 0L
   , verbose = FALSE
+  , model = c("latent_trait", "eiv_regression", "mediation")
   , ...
 ) {
 
@@ -38,11 +39,9 @@ fit_mpt <- function(
   if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
   if(missing(restrictions)) restrictions <- NULL
 
-  do_lm <- 1L
-  if( !length(lm_y) ) {
-    lm_y <- rep(0, nrow(data))
-    do_lm <- 0L
-  }
+  model <- match.arg(model, several.ok = FALSE) # ensures length one
+
+  do_lm <-as.integer(model == "mediation")
 
 
 
@@ -157,7 +156,7 @@ fit_mpt <- function(
   )
 
   out <- rstan::sampling(
-    if(do_lm) stanmodels$mediation else stanmodels$latent_trait
+    object = stanmodels[[model]]
     , data = standata
     , init = init_list
     , include = FALSE
