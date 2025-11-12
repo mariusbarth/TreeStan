@@ -50,7 +50,7 @@ transformed parameters {
   // Random participant effects
   matrix[n_subjs, n_params] deltahat;
   matrix[n_subjs, n_params] z;
-  row_vector[n_subjs] d_prime_vis;
+  matrix[n_subjs, 1] d_prime_vis;
 
   // Level 1 parameter estimates
   vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
@@ -76,14 +76,14 @@ transformed parameters {
   // Probitize Parameters
   for(s in 1:n_subjs) {
     // calculate probabilties from d_prime_conditioning and criterion_conditioning
-    theta[s, 1] = Phi(d_prime_conditioning[s] + criterion_conditioning[s]); //conditioning_hit
-    theta[s, 2] = Phi(d_prime_conditioning[s] - criterion_conditioning[s]); //conditioning_cr
+    // theta[s, 3] = Phi(d_prime_conditioning[s] + criterion_conditioning[s]); //conditioning_hit
+    // theta[s, 4] = Phi(d_prime_conditioning[s] - criterion_conditioning[s]); //conditioning_cr
 
 
-    for(p in 3:n_params) {
+    for(p in 1:n_params) {
       theta[s, p] = Phi(z[s, p]);
     }
-    d_prime_vis[s] = z[s, 3] + z[s, 4]; // inv_Phi(H) - inv_Phi(FA)
+    d_prime_vis[s, 1] = z[s, 1] - z[s, 2]; // inv_Phi(H) - inv_Phi(FA)
   }
 
   // Data generating model ---------------------------------------------------
