@@ -29,6 +29,7 @@ fit_eiv <- function(
     , refresh = 0L
     , verbose = FALSE
     , model = c("eiv_regression")
+    , link = c("gamma", "lognormal", "exponential")
     , ...
 ) {
 
@@ -40,6 +41,7 @@ fit_eiv <- function(
   if(missing(restrictions)) restrictions <- NULL
 
   model <- match.arg(model, several.ok = FALSE) # ensures length one
+  link <- match.arg(link, several.ok = FALSE)
 
   do_lm <-as.integer(model == "mediation")
 
@@ -112,6 +114,7 @@ fit_eiv <- function(
       , set_priors = 1
       , is_constant = as.integer(!is.na(model_frame$constants))
       , constants = fake_constants
+      , code = c("gamma" = 1L, "lognormal" = 2L, "exponential" = 3L)[link]
     )
 
 

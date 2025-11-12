@@ -1,4 +1,30 @@
 // Errors-in-Variables Regression model-----------------------------------------
+functions {
+  real gamma_msd_lpdf(vector y, real m, real s) {
+    return gamma_lpdf(y | square(m / s), m / square(s));  // shape, rate
+  }
+
+  real lognormal_msd_lpdf(vector y, real m, real s) {
+    real mu_log = log(square(m) / sqrt(square(m) + square(s)));
+    real sigma_log = sqrt(log1p(square(s) / square(m)));
+    return lognormal_lpdf(y | mu_log, sigma_log);
+  }
+
+  real exponential_msd_lpdf(vector y, real m, real s) {
+    return exponential_lpdf(y | 1 / m); // beta is inverse scale, s cannot be used!!!
+  }
+
+  real switch_msd_lpdf(vector y, real m, real s, real code) {
+    if(code == 1) return gamma_msd_lpdf(y | m, s);
+    else if(code == 2) return lognormal_msd_lpdf(y | m, s);
+    else if(code == 3) return exponential_msd_lpdf(y | m, s);
+    else reject("switch_msd_lpdf: unsupported code=", code);
+    return negative_infinity();
+  }
+
+  // switch function
+}
+
 
 data {
   int<lower=1> n_subjs;   // subjects
@@ -27,6 +53,7 @@ data {
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
+  int<lower=1, upper=3> code;
 }
 
 
@@ -49,7 +76,7 @@ parameters {
 
   matrix<lower = 0>[n_subjs, 1] d_prime_vis;
   real<lower=0> mu_d_prime_vis;
-  real<lower=0> sigma2_d_prime_vis;
+  real<lower=0> sigma_d_prime_vis;
 }
 
 transformed parameters {
@@ -128,9 +155,9 @@ model {
       // target += std_normal_lpdf(sigma) - normal_lccdf(0 | 0, 1); // sigma ~ normal(0, 1) T[0,];
     }
 
-  target += gamma_lpdf(to_vector(d_prime_vis) | square(mu_d_prime_vis) / sigma2_d_prime_vis, mu_d_prime_vis / sigma2_d_prime_vis);
+  target += switch_msd_lpdf(to_vector(d_prime_vis) | mu_d_prime_vis, sigma_d_prime_vis, code);
   target += gamma_lpdf(mu_d_prime_vis | 1.5, 2);
-  target += gamma_lpdf(sigma2_d_prime_vis | 0.5, 2);
+  target += gamma_lpdf(sigma_d_prime_vis | 0.5, 2);
 
   target += std_normal_lpdf(to_vector(deltahat_tilde)); // to_vector(deltahat_tilde) ~ normal(0, 1);
   target += std_normal_lpdf(to_vector(deltahat_tilde_crit));
@@ -158,7 +185,6 @@ generated quantities{
   matrix[n_marginal, n_params] mu = X_marginal * beta;
   matrix[n_marginal, n_params] means = Phi(mu);
   cov_matrix[n_params] Sigma = multiply_lower_tri_self_transpose(diag_pre_multiply(sigma, L_Omega));
-  real sigma_d_prime_vis = sqrt(sigma2_d_prime_vis);
   // corr_matrix[n_params] rho  = multiply_lower_tri_self_transpose(L_Omega);
 
   // Fit statistic

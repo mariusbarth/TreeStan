@@ -13,8 +13,8 @@ plot.eiv_regression <- function(x, ...) {
   plot.window(xlim = range(quantiles$d_prime_vis), ylim = range(quantiles$crit))
 
   arrows(
-    x0 = as.numeric(quantiles$d_prime_vis[1, idx])
-    , x1 = as.numeric(quantiles$d_prime_vis[2, idx])
+    x0 = as.numeric(quantiles$d_prime_vis[1, ])
+    , x1 = as.numeric(quantiles$d_prime_vis[2, ])
     , y0 = means$crit
     , col = "grey"
     , angle = 90
@@ -23,8 +23,8 @@ plot.eiv_regression <- function(x, ...) {
   )
   arrows(
     x0 = means$d_prime_vis
-    , y0 = as.numeric(quantiles$crit[1, idx])
-    , y1 = as.numeric(quantiles$crit[2, idx])
+    , y0 = as.numeric(quantiles$crit[1, ])
+    , y1 = as.numeric(quantiles$crit[2, ])
     , col = "grey"
     , angle = 90
     , code = 3
@@ -32,9 +32,9 @@ plot.eiv_regression <- function(x, ...) {
   )
 
 
-  points(x = means$d_prime_vis[idx], y = means$crit, pch = 16, ...)
+  points(x = means$d_prime_vis, y = means$crit, pch = 21, col = "black", bg = 1L, ...)
   axis(side = 1)
   axis(side = 2)
-  title(xlab = "d'", ylab = "criterion c", main = "CS discrimination")
+  title(xlab = "d'", ylab = "criterion c")
 
 }
