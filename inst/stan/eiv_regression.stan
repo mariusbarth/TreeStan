@@ -159,9 +159,9 @@ model {
   target += gamma_lpdf(sigma_d_prime_task | 2, 3);
   target += normal_lpdf(d_prime_task | mu_d_prime_task, sigma_d_prime_task);
 
-  target += student_t_lpdf(lm_alpha | 3, 0, 1);
-  target += student_t_lpdf(lm_beta  | 3, 0, 1);
-  target += student_t_lpdf(lm_sigma | 3, 0, 1);
+  target += student_t_lpdf(lm_alpha | 3, 0, .2);
+  target += student_t_lpdf(lm_beta  | 3, 0, .2);
+  target += student_t_lpdf(lm_sigma | 3, 0, .2);
 
 
   // Likelihood --------------------------------------------------------------
