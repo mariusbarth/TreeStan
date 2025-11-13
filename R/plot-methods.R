@@ -62,7 +62,7 @@ plot.eiv_regression <- function(
   axis(side = 2)
   title(
     xlab = "Visibility d'"
-    , sub = paste0(c("gamma", "log-normal", "exponential")[x@standata$code], " link")
+    , sub = paste0(c("gamma", "log-normal", "exponential", "inv_gamma")[x@standata$code], " link")
     , ylab = "Conditioning effect d'"
   )
 
