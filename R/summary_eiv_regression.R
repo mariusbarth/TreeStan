@@ -8,7 +8,9 @@ setMethod(
 
     # return
     list(
-      Population = callNextMethod(object, pars = c("mu_d_prime_vis", "sigma_d_prime_vis", "mu_crit", "sigma_crit"))$summary
+      visibility = callNextMethod(object, pars = c("mu_d_prime_vis", "sigma_d_prime_vis"))$summary
+      , conditioning = callNextMethod(object, pars = c("lm_alpha", "lm_beta", "lm_sigma"))$summary
+      , task = callNextMethod(object, pars = c("mu_d_prime_task", "sigma_d_prime_task"))$summary
       # , Individuals = callNextMethod(object, pars = c("d_prime_vis"))$summary
       # only for compatibility with print.stanfit(), will be removed
       , "summary" = callNextMethod(object, pars = c("d_prime_vis"))$summary

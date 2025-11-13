@@ -8,11 +8,9 @@
 #' @param restrictions A list of parameter restrictions. See details.
 #' @param data A data frame containing the observed data. The column names must match the category names in the MPT model
 #' @param formula An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).
-#' @param lm_y An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).
 #' @param chains Integer. Number of Markov chains to run. Default is 4.
 #' @param cores Integer. Number of CPU cores to use for parallel processing. Default is 4.
 #'
-#' @param verbose Logical. If TRUE, prints additional information during processing. Default is FALSE.
 #' @param ... Further arguments passed to [rstan::sampling()].
 #'
 #'
@@ -23,13 +21,10 @@ fit_eiv <- function(
     , restrictions
     , data
     , formula = ~ 1
-    , lm_y = NULL
     , chains = 4L
     , cores  = 4L
     , refresh = 0L
-    , verbose = FALSE
-    , model = c("eiv_regression")
-    , link = c("gamma", "lognormal", "exponential")
+    , link = c("gamma", "lognormal", "exponential", "inv_gamma")
     , ...
 ) {
 
@@ -40,10 +35,9 @@ fit_eiv <- function(
   if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
   if(missing(restrictions)) restrictions <- NULL
 
-  model <- match.arg(model, several.ok = FALSE) # ensures length one
   link <- match.arg(link, several.ok = FALSE)
 
-  do_lm <-as.integer(model == "mediation")
+  do_lm <- 0L
 
 
 
@@ -52,7 +46,7 @@ fit_eiv <- function(
     eqn_file = eqn_file
     # , restrictions = restrictions
   ) |>
-    add_restrictions(restrictions = restrictions, verbose = verbose)
+    add_restrictions(restrictions = restrictions, verbose = FALSE)
 
   which_column <- function(x, data) {
     y <- rep(NA, length(x))
@@ -99,7 +93,7 @@ fit_eiv <- function(
       , n_branches = nrow(model_frame$a)
       , n_cats = length(unlist(tree_indices))
       , n_trees = length(tree_indices)
-      , n_crit = 1L
+      , n_crit = 2L
       , y = agg_data
       , X = X
       , X_marginal = X_marginal
@@ -114,7 +108,9 @@ fit_eiv <- function(
       , set_priors = 1
       , is_constant = as.integer(!is.na(model_frame$constants))
       , constants = fake_constants
-      , code = c("gamma" = 1L, "lognormal" = 2L, "exponential" = 3L)[link]
+      , code = c("gamma" = 1L, "lognormal" = 2L, "exponential" = 3L, "inv_gamma" = 4L)[link]
+      , new_x = matrix(seq(-1, 6, length.out = 2e2L), ncol = 1L)
+      , n_new = 2e2L
     )
 
 
@@ -145,7 +141,7 @@ fit_eiv <- function(
   )
 
   out <- rstan::sampling(
-    object = stanmodels[[model]]
+    object = stanmodels[["eiv_regression"]]
     , data = standata
     , init = init_list
     # , include = FALSE
