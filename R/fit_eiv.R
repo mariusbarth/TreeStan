@@ -22,7 +22,7 @@ fit_eiv <- function(
     , data
     , formula = ~ 1
     , chains = 4L
-    , cores  = 4L
+    , cores  = min(chains, parallel::detectCores())
     , refresh = 0L
     , link = c("gamma", "lognormal", "exponential", "inv_gamma")
     , ...
