@@ -18,12 +18,18 @@ functions {
     return inv_gamma_lpdf(y | alpha, m*(alpha-1));
   }
 
+  real gamma_zi_lpdf(vector y, real m, real s, vector phi) {
+      return log_sum_exp(sum(log(phi)) + normal_lpdf(y | 0, .01),
+                        sum(log(1-phi)) + gamma_msd_lpdf(y | m, s));
+  }
 
-  real switch_msd_lpdf(vector y, real m, real s, real code) {
+
+  real switch_msd_lpdf(vector y, real m, real s, vector phi, real code) {
     if(code == 1) return gamma_msd_lpdf(y | m, s);
     else if(code == 2) return lognormal_msd_lpdf(y | m, s);
     else if(code == 3) return exponential_msd_lpdf(y | m, s);
     else if(code == 4) return inv_gamma_msd_lpdf(y | m, s);
+    else if(code == 5) return gamma_zi_lpdf(y | m, s, phi);
     else reject("switch_msd_lpdf: unsupported code=", code);
     return negative_infinity();
   }
@@ -56,7 +62,7 @@ data {
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
-  int<lower=1, upper=4> code;
+  int<lower=1, upper=5> code;
 
   int<lower=1> n_new;
   matrix[n_new, 1] new_x;
@@ -83,6 +89,9 @@ parameters {
   real<lower=0> sigma_d_prime_task;
 
   vector[n_subjs] d_prime_con;
+  vector<lower=0, upper=1>[n_subjs] phi;
+  real<lower=0> alpha_phi;
+  real<lower=0>  beta_phi;
 
 }
 
@@ -97,6 +106,7 @@ transformed parameters {
 
   // Probability of category
   vector<lower=0, upper=1>[n_cats] probabilities[n_subjs];
+  real mu_phi = alpha_phi / (alpha_phi + beta_phi);
 
 
   // Rescale parameters ------------------------------------------------------
@@ -146,9 +156,14 @@ model {
       target += gamma_lpdf(sigma_crit | 2, 3);
     }
 
-  target += switch_msd_lpdf(to_vector(d_prime_vis) | mu_d_prime_vis, sigma_d_prime_vis, code);
+  target += switch_msd_lpdf(to_vector(d_prime_vis) | mu_d_prime_vis, sigma_d_prime_vis, phi, code);
   target += gamma_lpdf(mu_d_prime_vis | 1.5, 2);
   target += gamma_lpdf(sigma_d_prime_vis | 0.5, 2);
+
+  target += beta_lpdf(phi | alpha_phi, beta_phi);
+  target += gamma_lpdf(alpha_phi | 2, 3);
+  target += gamma_lpdf( beta_phi | 2, 3);
+
 
   // target += std_normal_lpdf(to_vector(deltahat_tilde)); // to_vector(deltahat_tilde) ~ normal(0, 1);
   target += std_normal_lpdf(to_vector(deltahat_tilde_crit));

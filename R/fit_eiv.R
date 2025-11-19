@@ -24,7 +24,7 @@ fit_eiv <- function(
     , chains = 4L
     , cores  = min(chains, parallel::detectCores())
     , refresh = 0L
-    , link = c("gamma", "lognormal", "exponential", "inv_gamma")
+    , link = c("gamma", "lognormal", "exponential", "inv_gamma", "gamma_zi")
     , ...
 ) {
 
@@ -108,7 +108,13 @@ fit_eiv <- function(
       , set_priors = 1
       , is_constant = as.integer(!is.na(model_frame$constants))
       , constants = fake_constants
-      , code = c("gamma" = 1L, "lognormal" = 2L, "exponential" = 3L, "inv_gamma" = 4L)[link]
+      , code = c(
+        "gamma" = 1L
+        , "lognormal" = 2L
+        , "exponential" = 3L
+        , "inv_gamma" = 4L
+        , "gamma_zi" = 5L
+      )[link]
       , new_x = matrix(seq(-1, 6, length.out = 2e2L), ncol = 1L)
       , n_new = 2e2L
     )
