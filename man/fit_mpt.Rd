@@ -15,6 +15,7 @@ fit_mpt(
   refresh = 0L,
   verbose = FALSE,
   model = c("latent_trait", "eiv_regression", "mediation"),
+  joint_prior = FALSE,
   ...
 )
 }

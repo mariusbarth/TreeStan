@@ -1,6 +1,6 @@
 Package: TreeStan
 Title: Hierarchical Multinomial Processing Tree Models using Stan
-Version: 0.1
+Version: 0.1.0.9000
 Description: Estimate and compare hierarchical multinomial processing tree models
     using Hamiltonian Monte Carlo and Bridge Sampling.
 Authors@R: c(

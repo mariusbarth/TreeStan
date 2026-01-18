@@ -29,6 +29,7 @@ data {
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
+  int<lower=0, upper=1> joint_prior; // not used, yet
 
   vector[n_subjs] lm_y;
 

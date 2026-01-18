@@ -23,9 +23,13 @@ data {
   matrix[n_branches, n_params] theta_to_branch_b;
   matrix[n_branches, n_cats] branches_to_cats;
 
+  int<lower=0, upper=1> is_constant[n_params];
+  real<lower=0, upper=1> constants[n_params];
+
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
+  int<lower=0, upper=1> joint_prior;
 }
 
 
@@ -38,8 +42,7 @@ parameters {
 
 transformed parameters {
   # Fixed effects
-  matrix[n_subjs, n_params] eta;
-
+  matrix[n_subjs, n_params] eta, phi_eta;
 
   // Random participant effects
   matrix[n_subjs, n_params] deltahat;
@@ -53,16 +56,26 @@ transformed parameters {
 
   // Rescale parameters ------------------------------------------------------
   // Fixed effects
-  eta = X * beta;
-
+  eta = X * beta; // N x S
+  phi_eta = Phi(eta);
 
   // Draw participant effects from multivariate normal
-  deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)';
+  if (joint_prior) {
+    deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)' .* sqrt(phi_eta .* (1-phi_eta) * 4);
+  } else {
+    deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)';
+  }
 
   // Probitize Parameters
-  for(s in 1:n_subjs) {
-    for(p in 1:n_params) {
-      theta[s, p] = Phi(eta[s, p] + deltahat[s, p]);
+  for(p in 1:n_params) {
+    if(is_constant[p]) {
+      for (s in 1:n_subjs) {
+        theta[s, p] = constants[p];
+      }
+    } else {
+      for (s in 1:n_subjs) {
+        theta[s, p] = Phi(eta[s, p] + deltahat[s, p]);
+      }
     }
   }
 

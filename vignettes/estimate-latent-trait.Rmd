@@ -60,7 +60,7 @@ condition_2 <- fit_mpt(
 ## Multiple conditions
 
 For between-subjects designs, you can use the `formula` argument to estimate different parameters for different conditions.
-Here, we estimate all parameters to differ between two experimental conditions, with sum-to-zero contrasts (i.e., effect coding).
+Here, we estimate all parameters to differ between two experimental conditions, with sum-to-zero contrasts (i.e., effects coding).
 Note that it is possible to include main effects and interactions in the formula, just like in `lm()`.
 Currently, only factors are supported, but support for continuous predictors is definitely on the roadmap. 
 

@@ -29,6 +29,7 @@ fit_mpt <- function(
   , refresh = 0L
   , verbose = FALSE
   , model = c("latent_trait", "eiv_regression", "mediation")
+  , joint_prior = FALSE
   , ...
 ) {
 
@@ -42,6 +43,7 @@ fit_mpt <- function(
   model <- match.arg(model, several.ok = FALSE) # ensures length one
 
   do_lm <-as.integer(model == "mediation")
+  joint_prior <- as.integer(isTRUE(joint_prior))
 
 
 
@@ -109,6 +111,7 @@ fit_mpt <- function(
       , show_data = 1
       , make_predictions = 1
       , set_priors = 1
+      , joint_prior = joint_prior
       , is_constant = as.integer(!is.na(model_frame$constants))
       , constants = fake_constants
     )
@@ -160,7 +163,13 @@ fit_mpt <- function(
     , data = standata
     , init = init_list
     , include = FALSE
-    , pars = c("deltahat_tilde", "eta", "L_Omega", "probabilities", "branch_probabilities")
+    , pars = c(
+      "deltahat_tilde", "eta"
+      , if(model == "latent_trait") "phi_eta" else NULL
+      , "L_Omega"
+      , "probabilities"
+      , "branch_probabilities"
+    )
     , chains = chains
     , cores  = cores
     , refresh = refresh
