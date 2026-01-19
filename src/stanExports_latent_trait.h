@@ -688,9 +688,9 @@ public:
               stan::math::multiply(
                 stan::math::diag_pre_multiply(sigma, L_Omega), deltahat_tilde)),
             stan::math::sqrt(
-              stan::math::multiply(
+              stan::math::divide(
                 stan::math::elt_multiply(phi_eta,
-                  stan::math::subtract(1, phi_eta)), 4))),
+                  stan::math::subtract(1, phi_eta)), 2))),
           "assigning variable deltahat");
       } else {
         current_statement__ = 14;
@@ -916,9 +916,9 @@ public:
               stan::math::multiply(
                 stan::math::diag_pre_multiply(sigma, L_Omega), deltahat_tilde)),
             stan::math::sqrt(
-              stan::math::multiply(
+              stan::math::divide(
                 stan::math::elt_multiply(phi_eta,
-                  stan::math::subtract(1, phi_eta)), 4))),
+                  stan::math::subtract(1, phi_eta)), 2))),
           "assigning variable deltahat");
       } else {
         current_statement__ = 14;

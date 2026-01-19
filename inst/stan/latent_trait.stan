@@ -61,7 +61,7 @@ transformed parameters {
 
   // Draw participant effects from multivariate normal
   if (joint_prior) {
-    deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)' .* sqrt(phi_eta .* (1-phi_eta) * 4);
+    deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)' .* sqrt(phi_eta .* (1-phi_eta) / 2);
   } else {
     deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)';
   }
