@@ -97,15 +97,15 @@ static constexpr std::array<const char*, 105> locations_array__ =
   " (in 'latent_trait', line 14, column 2 to column 31)",
   " (in 'latent_trait', line 15, column 25 to column 32)",
   " (in 'latent_trait', line 15, column 2 to column 34)",
-  " (in 'latent_trait', line 18, column 9 to column 19)",
-  " (in 'latent_trait', line 18, column 21 to column 29)",
-  " (in 'latent_trait', line 18, column 2 to column 49)",
-  " (in 'latent_trait', line 19, column 9 to column 19)",
-  " (in 'latent_trait', line 19, column 21 to column 29)",
-  " (in 'latent_trait', line 19, column 2 to column 49)",
-  " (in 'latent_trait', line 20, column 9 to column 19)",
-  " (in 'latent_trait', line 20, column 21 to column 27)",
-  " (in 'latent_trait', line 20, column 2 to column 46)",
+  " (in 'latent_trait', line 18, column 18 to column 28)",
+  " (in 'latent_trait', line 18, column 30 to column 38)",
+  " (in 'latent_trait', line 18, column 2 to column 58)",
+  " (in 'latent_trait', line 19, column 18 to column 28)",
+  " (in 'latent_trait', line 19, column 30 to column 38)",
+  " (in 'latent_trait', line 19, column 2 to column 58)",
+  " (in 'latent_trait', line 20, column 18 to column 28)",
+  " (in 'latent_trait', line 20, column 30 to column 36)",
+  " (in 'latent_trait', line 20, column 2 to column 55)",
   " (in 'latent_trait', line 21, column 36 to column 44)",
   " (in 'latent_trait', line 21, column 2 to column 46)",
   " (in 'latent_trait', line 22, column 35 to column 43)",
@@ -395,6 +395,9 @@ public:
           }
         }
       }
+      current_statement__ = 71;
+      stan::math::check_greater_or_equal(function__, "theta_to_branch_a",
+        theta_to_branch_a, 0);
       current_statement__ = 72;
       stan::math::validate_non_negative_index("theta_to_branch_b",
         "n_branches", n_branches);
@@ -432,6 +435,9 @@ public:
           }
         }
       }
+      current_statement__ = 74;
+      stan::math::check_greater_or_equal(function__, "theta_to_branch_b",
+        theta_to_branch_b, 0);
       current_statement__ = 75;
       stan::math::validate_non_negative_index("branches_to_cats",
         "n_branches", n_branches);
@@ -469,6 +475,9 @@ public:
           }
         }
       }
+      current_statement__ = 77;
+      stan::math::check_greater_or_equal(function__, "branches_to_cats",
+        branches_to_cats, 0);
       current_statement__ = 78;
       stan::math::validate_non_negative_index("is_constant", "n_params",
         n_params);

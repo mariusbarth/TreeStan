@@ -19,9 +19,9 @@ data {
   // real matrix_a[n_branches, n_cats, n_params];
   // real matrix_b[n_branches, n_cats, n_params];
 
-  matrix[n_branches, n_params] theta_to_branch_a;
-  matrix[n_branches, n_params] theta_to_branch_b;
-  matrix[n_branches, n_cats] branches_to_cats;
+  matrix<lower=0>[n_branches, n_params] theta_to_branch_a;
+  matrix<lower=0>[n_branches, n_params] theta_to_branch_b;
+  matrix<lower=0>[n_branches, n_cats] branches_to_cats;
 
   int<lower=0, upper=1> is_constant[n_params];
   real<lower=0, upper=1> constants[n_params];

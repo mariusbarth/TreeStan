@@ -81,7 +81,7 @@ mpt_frame <-function(
   numerical_values <- suppressWarnings(as.numeric(parameter_names))
   for (i in seq_along(numerical_values)) {
     if(!is.na(numerical_values[i])) {
-      constants[i] <- numerical_values[[i]]
+      constants[i] <- pmin(pmax(numerical_values[[i]], sqrt(.Machine$double.eps)), 1 - sqrt(.Machine$double.eps))
     }
   }
 
@@ -140,7 +140,7 @@ add_restrictions <- function(
       p <- names(restrictions[i])
       if(verbose) message("Setting parameter ", encodeString(p, quote = "'"), " to a constant value of ", restrictions[[i]], ".")
       stopifnot(length(restrictions[[i]]) == 1L)
-      model_frame$constants[p] <- restrictions[[i]]
+      model_frame$constants[p] <- restrictions[[i]] |> pmax(sqrt(.Machine$double.eps)) |> pmin(1 - sqrt(.Machine$double.eps))
       # model_frame$c <- model_frame$c *
       #   restrictions[[i]]^model_frame$a[, , p] *
       #   (1 - restrictions[[i]])^model_frame$b[, , p]
