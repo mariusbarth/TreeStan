@@ -24,7 +24,12 @@ fit_eiv <- function(
     , chains = 4L
     , cores  = min(chains, parallel::detectCores())
     , refresh = 0L
-    , link = c("gamma", "lognormal", "exponential", "inv_gamma", "gamma_zi")
+    , link = c("gamma", "lognormal", "exponential", "inv_gamma", "gamma_zi", "positive_normal_zi")
+    , priors = c(
+      set_prior("mu_d_prime_vis", family = "exponential", rate = 2.2)
+      , set_prior("sigma_d_prime_vis", family = "gamma", shape = 1.5, rate = 1.1)
+      , set_prior("phi_d_prime_vis", family = "logit_logistic", location = .6, scale = .8)
+    )
     , ...
 ) {
 
@@ -114,10 +119,12 @@ fit_eiv <- function(
         , "exponential" = 3L
         , "inv_gamma" = 4L
         , "gamma_zi" = 5L
+        , "positive_normal_zi" = 6L
       )[link]
       , new_x = matrix(seq(-1, 6, length.out = 2e2L), ncol = 1L)
       , n_new = 2e2L
-    )
+    ) |>
+      c(lapply(priors, unname))
 
 
     standata$n_cats_per_tree <- vector(mode = "integer", length = length(tree_indices))
@@ -135,6 +142,9 @@ fit_eiv <- function(
         list(
           beta       = matrix(runif(n_preds * n_params, -1, 1), n_preds, n_params)
           , sigma    = runif(n = n_params, min =  0.1, max = 0.8)
+          # , theta = matrix(runif(n_params*n_subjs), nrow = n_subjs, ncol = n_params)
+          # , d_prime_vis_pos = abs(rnorm(n_subjs))
+          , d_prime_vis = matrix(runif(n = n_subjs), nrow = n_subjs, ncol = 1L)
         )
         # list(
           # dprime_visibility = runif(n = n_subjs, min = .01, max = 1)
@@ -150,8 +160,8 @@ fit_eiv <- function(
     object = stanmodels[["eiv_regression"]]
     , data = standata
     , init = init_list
-    # , include = FALSE
-    # , pars = c("deltahat_tilde", "eta", "L_Omega", "probabilities", "branch_probabilities")
+    , include = FALSE
+    , pars = c("deltahat_tilde", "L_Omega", "probabilities", "branch_probabilities")
     , chains = chains
     , cores  = cores
     , refresh = refresh
@@ -173,4 +183,36 @@ fit_eiv <- function(
     , standata = standata
     , model_frame = data.frame()
   )
+}
+
+
+# utils
+
+#' @export
+
+set_prior <- function(
+    x
+    , family = c("normal", "lognormal", "exponential", "gamma", "logit_logistic", "beta")
+    , ...
+  ) {
+
+  family_name <- match.arg(family, several.ok = FALSE)
+
+  normal <- function(mu, sigma)
+    list(code = 1, c(mu = mu, sigma = sigma))
+  lognormal <- function(mu, sigma)
+    list(code = 2, c(mu = mu, sigma = sigma))
+  exponential <- function(rate)
+    list(code = 3, c(rate = rate, .dummy = 0L))
+  gamma <- function(shape, rate)
+    list(code = 4, c(shape = shape, rate = rate))
+  logit_logistic <- function(location, scale)
+    list(code = 5, c(location = location, scale = scale))
+  beta <- function(alpha, beta)
+    list(code = 6, c(alpha = alpha, beta = beta))
+
+  y <- do.call(family_name, list(...))
+  names(y) <- paste0(c("code_", "prior_"), x)
+  class(y) <- "prior_specification"
+  y
 }

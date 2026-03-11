@@ -8,7 +8,7 @@ setMethod(
 
     # return
     list(
-      visibility = callNextMethod(object, pars = c("mu_d_prime_vis", "sigma_d_prime_vis"))$summary
+      visibility = callNextMethod(object, pars = c("mu_d_prime_vis", "sigma_d_prime_vis", "phi"))$summary
       , conditioning = callNextMethod(object, pars = c("lm_alpha", "lm_beta", "lm_sigma"))$summary
       , task = callNextMethod(object, pars = c("mu_d_prime_task", "sigma_d_prime_task"))$summary
       # , Individuals = callNextMethod(object, pars = c("d_prime_vis"))$summary

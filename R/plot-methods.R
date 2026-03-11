@@ -57,12 +57,30 @@ plot.eiv_regression <- function(
   )
 
 
-  points(x = means$d_prime_vis, y = means$d_prime_con, pch = 21, col = "black", bg = 1L, ...)
+
+  # , "gamma_zi" = 5L
+  # , "positive_normal_zi" = 6L
+  extracted <- rstan::extract(x, pars = c("p_spike_subject"))[[1L]] |>
+    colMeans()
+  #   lapply(mean)
+  # m <- extracted$mu
+  # s <- extracted$sigma
+  #
+  # if(x@standata$code == 5L) {
+  #   d <- dgamma(x, shape, rate)
+  # } else if (x@standata$code == 6L) {
+  #   d <- dnorm(x, mean = m, sd = s)
+  # }
+
+  rgb_now <- palette()[[1L]] |> col2rgb()
+  bg <- rgb(rgb_now["red", 1L], rgb_now["green", 1L], rgb_now["blue", 1], alpha = extracted * 255, maxColorValue = 255L)
+
+  points(x = means$d_prime_vis, y = means$d_prime_con, pch = 21, col = "black", bg = bg, ...)
   axis(side = 1)
   axis(side = 2)
   title(
     xlab = "Visibility d'"
-    , sub = paste0(c("gamma", "log-normal", "exponential", "inv_gamma")[x@standata$code], " link")
+    , sub = paste0(c("gamma", "log-normal", "exponential", "inv_gamma", "gamma_zi", "positive_normal_zi")[x@standata$code], " link")
     , ylab = "Conditioning effect d'"
   )
 

@@ -12,7 +12,11 @@ fit_eiv(
   chains = 4L,
   cores = min(chains, parallel::detectCores()),
   refresh = 0L,
-  link = c("gamma", "lognormal", "exponential", "inv_gamma", "gamma_zi"),
+  link = c("gamma", "lognormal", "exponential", "inv_gamma", "gamma_zi",
+    "positive_normal_zi"),
+  priors = c(set_prior("mu_d_prime_vis", family = "exponential", rate = 2.2),
+    set_prior("sigma_d_prime_vis", family = "gamma", shape = 1.5, rate = 1.1),
+    set_prior("phi_d_prime_vis", family = "logit_logistic", location = 0.6, scale = 0.8)),
   ...
 )
 }
