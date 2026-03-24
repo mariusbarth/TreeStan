@@ -186,8 +186,8 @@ model {
 
   {
     // regression with intermediates
-    matrix[n_subjs, 1] z_d_prime_vis = (d_prime_vis - mu_d_prime_vis) / sigma_d_prime_vis;
-    target += normal_id_glm_lpdf(d_prime_con_s | z_d_prime_vis, lm_alpha, lm_beta, lm_sigma);
+    matrix[n_subjs, 1] scaled_d_prime_vis = d_prime_vis / sigma_d_prime_vis;
+    target += normal_id_glm_lpdf(d_prime_con_s | scaled_d_prime_vis, lm_alpha, lm_beta, lm_sigma);
 
   }
 
@@ -213,7 +213,7 @@ model {
 }
 
 generated quantities{
-  vector[n_new] d_prime_con_hat = (lm_alpha + new_x * lm_beta) * .1;
+  vector[n_new] d_prime_con_hat = (lm_alpha + (new_x / sigma_d_prime_vis) * lm_beta) * .1;
 
 
   vector[n_subjs] p_spike_subject;

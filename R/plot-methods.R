@@ -5,8 +5,13 @@ plot.eiv_regression <- function(
     x
     , xlim = NULL
     , ylim = NULL
+    , tolerance = 1e-2
     , ...
 ) {
+
+  if(length(tolerance) != 1L || is.na(tolerance) || !is.numeric(tolerance)) stop("Argument 'tolerance' must be a scalar numeric.")
+
+
   pars <- rstan::extract(x, pars = c("d_prime_vis", "d_prime_con", "d_prime_con_hat"))
   means <- lapply(pars, colMeans)
   quantiles <- lapply(pars, function(x) {
@@ -20,19 +25,30 @@ plot.eiv_regression <- function(
     , ylim = if(length(ylim)) ylim else range(quantiles$d_prime_con)
   )
 
+  ql <- as.numeric(quantiles$d_prime_vis[1, ])
+  qu <- as.numeric(quantiles$d_prime_vis[2, ])
+
+  idx_nonzero_length <- (qu - ql) > tolerance
+
   arrows(
-    x0 = as.numeric(quantiles$d_prime_vis[1, ])
-    , x1 = as.numeric(quantiles$d_prime_vis[2, ])
-    , y0 = means$d_prime_con
+    x0 = ql[idx_nonzero_length]
+    , x1 = qu[idx_nonzero_length]
+    , y0 = means$d_prime_con[idx_nonzero_length]
     , col = "grey"
     , angle = 90
     , code = 3
     , length = .02
   )
+
+  ql <- as.numeric(quantiles$d_prime_con[1L, ])
+  qu <- as.numeric(quantiles$d_prime_con[2L, ])
+
+  idx_nonzero_length <- (qu - ql) > tolerance
+
   arrows(
-    x0 = means$d_prime_vis
-    , y0 = as.numeric(quantiles$d_prime_con[1L, ])
-    , y1 = as.numeric(quantiles$d_prime_con[2L, ])
+    x0 = means$d_prime_vis[idx_nonzero_length]
+    , y0 = ql[idx_nonzero_length]
+    , y1 = qu[idx_nonzero_length]
     , col = "grey"
     , angle = 90
     , code = 3
@@ -83,5 +99,48 @@ plot.eiv_regression <- function(
     , sub = paste0(c("gamma", "log-normal", "exponential", "inv_gamma", "gamma_zi", "positive_normal_zi")[x@standata$code], " link")
     , ylab = "Conditioning effect d'"
   )
+}
 
+#' @method plot p_spike
+#' @export
+
+plot.p_spike <- function(x, ylim = c(0, 1), tolerance = 1e-2, ...) {
+
+  means <- colMeans(x)
+  limits <- coda::HPDinterval(coda::as.mcmc(x), prob = .95)
+
+  # reorder
+  idx <- order(means, decreasing = TRUE)
+  means <- means[idx]
+  limits <- limits[idx, ]
+
+  N <- length(means)
+
+  interval_width <- limits[, 2L] - limits[, 1L]
+  idx_nonzero_length <- interval_width > tolerance
+
+  plot.new()
+  plot.window(xlim = c(.5, N + .5), ylim = ylim)
+
+  arrows(
+    x0 = seq_len(N)[idx_nonzero_length]
+    , y0 = limits[, 1L][idx_nonzero_length]
+    , y1 = limits[, 2L][idx_nonzero_length]
+    , col = "grey"
+    , angle = 90
+    , code = 3
+    , length = .02
+  )
+
+  rgb_now <- palette()[[1L]] |> col2rgb()
+  bg <- rgb(rgb_now["red", 1L], rgb_now["green", 1L], rgb_now["blue", 1], alpha = means * 255, maxColorValue = 255L)
+  points(
+    x = seq_len(N)
+    , y = means
+    , pch = 21, col = "black", bg = bg, ...
+  )
+
+  axis(side = 1, at = c(1, N))
+  axis(side = 2)
+  title(xlab = "subject", ylab = expression(italic(P)(paste(italic(d), "'")== 0)))
 }

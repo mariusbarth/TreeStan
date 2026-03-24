@@ -50,7 +50,7 @@ static constexpr std::array<const char*, 178> locations_array__ =
   " (in 'eiv_regression', line 101, column 2 to column 56)",
   " (in 'eiv_regression', line 103, column 2 to column 58)",
   " (in 'eiv_regression', line 104, column 2 to column 51)",
-  " (in 'eiv_regression', line 161, column 2 to column 68)",
+  " (in 'eiv_regression', line 161, column 2 to column 90)",
   " (in 'eiv_regression', line 162, column 2 to column 34)",
   " (in 'eiv_regression', line 163, column 2 to column 55)",
   " (in 'eiv_regression', line 107, column 2 to column 81)",
@@ -92,8 +92,8 @@ static constexpr std::array<const char*, 178> locations_array__ =
   " (in 'eiv_regression', line 137, column 2 to column 34)",
   " (in 'eiv_regression', line 139, column 2 to column 60)",
   " (in 'eiv_regression', line 142, column 11 to column 18)",
-  " (in 'eiv_regression', line 142, column 4 to column 90)",
-  " (in 'eiv_regression', line 143, column 4 to column 93)",
+  " (in 'eiv_regression', line 142, column 4 to column 76)",
+  " (in 'eiv_regression', line 143, column 4 to column 98)",
   " (in 'eiv_regression', line 140, column 2 to line 144, column 3)",
   " (in 'eiv_regression', line 145, column 2 to column 48)",
   " (in 'eiv_regression', line 146, column 2 to column 50)",
@@ -1268,19 +1268,18 @@ public:
                          stan::math::to_vector(deltahat_tilde_crit)));
         {
           current_statement__ = 63;
-          stan::math::validate_non_negative_index("z_d_prime_vis", "n_subjs",
-            n_subjs);
-          Eigen::Matrix<local_scalar_t__,-1,-1> z_d_prime_vis =
+          stan::math::validate_non_negative_index("scaled_d_prime_vis",
+            "n_subjs", n_subjs);
+          Eigen::Matrix<local_scalar_t__,-1,-1> scaled_d_prime_vis =
             Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, 1,
               DUMMY_VAR__);
           current_statement__ = 64;
-          stan::model::assign(z_d_prime_vis,
-            stan::math::divide(
-              stan::math::subtract(d_prime_vis, mu_d_prime_vis),
-              sigma_d_prime_vis), "assigning variable z_d_prime_vis");
+          stan::model::assign(scaled_d_prime_vis,
+            stan::math::divide(d_prime_vis, sigma_d_prime_vis),
+            "assigning variable scaled_d_prime_vis");
           current_statement__ = 65;
           lp_accum__.add(stan::math::normal_id_glm_lpdf<false>(d_prime_con_s,
-                           z_d_prime_vis, lm_alpha, lm_beta, lm_sigma));
+                           scaled_d_prime_vis, lm_alpha, lm_beta, lm_sigma));
         }
         current_statement__ = 67;
         lp_accum__.add(stan::math::normal_lpdf<false>(mu_d_prime_task, 0, 2));
@@ -1621,7 +1620,9 @@ public:
       current_statement__ = 22;
       stan::model::assign(d_prime_con_hat,
         stan::math::multiply(
-          stan::math::add(lm_alpha, stan::math::multiply(new_x, lm_beta)), .1),
+          stan::math::add(lm_alpha,
+            stan::math::multiply(
+              stan::math::divide(new_x, sigma_d_prime_vis), lm_beta)), .1),
         "assigning variable d_prime_con_hat");
       Eigen::Matrix<double,-1,1> p_spike_subject =
         Eigen::Matrix<double,-1,1>::Constant(n_subjs,
