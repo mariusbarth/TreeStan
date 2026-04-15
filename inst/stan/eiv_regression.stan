@@ -37,11 +37,13 @@ functions {
     real lp = 0;
 
     for (n in 1:N) {
-      lp += log_mix(
-        phi,
-        normal_lpdf(y[n] | 0, 0.05),              // near-zero component
-        normal_lpdf(y[n] | m, s)                  // normal slab
-      );
+      real lp_spike = normal_lpdf(y[n] | 0, 0.05);
+
+      real lp_slab = y[n] < 0
+        ? negative_infinity()
+        : normal_lpdf(y[n] | m, s) - normal_lccdf(0 | m, s);
+
+      lp += log_mix(phi, lp_spike, lp_slab);
     }
     return lp;
   }
@@ -105,13 +107,14 @@ parameters {
   real<lower=0> lm_sigma;
 
 
-  matrix<lower = 0>[n_subjs, 1] d_prime_vis;
+  matrix[n_subjs, 1] d_prime_vis;
   real<lower=0> mu_d_prime_vis;
   real<lower=0, upper=1> c_d_prime_vis;
 
   vector[n_subjs] d_prime_task;
   real mu_d_prime_task;
   real<lower=0> sigma_d_prime_task;
+  real<lower=0> sigma_tilde_d_prime_vis;
 
   vector[n_subjs] d_prime_con_s;
   real<lower = 0, upper = 1> phi;
@@ -123,7 +126,7 @@ transformed parameters {
   matrix[n_subjs, n_crit] deltahat_crit;
   matrix[n_subjs, n_crit] crit;
 
-  real<lower=0> sigma_d_prime_vis = c_d_prime_vis * mu_d_prime_vis;
+  real<lower=0> sigma_d_prime_vis; // = c_d_prime_vis * mu_d_prime_vis;
 
   // Level 1 parameter estimates
   vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
@@ -132,6 +135,12 @@ transformed parameters {
   vector<lower=0, upper=1>[n_cats] probabilities[n_subjs];
 
   vector[n_subjs] d_prime_con = d_prime_con_s * .1;
+
+  if(code == 5) {
+    sigma_d_prime_vis = c_d_prime_vis * mu_d_prime_vis;
+  } else {
+    sigma_d_prime_vis = sigma_tilde_d_prime_vis;
+  }
 
 
   // Rescale parameters ------------------------------------------------------
@@ -177,6 +186,7 @@ model {
   target += switch_msd_lpdf(to_vector(d_prime_vis) | mu_d_prime_vis, sigma_d_prime_vis, phi, code);
   target += gamma_lpdf(mu_d_prime_vis | 3, 1.5);
   target += beta_lpdf(c_d_prime_vis | 2, 5); // coefficient of variation: c = sigma / mu
+  target += gamma_lpdf(sigma_tilde_d_prime_vis | 2, 1.5);
 
   target += beta_lpdf(phi | 1, 1);
 
@@ -187,7 +197,7 @@ model {
   {
     // regression with intermediates
     matrix[n_subjs, 1] scaled_d_prime_vis = d_prime_vis / sigma_d_prime_vis;
-    target += normal_id_glm_lpdf(d_prime_con_s | scaled_d_prime_vis, lm_alpha, lm_beta, lm_sigma);
+    // target += normal_id_glm_lpdf(d_prime_con_s | scaled_d_prime_vis, lm_alpha, lm_beta, lm_sigma);
 
   }
 
