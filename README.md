@@ -398,6 +398,17 @@ summary(condition_1)
 #> theta[24,4] 0.6091036 0.7378033 4265.411 0.9994549
 ```
 
+In this example the posterior-predictive checks developed by
+@klauer_hierarchical_2010 may be reported as
+
+$$\bar{T}_1^\mathrm{obs} = .29,  \bar{T}_1^\mathrm{rep} = .24, p_B = .361$$
+
+and
+
+$$\bar{T}_2^\mathrm{obs} = 21.59,  \bar{T}_2^\mathrm{rep} = 19.89, p_B = .410$$,
+
+respectively.
+
 ## Multiple conditions
 
 For between-subjects designs, the `formula` argument can be used to
