@@ -1,117 +1,96 @@
 ---
-title: "Estimate a Latent-Trait MPT model"
+title: "Estimating a Latent-Trait MPT Model"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Estimate a Latent-Trait MPT model}
+  %\VignetteIndexEntry{Estimating a Latent-Trait MPT Model}
   %\VignetteEncoding{UTF-8}
   %\VignetteEngine{knitr::rmarkdown}
-editor_options: 
+editor_options:
   chunk_output_type: console
 ---
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
+  collapse = TRUE
+  , comment = "#>"
 )
 ```
 
 ```{r setup}
 library(TreeStan)
+
 treestan_options(refresh = 0L)
+set.seed(42)
 ```
 
+This vignette illustrates how to estimate latent-trait multinomial processing tree models with
+**TreeStan**. We first estimate separate models for two experimental conditions and then fit both
+conditions jointly using a model formula.
+
+## Separate models by condition
+
+The data set contains observations from two experimental conditions.
+After importing the data, we convert the condition variable to a factor.
+
 ```{r}
-data <- read.csv2(system.file("extdata/Kuhlmann_dl7.csv", package = "TreeStan")) |>
+kuhlmann <- read.csv2(
+  system.file("extdata/Kuhlmann_dl7.csv", package = "TreeStan")
+) |>
   within({
-    ExpCond <- factor(ExpCond)
+    ExpCond <- factor(ExpCond, levels = 1:2, labels = LETTERS[1:2])
   })
+```
 
-set.seed(42)
+Separate models can be estimated by fitting the same MPT model to each subset of the data.
 
+```{r}
 condition_1 <- fit_mpt(
-  data = subset(data, ExpCond == 1)
-  , eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
-  , cores = 4L
+  eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  , data   = subset(kuhlmann, ExpCond == "A")
 )
 
 condition_2 <- fit_mpt(
-  data = subset(data, ExpCond == 2)
-  , eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
-  , cores = 4L
+  eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  , data   = subset(kuhlmann, ExpCond == "B")
 )
-
-# out <- microbenchmark::microbenchmark(
-#   treebugs_reference <- TreeBUGS::traitMPT(
-#     eqnfile = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
-#     , data = subset(data, ExpCond == 1)
-#   )
-#   , condition_1 <- fit_mpt(
-#     data = subset(data, ExpCond == 1)
-#     , eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
-#     , cores = 4L
-#   )
-#   , times = 1
-# )
-# out
 ```
+
+The `summary()` provides a detailed overview of parameter estimates and posterior-predictive checks.
+
+```{r}
+summary(condition_1)
+```
+
+
 
 
 ## Multiple conditions
 
-For between-subjects designs, you can use the `formula` argument to estimate different parameters for different conditions.
-Here, we estimate all parameters to differ between two experimental conditions, with sum-to-zero contrasts (i.e., effects coding).
-Note that it is possible to include main effects and interactions in the formula, just like in `lm()`.
-Currently, only factors are supported, but support for continuous predictors is definitely on the roadmap. 
+For between-subjects designs, the `formula` argument can be used to estimate condition-specific
+parameter values within a single model. Here, all model parameters are allowed to differ between the
+two experimental conditions.
+
+We use sum-to-zero contrasts, also known as effect coding.
+Main effects and interactions can be specified in the formula in the same way as for `lm()`.
+Currently, formula predictors must be factors; support for continuous predictors is planned.
 
 ```{r}
-data$condition <- factor(data$ExpCond, levels = 1:2, labels = LETTERS[1:2])
-contrasts(data$condition) <- "contr.sum"
+contrasts(kuhlmann$ExpCond) <- "contr.sum"
 
 all_conditions <- fit_mpt(
-  data = data
-  , eqn_file = system.file("extdata/2htsm.eqn", package = "TreeStan")
-  , restrictions = list(D = c("D1", "D2", "D3"), d = c("d1", "d2"), g = c("g", "a"))
-  , formula = ~ condition
+  data         = kuhlmann
+  , eqn_file   = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , restrictions = list(
+      D = c("D1", "D2", "D3")
+    , d = c("d1", "d2")
+    , g = c("g", "a")
+  )
+  , formula    = ~ ExpCond
 )
 ```
 
-The `summary()` output shows marginal means on the probability scale.
+The `summary()` method reports the estimated marginal means on the probability scale.
 
 ```{r}
 summary(all_conditions)
 ```
-
-
-## Joint priors on means and standard deviations
-
-```{r}
-condition_1_joint <- fit_mpt(
-  data = subset(data, ExpCond == 1)
-  , eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
-  , cores = 4L
-  , joint_prior = TRUE
-)
-```
-
-
-
-## Compare with TreeBUGS
-
-```{r}
-library(TreeBUGS)
-
-treebugs_model <- traitMPT(
-  eqnfile = system.file("extdata/2htsm.eqn", package = "TreeStan")
-  , data = subset(data, condition == "A")
-  , restrictions = list("D1=D2=D3", "d1=d2", "g=a")
-  , n.adapt = 4e3
-  , n.burnin = 1e5
-  , n.iter = 2e5
-  , ppp = 5e3
-)
-summary(treebugs_model) |> _$fit |> _$overall
-summary(condition_1)$adequacy
-summary(condition_1_joint)$adequacy
-```
-
