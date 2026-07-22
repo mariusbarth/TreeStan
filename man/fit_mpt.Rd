@@ -36,7 +36,7 @@ fit_mpt(
 
 \item{verbose}{Logical. If TRUE, prints additional information during processing. Default is FALSE.}
 
-\item{...}{Further arguments passed to \code{\link[rstan:stanmodel-method-sampling]{rstan::sampling()}}.}
+\item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
 }
 \description{
 This function fits a latent-trait MPT model to the provided data using Stan.

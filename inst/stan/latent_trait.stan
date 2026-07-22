@@ -32,6 +32,36 @@ data {
   int<lower=0, upper=1> joint_prior;
 }
 
+transformed data {
+  matrix[n_subjs, n_cats] observed_counts;
+  int<lower=0> n_trials[n_subjs, n_trees];
+  row_vector[n_cats] mean_observed;
+  matrix[n_subjs, n_cats] centered_observed;
+  matrix[n_cats, n_cats] covariance_observed;
+
+  // These quantities depend only on the data and are therefore computed
+  // once per chain rather than once per retained posterior draw.
+  observed_counts = to_matrix(y);
+
+  for (s in 1:n_subjs) {
+    for (t in 1:n_trees) {
+      int first = first_cat_per_tree[t];
+      int last  = first + n_cats_per_tree[t] - 1;
+
+      n_trials[s, t] = sum(y[s, first:last]);
+    }
+  }
+
+  mean_observed =
+    rep_row_vector(1.0, n_subjs) * observed_counts / n_subjs;
+
+  centered_observed =
+    observed_counts - rep_matrix(mean_observed, n_subjs);
+
+  // Klauer's covariance convention uses divisor T rather than T - 1.
+  covariance_observed = crossprod(centered_observed) / n_subjs;
+}
+
 
 parameters {
   matrix[n_params, n_subjs] deltahat_tilde;
@@ -99,7 +129,6 @@ model {
 
       // Standard deviation of multivariate normal
       target += gamma_lpdf(sigma | 2, 3); // sigma ~ gamma(2, 3);
-      // target += std_normal_lpdf(sigma) - normal_lccdf(0 | 0, 1); // sigma ~ normal(0, 1) T[0,];
     }
 
   target += std_normal_lpdf(to_vector(deltahat_tilde)); // to_vector(deltahat_tilde) ~ normal(0, 1);
@@ -115,18 +144,157 @@ model {
   }
 }
 
-generated quantities{
+
+generated quantities {
   matrix[n_marginal, n_params] mu = X_marginal * beta;
   matrix[n_marginal, n_params] means = Phi(mu);
-  cov_matrix[n_params] Sigma = multiply_lower_tri_self_transpose(diag_pre_multiply(sigma, L_Omega));
-  // corr_matrix[n_params] rho  = multiply_lower_tri_self_transpose(L_Omega);
+  cov_matrix[n_params] Sigma = multiply_lower_tri_self_transpose(
+    diag_pre_multiply(sigma, L_Omega)
+  );
+  // corr_matrix[n_params] rho = multiply_lower_tri_self_transpose(L_Omega);
 
-  // Fit statistic
-  // int<lower=0> y_expected[n_subjs, n_cats];
-  // for (s in 1:n_subjs) {
-  //   y_expected[s] = probabilities[s]
-  // }
+  // Klauer's posterior-predictive model checks ------------------------------
+  real<lower=0> t1_observed = 0;
+  real<lower=0> t1_rep      = 0;
+  real<lower=0> t2_observed = 0;
+  real<lower=0> t2_rep      = 0;
+
+  if (make_predictions) {
+    matrix[n_subjs, n_cats] probability_matrix;
+    matrix[n_subjs, n_cats] expected_counts =
+      rep_matrix(0.0, n_subjs, n_cats);
+    matrix[n_subjs, n_cats] replicated_counts =
+      rep_matrix(0.0, n_subjs, n_cats);
+
+    row_vector[n_cats] mean_expected;
+    row_vector[n_cats] mean_rep;
+    row_vector[n_cats] inverse_mean_expected;
+
+    matrix[n_subjs, n_cats] centered_expected;
+    matrix[n_subjs, n_cats] centered_rep;
+
+    matrix[n_cats, n_cats] covariance_expected;
+    matrix[n_cats, n_cats] covariance_rep;
+
+    vector[n_cats] inverse_sd_expected;
+    matrix[n_cats, n_cats] covariance_weights;
+
+    // Convert the array of participant-specific probability vectors to a
+    // matrix. A single row assignment avoids traversing individual cells.
+    for (s in 1:n_subjs) {
+      probability_matrix[s] = probabilities[s]';
+    }
+
+    // Construct expected counts and one product-multinomial replicate.
+    // The RNG call itself cannot be vectorized across participants.
+    for (t in 1:n_trees) {
+      int first = first_cat_per_tree[t];
+      int last  = first + n_cats_per_tree[t] - 1;
+      int n_tree_cats = n_cats_per_tree[t];
+
+      matrix[n_subjs, n_tree_cats] p_tree =
+        probability_matrix[:, first:last];
+      vector[n_subjs] p_tree_sums =
+        p_tree * rep_vector(1.0, n_tree_cats);
+      matrix[n_subjs, n_tree_cats] expected_tree;
+
+      // Remove negligible deviations from a unit row sum before calling
+      // multinomial_rng().
+      p_tree = diag_pre_multiply(1.0 ./ p_tree_sums, p_tree);
+      probability_matrix[:, first:last] = p_tree;
+
+      expected_tree = diag_pre_multiply(
+        to_vector(n_trials[:, t])
+        , p_tree
+      );
+      expected_counts[:, first:last] = expected_tree;
+
+      for (s in 1:n_subjs) {
+        if (n_trials[s, t] > 0) {
+          replicated_counts[s, first:last] = to_row_vector(
+            multinomial_rng(to_vector(p_tree[s]), n_trials[s, t])
+          );
+        }
+      }
+    }
+
+    mean_expected =
+      rep_row_vector(1.0, n_subjs) * expected_counts / n_subjs;
+    mean_rep =
+      rep_row_vector(1.0, n_subjs) * replicated_counts / n_subjs;
+
+    // T1: Pearson discrepancy of mean category counts. The short loop only
+    // handles potentially degenerate categories; the discrepancy itself is
+    // evaluated as one vector operation.
+    for (c in 1:n_cats) {
+      inverse_mean_expected[c] =
+        1.0 / fmax(mean_expected[c], 1e-12);
+    }
+
+    t1_observed = sum(
+      square(mean_observed - mean_expected) .* inverse_mean_expected
+    );
+    t1_rep = sum(
+      square(mean_rep - mean_expected) .* inverse_mean_expected
+    );
+
+    if (n_subjs > 1) {
+      centered_expected =
+        expected_counts - rep_matrix(mean_expected, n_subjs);
+      centered_rep =
+        replicated_counts - rep_matrix(mean_rep, n_subjs);
+
+      covariance_expected = crossprod(centered_expected) / n_subjs;
+      covariance_rep      = crossprod(centered_rep) / n_subjs;
+
+      // For one tree and participant s, the conditional covariance is
+      // N_s * (diag(p_s) - p_s * p_s'). Averaging this expression over
+      // participants can be written using one matrix product per tree:
+      //
+      // diag(mean(N_s * p_s)) - P' * diag(N_s) * P / T.
+      for (t in 1:n_trees) {
+        int first = first_cat_per_tree[t];
+        int last  = first + n_cats_per_tree[t] - 1;
+        int n_tree_cats = n_cats_per_tree[t];
+
+        matrix[n_subjs, n_tree_cats] p_tree =
+          probability_matrix[:, first:last];
+        matrix[n_subjs, n_tree_cats] expected_tree =
+          expected_counts[:, first:last];
+        matrix[n_tree_cats, n_tree_cats] mean_within_covariance;
+
+        mean_within_covariance =
+          diag_matrix(to_vector(mean_expected[first:last]))
+          - p_tree' * expected_tree / n_subjs;
+
+        covariance_expected[first:last, first:last] +=
+          (n_subjs - 1.0) / n_subjs * mean_within_covariance;
+      }
+
+      // T2: form all standardization weights as an outer product, then
+      // evaluate the full matrix sum in one operation. Setting an inverse
+      // standard deviation to zero preserves the previous behavior of
+      // omitting cells involving a zero expected variance.
+      for (c in 1:n_cats) {
+        if (covariance_expected[c, c] > 0) {
+          inverse_sd_expected[c] =
+            1.0 / sqrt(covariance_expected[c, c]);
+        } else {
+          inverse_sd_expected[c] = 0;
+        }
+      }
+
+      covariance_weights =
+        inverse_sd_expected * inverse_sd_expected';
+
+      t2_observed = sum(
+        square(covariance_observed - covariance_expected)
+        .* covariance_weights
+      );
+      t2_rep = sum(
+        square(covariance_rep - covariance_expected)
+        .* covariance_weights
+      );
+    }
+  }
 }
-
-
-

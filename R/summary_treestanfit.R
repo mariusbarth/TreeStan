@@ -51,6 +51,24 @@ setMethod(
     #   , "]"
     # )
 
+    # Model fit ----
+    t_stats <- rstan::extract(object, pars = c("t1_observed", "t1_rep", "t2_observed", "t2_rep"))
+    t_means <- lapply(t_stats, mean)
+
+    adequacy <- list(
+      T1 = list2DF(list(
+        observed  = t_means$t1_observed
+        , rep     = t_means$t1_rep
+        , p.value = mean(t_stats$t1_observed < t_stats$t1_rep)
+      ))
+      , T2 = list2DF(list(
+        observed  = t_means$t2_observed
+        , rep     = t_means$t2_rep
+        , p.value = mean(t_stats$t2_observed < t_stats$t2_rep)
+      ))
+    )
+
+
     # return
     list(
       "mean" = means
@@ -58,6 +76,7 @@ setMethod(
       , "sigma" = sigma
       , "Sigma" = Sigma
       # , "rho" = rho
+      , adequacy = adequacy
       # only for compatibility with print.stanfit(), will be removed
       , "summary" = callNextMethod(object, pars = pars)$summary
     )

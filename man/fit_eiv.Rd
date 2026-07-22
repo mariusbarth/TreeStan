@@ -33,7 +33,7 @@ fit_eiv(
 
 \item{cores}{Integer. Number of CPU cores to use for parallel processing. Default is 4.}
 
-\item{...}{Further arguments passed to \code{\link[rstan:stanmodel-method-sampling]{rstan::sampling()}}.}
+\item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
 }
 \description{
 This function fits a latent-trait MPT model to the provided data using Stan.

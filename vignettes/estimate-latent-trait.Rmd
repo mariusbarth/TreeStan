@@ -74,8 +74,44 @@ all_conditions <- fit_mpt(
   , restrictions = list(D = c("D1", "D2", "D3"), d = c("d1", "d2"), g = c("g", "a"))
   , formula = ~ condition
 )
-summary(all_conditions)
 ```
 
 The `summary()` output shows marginal means on the probability scale.
+
+```{r}
+summary(all_conditions)
+```
+
+
+## Joint priors on means and standard deviations
+
+```{r}
+condition_1_joint <- fit_mpt(
+  data = subset(data, ExpCond == 1)
+  , eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  , cores = 4L
+  , joint_prior = TRUE
+)
+```
+
+
+
+## Compare with TreeBUGS
+
+```{r}
+library(TreeBUGS)
+
+treebugs_model <- traitMPT(
+  eqnfile = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , data = subset(data, condition == "A")
+  , restrictions = list("D1=D2=D3", "d1=d2", "g=a")
+  , n.adapt = 4e3
+  , n.burnin = 1e5
+  , n.iter = 2e5
+  , ppp = 5e3
+)
+summary(treebugs_model) |> _$fit |> _$overall
+summary(condition_1)$adequacy
+summary(condition_1_joint)$adequacy
+```
 
