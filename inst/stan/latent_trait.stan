@@ -39,6 +39,22 @@ transformed data {
   matrix[n_subjs, n_cats] centered_observed;
   matrix[n_cats, n_cats] covariance_observed;
 
+  array[n_params * (n_params - 1) / 2] int lower_tri_idx;
+
+  {
+    int k = 1;
+
+    if (n_params > 1) {
+      for (j in 1:(n_params - 1)) {
+        for (i in (j + 1):n_params) {
+          lower_tri_idx[k] = (j - 1) * n_params + i;
+          k += 1;
+        }
+      }
+    }
+  }
+
+
   // These quantities depend only on the data and are therefore computed
   // once per chain rather than once per retained posterior draw.
   observed_counts = to_matrix(y);
@@ -151,6 +167,17 @@ generated quantities {
   cov_matrix[n_params] Sigma = multiply_lower_tri_self_transpose(
     diag_pre_multiply(sigma, L_Omega)
   );
+
+  // Lower triangle of correlation matrix ----
+  vector[n_params * (n_params - 1) / 2] rho_lower;
+  {
+    matrix[n_params, n_params] Omega =
+      multiply_lower_tri_self_transpose(L_Omega);
+
+    rho_lower = to_vector(Omega)[lower_tri_idx];
+  }
+
+
   // corr_matrix[n_params] rho = multiply_lower_tri_self_transpose(L_Omega);
 
   // Klauer's posterior-predictive model checks ------------------------------
@@ -158,6 +185,9 @@ generated quantities {
   real<lower=0> t1_rep      = 0;
   real<lower=0> t2_observed = 0;
   real<lower=0> t2_rep      = 0;
+
+  vector<lower=0>[n_subjs] t1_individual_observed = rep_vector(0.0, n_subjs);
+  vector<lower=0>[n_subjs] t1_individual_rep      = rep_vector(0.0, n_subjs);
 
   if (make_predictions) {
     matrix[n_subjs, n_cats] probability_matrix;
@@ -178,6 +208,8 @@ generated quantities {
 
     vector[n_cats] inverse_sd_expected;
     matrix[n_cats, n_cats] covariance_weights;
+
+    matrix[n_subjs, n_cats] inverse_expected_counts;
 
     // Convert the array of participant-specific probability vectors to a
     // matrix. A single row assignment avoids traversing individual cells.
@@ -217,6 +249,23 @@ generated quantities {
         }
       }
     }
+
+    inverse_expected_counts = elt_divide(
+      rep_matrix(1.0, n_subjs, n_cats)
+      , expected_counts + rep_matrix(1e-12, n_subjs, n_cats)
+    );
+
+    t1_individual_observed = (
+      square(observed_counts - expected_counts)
+      .* inverse_expected_counts
+    ) * rep_vector(1.0, n_cats);
+
+    t1_individual_rep = (
+      square(replicated_counts - expected_counts)
+      .* inverse_expected_counts
+    ) * rep_vector(1.0, n_cats);
+
+
 
     mean_expected =
       rep_row_vector(1.0, n_subjs) * expected_counts / n_subjs;
