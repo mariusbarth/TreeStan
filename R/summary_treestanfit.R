@@ -26,24 +26,38 @@ setMethod(
     )
     rownames(means) <- NULL
 
+    mu <- cbind(
+      object@marginal_means[cond, , drop = FALSE]
+      , parameter = parameter_names[param]
+      , as.data.frame(
+        callNextMethod(object, pars = "mu")$summary
+        , make.names = FALSE
+        , check.names = FALSE
+      )
+    )
+    rownames(mu) <- NULL
 
-    mu <- callNextMethod(object, pars = "mu")$summary
-    # rownames(mu) <- parameter_names
+    sigma <- cbind(
+      parameter = parameter_names
+      , as.data.frame(
+        callNextMethod(object, pars = "sigma")$summary
+        , make.names = FALSE
+        , check.names = FALSE
+      )
+    )
+    rownames(sigma) <- NULL
 
-    sigma <- callNextMethod(object, pars = "sigma")$summary
-    rownames(sigma) <- parameter_names
+    # Variances/Covariances ----
+    # Sigma <- callNextMethod(object, pars = "Sigma")$summary
+    # rownames(Sigma) <- paste0("[", pnames_matrix, "]")
 
-    # Variances/Covariances
-    Sigma <- callNextMethod(object, pars = "Sigma")$summary
-    rownames(Sigma) <- paste0("[", pnames_matrix, "]")
-
-    # Correlations ---
+    # Correlations ----
     rho <- callNextMethod(object, pars = "rho_lower")$summary
     rownames(rho) <- paste0("[", pnames, "]")
 
 
 
-    # Model fit ----
+    # Model adequacy ----
     t_stats <- rstan::extract(object, pars = c("t1_observed", "t1_rep", "t2_observed", "t2_rep"))
     t_means <- lapply(t_stats, mean)
 
@@ -51,19 +65,19 @@ setMethod(
 
     adequacy <- list(
       T1 = list2DF(list(
-        observed  = t_means$t1_observed
-        , rep     = t_means$t1_rep
-        , p.value = mean(t_stats$t1_observed < t_stats$t1_rep)
+        observed     = t_means$t1_observed
+        , replicated = t_means$t1_rep
+        , p.value    = mean(t_stats$t1_observed < t_stats$t1_rep)
       ))
       , T2 = list2DF(list(
-        observed  = t_means$t2_observed
-        , rep     = t_means$t2_rep
-        , p.value = mean(t_stats$t2_observed < t_stats$t2_rep)
+        observed     = t_means$t2_observed
+        , replicated = t_means$t2_rep
+        , p.value    = mean(t_stats$t2_observed < t_stats$t2_rep)
       ))
       , individual_T1 = list2DF(list(
-        observed  = colMeans(individual_t$t1_individual_observed)
-        , rep     = colMeans(individual_t$t1_individual_rep)
-        , p.value = colMeans(individual_t$t1_individual_observed < individual_t$t1_individual_rep)
+          observed   = colMeans(individual_t$t1_individual_observed)
+        , replicated = colMeans(individual_t$t1_individual_rep)
+        , p.value    = colMeans(individual_t$t1_individual_observed < individual_t$t1_individual_rep)
       ))
     )
 
@@ -75,11 +89,9 @@ setMethod(
       "mean" = means
       , "mu" = mu
       , "sigma" = sigma
-      , "Sigma" = Sigma
+      # , "Sigma" = Sigma
       , "rho" = rho
       , adequacy = adequacy
-      # only for compatibility with print.stanfit(), will be removed
-      , "summary" = callNextMethod(object, pars = pars)$summary
     )
   }
 )

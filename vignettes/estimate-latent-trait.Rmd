@@ -62,13 +62,9 @@ summary(condition_1)
 ```
 
 In this example the posterior-predictive checks developed by @klauer_hierarchical_2010 may be reported as
-
-$$\bar{T}_1^\mathrm{obs} = .29,  \bar{T}_1^\mathrm{rep} = .24, p_B = .361$$
-
+$\bar{T}_1^\mathrm{obs} = .29$,  $\bar{T}_1^\mathrm{rep} = .24$, $p_B = .361$
 and
-
-$$\bar{T}_2^\mathrm{obs} = 21.59,  \bar{T}_2^\mathrm{rep} = 19.89, p_B = .410$$,
-
+$\bar{T}_2^\mathrm{obs} = 21.59$,  $\bar{T}_2^\mathrm{rep} = 19.89$, $p_B = .410$,
 respectively.
 
 
@@ -100,5 +96,9 @@ all_conditions <- fit_mpt(
 The `summary()` method reports the estimated marginal means on the probability scale.
 
 ```{r}
-summary(all_conditions)
+summary(all_conditions)$mean
 ```
+
+
+
+
