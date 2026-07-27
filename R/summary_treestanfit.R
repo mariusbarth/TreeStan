@@ -81,6 +81,30 @@ setMethod(
       ))
     )
 
+    # Effects ----
+    beta <- as.data.frame(object, pars = "beta")
+
+    posterior_log_densities <- lapply(beta, FUN = function(x) {
+      logspline::dlogspline(q = 0, fit = logspline::logspline(x), log = TRUE)
+    }) |>
+      unlist()
+
+    prior_log_densities <- stats::dnorm(x = 0, log = TRUE)
+    logBF <- posterior_log_densities - prior_log_densities
+
+    split_names <- gsub(colnames(beta), pattern = "beta\\[|\\]", replacement = "") |>
+      strsplit(split = ",", fixed = TRUE)
+
+    fixed_effects <- list2DF(list(
+      term = colnames(object@standata$X)[vapply(split_names, FUN = function(x){as.integer(x[[1L]])}, FUN.VALUE = integer(1L))]
+      , parameter = parameter_names[vapply(split_names, FUN = function(x){as.integer(x[[2L]])}, FUN.VALUE = integer(1L))]
+      , estimate = colMeans(beta)
+      # , conf.lower
+      , logBF = logBF
+      , BF_10 = exp(- logBF)
+      , BF_01 = exp(  logBF)
+    )) |>
+      subset(term != "(Intercept)")
 
 
 
@@ -91,7 +115,8 @@ setMethod(
       , "sigma" = sigma
       # , "Sigma" = Sigma
       , "rho" = rho
-      , adequacy = adequacy
+      , model_adequacy = adequacy
+      , fixed_effects = fixed_effects
     )
   }
 )

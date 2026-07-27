@@ -79,7 +79,8 @@ Main effects and interactions can be specified in the formula in the same way as
 Currently, formula predictors must be factors; support for continuous predictors is planned.
 
 ```{r}
-contrasts(kuhlmann$ExpCond) <- "contr.sum"
+options(contrasts = c("contr.sum", "contr.poly"))
+kuhlmann$test <- factor(LETTERS[1:2])
 
 all_conditions <- fit_mpt(
   data         = kuhlmann
@@ -89,16 +90,19 @@ all_conditions <- fit_mpt(
     , d = c("d1", "d2")
     , g = c("g", "a")
   )
-  , formula    = ~ ExpCond
+  , formula    = ~ ExpCond * test
 )
 ```
 
-The `summary()` method reports the estimated marginal means on the probability scale.
+The `summary()` method reports estimated marginal means on the probability scale.
 
 ```{r}
 summary(all_conditions)$mean
 ```
 
+Moreover, Bayes Factors for fixed effects are calculated using the Savage-Dickey density ratio.
 
-
+```{r}
+summary(all_conditions)$fixed_effects
+```
 
