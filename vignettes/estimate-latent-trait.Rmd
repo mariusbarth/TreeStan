@@ -106,3 +106,16 @@ Moreover, Bayes Factors for fixed effects are calculated using the Savage-Dickey
 summary(all_conditions)$fixed_effects
 ```
 
+
+## Extracting posterior summaries
+
+```{r}
+#| eval: false
+rstan::extract(all_conditions, pars = "mu")
+```
+
+```{r}
+fitted_values <- fitted(all_conditions, "theta")
+fitted_values
+```
+

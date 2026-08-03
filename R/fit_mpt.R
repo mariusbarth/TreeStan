@@ -164,7 +164,7 @@ fit_mpt <- function(
     , init = init_list
     , include = FALSE
     , pars = c(
-      "deltahat_tilde", "eta"
+      "eta"
       , if(model == "latent_trait") "phi_eta" else NULL
       , "L_Omega"
       , "probabilities"

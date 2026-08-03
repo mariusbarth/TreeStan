@@ -27,172 +27,172 @@ namespace model_latent_trait_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 261> locations_array__ =
+static constexpr std::array<const char*, 260> locations_array__ =
   {" (found before start of program)",
-  " (in 'latent_trait', line 64, column 2 to column 43)",
+  " (in 'latent_trait', line 64, column 2 to column 38)",
   " (in 'latent_trait', line 65, column 2 to column 41)",
   " (in 'latent_trait', line 66, column 2 to column 34)",
   " (in 'latent_trait', line 67, column 2 to column 33)",
-  " (in 'latent_trait', line 71, column 2 to column 41)",
-  " (in 'latent_trait', line 73, column 2 to column 37)",
-  " (in 'latent_trait', line 75, column 2 to column 56)",
-  " (in 'latent_trait', line 77, column 2 to column 58)",
-  " (in 'latent_trait', line 128, column 2 to column 54)",
-  " (in 'latent_trait', line 129, column 2 to column 47)",
-  " (in 'latent_trait', line 130, column 2 to line 132, column 4)",
-  " (in 'latent_trait', line 134, column 2 to column 50)",
-  " (in 'latent_trait', line 142, column 2 to column 32)",
-  " (in 'latent_trait', line 143, column 2 to column 32)",
-  " (in 'latent_trait', line 144, column 2 to column 32)",
-  " (in 'latent_trait', line 145, column 2 to column 32)",
-  " (in 'latent_trait', line 146, column 2 to column 77)",
-  " (in 'latent_trait', line 147, column 2 to column 77)",
-  " (in 'latent_trait', line 80, column 2 to column 17)",
-  " (in 'latent_trait', line 81, column 2 to column 21)",
-  " (in 'latent_trait', line 86, column 4 to column 69)",
-  " (in 'latent_trait', line 85, column 9 to line 87, column 3)",
-  " (in 'latent_trait', line 84, column 4 to column 105)",
-  " (in 'latent_trait', line 83, column 19 to line 85, column 3)",
-  " (in 'latent_trait', line 83, column 2 to line 87, column 3)",
-  " (in 'latent_trait', line 96, column 8 to column 54)",
-  " (in 'latent_trait', line 95, column 27 to line 97, column 7)",
-  " (in 'latent_trait', line 95, column 6 to line 97, column 7)",
-  " (in 'latent_trait', line 94, column 11 to line 98, column 5)",
-  " (in 'latent_trait', line 92, column 8 to column 35)",
-  " (in 'latent_trait', line 91, column 27 to line 93, column 7)",
-  " (in 'latent_trait', line 91, column 6 to line 93, column 7)",
-  " (in 'latent_trait', line 90, column 23 to line 94, column 5)",
-  " (in 'latent_trait', line 90, column 4 to line 98, column 5)",
-  " (in 'latent_trait', line 89, column 23 to line 99, column 3)",
-  " (in 'latent_trait', line 89, column 2 to line 99, column 3)",
-  " (in 'latent_trait', line 102, column 12 to column 22)",
-  " (in 'latent_trait', line 102, column 4 to column 45)",
-  " (in 'latent_trait', line 103, column 4 to column 110)",
-  " (in 'latent_trait', line 104, column 4 to column 69)",
-  " (in 'latent_trait', line 101, column 22 to line 105, column 3)",
-  " (in 'latent_trait', line 101, column 2 to line 105, column 3)",
-  " (in 'latent_trait', line 136, column 11 to column 19)",
-  " (in 'latent_trait', line 136, column 21 to column 29)",
-  " (in 'latent_trait', line 136, column 4 to line 137, column 49)",
-  " (in 'latent_trait', line 138, column 4 to column 48)",
-  " (in 'latent_trait', line 135, column 2 to line 139, column 3)",
-  " (in 'latent_trait', line 149, column 11 to column 18)",
-  " (in 'latent_trait', line 149, column 20 to column 26)",
-  " (in 'latent_trait', line 149, column 4 to column 47)",
-  " (in 'latent_trait', line 150, column 11 to column 18)",
-  " (in 'latent_trait', line 150, column 20 to column 26)",
-  " (in 'latent_trait', line 150, column 4 to line 151, column 39)",
-  " (in 'latent_trait', line 152, column 11 to column 18)",
-  " (in 'latent_trait', line 152, column 20 to column 26)",
-  " (in 'latent_trait', line 152, column 4 to line 153, column 39)",
-  " (in 'latent_trait', line 154, column 15 to column 21)",
-  " (in 'latent_trait', line 154, column 4 to column 37)",
-  " (in 'latent_trait', line 155, column 15 to column 21)",
-  " (in 'latent_trait', line 155, column 4 to column 32)",
-  " (in 'latent_trait', line 156, column 15 to column 21)",
-  " (in 'latent_trait', line 156, column 4 to column 45)",
-  " (in 'latent_trait', line 157, column 11 to column 18)",
-  " (in 'latent_trait', line 157, column 20 to column 26)",
-  " (in 'latent_trait', line 157, column 4 to column 46)",
-  " (in 'latent_trait', line 158, column 11 to column 18)",
-  " (in 'latent_trait', line 158, column 20 to column 26)",
-  " (in 'latent_trait', line 158, column 4 to column 41)",
-  " (in 'latent_trait', line 159, column 11 to column 17)",
-  " (in 'latent_trait', line 159, column 19 to column 25)",
+  " (in 'latent_trait', line 71, column 2 to column 91)",
+  " (in 'latent_trait', line 73, column 2 to column 56)",
+  " (in 'latent_trait', line 75, column 2 to column 58)",
+  " (in 'latent_trait', line 138, column 2 to column 54)",
+  " (in 'latent_trait', line 139, column 2 to column 47)",
+  " (in 'latent_trait', line 140, column 2 to line 142, column 4)",
+  " (in 'latent_trait', line 144, column 2 to column 50)",
+  " (in 'latent_trait', line 152, column 2 to column 32)",
+  " (in 'latent_trait', line 153, column 2 to column 32)",
+  " (in 'latent_trait', line 154, column 2 to column 32)",
+  " (in 'latent_trait', line 155, column 2 to column 32)",
+  " (in 'latent_trait', line 156, column 2 to column 77)",
+  " (in 'latent_trait', line 157, column 2 to column 77)",
+  " (in 'latent_trait', line 78, column 2 to column 17)",
+  " (in 'latent_trait', line 79, column 2 to column 30)",
+  " (in 'latent_trait', line 81, column 2 to column 48)",
+  " (in 'latent_trait', line 83, column 4 to line 85, column 6)",
+  " (in 'latent_trait', line 82, column 19 to line 86, column 3)",
+  " (in 'latent_trait', line 82, column 2 to line 86, column 3)",
+  " (in 'latent_trait', line 88, column 2 to column 52)",
+  " (in 'latent_trait', line 90, column 2 to line 92, column 4)",
+  " (in 'latent_trait', line 101, column 8 to line 103, column 32)",
+  " (in 'latent_trait', line 100, column 27 to line 104, column 7)",
+  " (in 'latent_trait', line 100, column 6 to line 104, column 7)",
+  " (in 'latent_trait', line 99, column 11 to line 105, column 5)",
+  " (in 'latent_trait', line 97, column 8 to column 57)",
+  " (in 'latent_trait', line 96, column 27 to line 98, column 7)",
+  " (in 'latent_trait', line 96, column 6 to line 98, column 7)",
+  " (in 'latent_trait', line 95, column 24 to line 99, column 5)",
+  " (in 'latent_trait', line 95, column 4 to line 105, column 5)",
+  " (in 'latent_trait', line 94, column 24 to line 106, column 3)",
+  " (in 'latent_trait', line 94, column 2 to line 106, column 3)",
+  " (in 'latent_trait', line 109, column 12 to column 22)",
+  " (in 'latent_trait', line 109, column 4 to column 45)",
+  " (in 'latent_trait', line 110, column 4 to column 110)",
+  " (in 'latent_trait', line 111, column 4 to column 69)",
+  " (in 'latent_trait', line 108, column 22 to line 112, column 3)",
+  " (in 'latent_trait', line 108, column 2 to line 112, column 3)",
+  " (in 'latent_trait', line 146, column 11 to column 19)",
+  " (in 'latent_trait', line 146, column 21 to column 29)",
+  " (in 'latent_trait', line 146, column 4 to line 147, column 49)",
+  " (in 'latent_trait', line 148, column 4 to column 48)",
+  " (in 'latent_trait', line 145, column 2 to line 149, column 3)",
+  " (in 'latent_trait', line 159, column 11 to column 18)",
+  " (in 'latent_trait', line 159, column 20 to column 26)",
   " (in 'latent_trait', line 159, column 4 to column 47)",
-  " (in 'latent_trait', line 160, column 11 to column 17)",
-  " (in 'latent_trait', line 160, column 19 to column 25)",
-  " (in 'latent_trait', line 160, column 4 to column 42)",
-  " (in 'latent_trait', line 161, column 11 to column 17)",
-  " (in 'latent_trait', line 161, column 4 to column 39)",
-  " (in 'latent_trait', line 162, column 11 to column 17)",
-  " (in 'latent_trait', line 162, column 19 to column 25)",
-  " (in 'latent_trait', line 162, column 4 to column 46)",
-  " (in 'latent_trait', line 163, column 11 to column 18)",
-  " (in 'latent_trait', line 163, column 20 to column 26)",
-  " (in 'latent_trait', line 163, column 4 to column 52)",
-  " (in 'latent_trait', line 167, column 6 to column 48)",
-  " (in 'latent_trait', line 166, column 25 to line 168, column 5)",
-  " (in 'latent_trait', line 166, column 4 to line 168, column 5)",
-  " (in 'latent_trait', line 172, column 6 to column 40)",
-  " (in 'latent_trait', line 173, column 6 to column 49)",
-  " (in 'latent_trait', line 174, column 6 to column 43)",
-  " (in 'latent_trait', line 175, column 13 to column 20)",
-  " (in 'latent_trait', line 175, column 22 to column 33)",
-  " (in 'latent_trait', line 175, column 6 to line 176, column 42)",
-  " (in 'latent_trait', line 177, column 13 to column 20)",
-  " (in 'latent_trait', line 177, column 6 to line 178, column 46)",
-  " (in 'latent_trait', line 179, column 13 to column 20)",
-  " (in 'latent_trait', line 179, column 22 to column 33)",
-  " (in 'latent_trait', line 179, column 6 to column 49)",
-  " (in 'latent_trait', line 182, column 6 to column 61)",
+  " (in 'latent_trait', line 160, column 11 to column 18)",
+  " (in 'latent_trait', line 160, column 20 to column 26)",
+  " (in 'latent_trait', line 160, column 4 to line 161, column 39)",
+  " (in 'latent_trait', line 162, column 11 to column 18)",
+  " (in 'latent_trait', line 162, column 20 to column 26)",
+  " (in 'latent_trait', line 162, column 4 to line 163, column 39)",
+  " (in 'latent_trait', line 164, column 15 to column 21)",
+  " (in 'latent_trait', line 164, column 4 to column 37)",
+  " (in 'latent_trait', line 165, column 15 to column 21)",
+  " (in 'latent_trait', line 165, column 4 to column 32)",
+  " (in 'latent_trait', line 166, column 15 to column 21)",
+  " (in 'latent_trait', line 166, column 4 to column 45)",
+  " (in 'latent_trait', line 167, column 11 to column 18)",
+  " (in 'latent_trait', line 167, column 20 to column 26)",
+  " (in 'latent_trait', line 167, column 4 to column 46)",
+  " (in 'latent_trait', line 168, column 11 to column 18)",
+  " (in 'latent_trait', line 168, column 20 to column 26)",
+  " (in 'latent_trait', line 168, column 4 to column 41)",
+  " (in 'latent_trait', line 169, column 11 to column 17)",
+  " (in 'latent_trait', line 169, column 19 to column 25)",
+  " (in 'latent_trait', line 169, column 4 to column 47)",
+  " (in 'latent_trait', line 170, column 11 to column 17)",
+  " (in 'latent_trait', line 170, column 19 to column 25)",
+  " (in 'latent_trait', line 170, column 4 to column 42)",
+  " (in 'latent_trait', line 171, column 11 to column 17)",
+  " (in 'latent_trait', line 171, column 4 to column 39)",
+  " (in 'latent_trait', line 172, column 11 to column 17)",
+  " (in 'latent_trait', line 172, column 19 to column 25)",
+  " (in 'latent_trait', line 172, column 4 to column 46)",
+  " (in 'latent_trait', line 173, column 11 to column 18)",
+  " (in 'latent_trait', line 173, column 20 to column 26)",
+  " (in 'latent_trait', line 173, column 4 to column 52)",
+  " (in 'latent_trait', line 177, column 6 to column 48)",
+  " (in 'latent_trait', line 176, column 25 to line 178, column 5)",
+  " (in 'latent_trait', line 176, column 4 to line 178, column 5)",
+  " (in 'latent_trait', line 182, column 6 to column 40)",
   " (in 'latent_trait', line 183, column 6 to column 49)",
-  " (in 'latent_trait', line 184, column 6 to line 187, column 8)",
-  " (in 'latent_trait', line 188, column 6 to column 53)",
-  " (in 'latent_trait', line 191, column 10 to line 193, column 12)",
-  " (in 'latent_trait', line 190, column 32 to line 194, column 9)",
-  " (in 'latent_trait', line 190, column 8 to line 194, column 9)",
-  " (in 'latent_trait', line 189, column 27 to line 195, column 7)",
-  " (in 'latent_trait', line 189, column 6 to line 195, column 7)",
-  " (in 'latent_trait', line 171, column 25 to line 196, column 5)",
-  " (in 'latent_trait', line 171, column 4 to line 196, column 5)",
-  " (in 'latent_trait', line 197, column 4 to line 200, column 6)",
-  " (in 'latent_trait', line 201, column 4 to line 204, column 32)",
-  " (in 'latent_trait', line 205, column 4 to line 208, column 32)",
-  " (in 'latent_trait', line 209, column 4 to line 210, column 63)",
-  " (in 'latent_trait', line 211, column 4 to line 212, column 65)",
-  " (in 'latent_trait', line 217, column 6 to line 218, column 44)",
-  " (in 'latent_trait', line 216, column 24 to line 219, column 5)",
-  " (in 'latent_trait', line 216, column 4 to line 219, column 5)",
-  " (in 'latent_trait', line 220, column 4 to line 222, column 6)",
-  " (in 'latent_trait', line 223, column 4 to line 225, column 6)",
-  " (in 'latent_trait', line 227, column 6 to line 228, column 61)",
-  " (in 'latent_trait', line 229, column 6 to line 230, column 58)",
-  " (in 'latent_trait', line 231, column 6 to column 67)",
-  " (in 'latent_trait', line 232, column 6 to column 62)",
-  " (in 'latent_trait', line 239, column 8 to column 42)",
-  " (in 'latent_trait', line 240, column 8 to column 51)",
-  " (in 'latent_trait', line 241, column 8 to column 45)",
-  " (in 'latent_trait', line 242, column 15 to column 22)",
-  " (in 'latent_trait', line 242, column 24 to column 35)",
-  " (in 'latent_trait', line 242, column 8 to line 243, column 44)",
-  " (in 'latent_trait', line 244, column 15 to column 22)",
-  " (in 'latent_trait', line 244, column 24 to column 35)",
-  " (in 'latent_trait', line 244, column 8 to line 245, column 41)",
-  " (in 'latent_trait', line 246, column 15 to column 26)",
-  " (in 'latent_trait', line 246, column 28 to column 39)",
-  " (in 'latent_trait', line 246, column 8 to column 64)",
-  " (in 'latent_trait', line 247, column 8 to line 249, column 46)",
-  " (in 'latent_trait', line 250, column 8 to line 251, column 61)",
-  " (in 'latent_trait', line 238, column 27 to line 252, column 7)",
-  " (in 'latent_trait', line 238, column 6 to line 252, column 7)",
-  " (in 'latent_trait', line 262, column 10 to column 37)",
-  " (in 'latent_trait', line 261, column 15 to line 263, column 9)",
-  " (in 'latent_trait', line 259, column 10 to line 260, column 50)",
-  " (in 'latent_trait', line 258, column 43 to line 261, column 9)",
-  " (in 'latent_trait', line 258, column 8 to line 263, column 9)",
-  " (in 'latent_trait', line 257, column 26 to line 264, column 7)",
-  " (in 'latent_trait', line 257, column 6 to line 264, column 7)",
-  " (in 'latent_trait', line 265, column 6 to line 266, column 51)",
-  " (in 'latent_trait', line 267, column 6 to line 270, column 8)",
-  " (in 'latent_trait', line 271, column 6 to line 274, column 8)",
-  " (in 'latent_trait', line 226, column 21 to line 275, column 5)",
-  " (in 'latent_trait', line 226, column 4 to line 275, column 5)",
-  " (in 'latent_trait', line 148, column 24 to line 276, column 3)",
-  " (in 'latent_trait', line 148, column 2 to line 276, column 3)",
-  " (in 'latent_trait', line 111, column 6 to column 49)",
-  " (in 'latent_trait', line 113, column 6 to column 52)",
-  " (in 'latent_trait', line 115, column 6 to column 41)",
-  " (in 'latent_trait', line 109, column 19 to line 116, column 5)",
-  " (in 'latent_trait', line 109, column 4 to line 116, column 5)",
-  " (in 'latent_trait', line 117, column 2 to column 55)",
-  " (in 'latent_trait', line 122, column 8 to column 164)",
-  " (in 'latent_trait', line 121, column 27 to line 123, column 7)",
-  " (in 'latent_trait', line 121, column 6 to line 123, column 7)",
-  " (in 'latent_trait', line 120, column 24 to line 124, column 5)",
-  " (in 'latent_trait', line 120, column 4 to line 124, column 5)",
-  " (in 'latent_trait', line 119, column 16 to line 125, column 3)",
-  " (in 'latent_trait', line 119, column 2 to line 125, column 3)",
+  " (in 'latent_trait', line 184, column 6 to column 43)",
+  " (in 'latent_trait', line 185, column 13 to column 20)",
+  " (in 'latent_trait', line 185, column 22 to column 33)",
+  " (in 'latent_trait', line 185, column 6 to line 186, column 42)",
+  " (in 'latent_trait', line 187, column 13 to column 20)",
+  " (in 'latent_trait', line 187, column 6 to line 188, column 46)",
+  " (in 'latent_trait', line 189, column 13 to column 20)",
+  " (in 'latent_trait', line 189, column 22 to column 33)",
+  " (in 'latent_trait', line 189, column 6 to column 49)",
+  " (in 'latent_trait', line 192, column 6 to column 61)",
+  " (in 'latent_trait', line 193, column 6 to column 49)",
+  " (in 'latent_trait', line 194, column 6 to line 197, column 8)",
+  " (in 'latent_trait', line 198, column 6 to column 53)",
+  " (in 'latent_trait', line 201, column 10 to line 203, column 12)",
+  " (in 'latent_trait', line 200, column 32 to line 204, column 9)",
+  " (in 'latent_trait', line 200, column 8 to line 204, column 9)",
+  " (in 'latent_trait', line 199, column 27 to line 205, column 7)",
+  " (in 'latent_trait', line 199, column 6 to line 205, column 7)",
+  " (in 'latent_trait', line 181, column 25 to line 206, column 5)",
+  " (in 'latent_trait', line 181, column 4 to line 206, column 5)",
+  " (in 'latent_trait', line 207, column 4 to line 210, column 6)",
+  " (in 'latent_trait', line 211, column 4 to line 214, column 32)",
+  " (in 'latent_trait', line 215, column 4 to line 218, column 32)",
+  " (in 'latent_trait', line 219, column 4 to line 220, column 63)",
+  " (in 'latent_trait', line 221, column 4 to line 222, column 65)",
+  " (in 'latent_trait', line 227, column 6 to line 228, column 44)",
+  " (in 'latent_trait', line 226, column 24 to line 229, column 5)",
+  " (in 'latent_trait', line 226, column 4 to line 229, column 5)",
+  " (in 'latent_trait', line 230, column 4 to line 232, column 6)",
+  " (in 'latent_trait', line 233, column 4 to line 235, column 6)",
+  " (in 'latent_trait', line 237, column 6 to line 238, column 61)",
+  " (in 'latent_trait', line 239, column 6 to line 240, column 58)",
+  " (in 'latent_trait', line 241, column 6 to column 67)",
+  " (in 'latent_trait', line 242, column 6 to column 62)",
+  " (in 'latent_trait', line 249, column 8 to column 42)",
+  " (in 'latent_trait', line 250, column 8 to column 51)",
+  " (in 'latent_trait', line 251, column 8 to column 45)",
+  " (in 'latent_trait', line 252, column 15 to column 22)",
+  " (in 'latent_trait', line 252, column 24 to column 35)",
+  " (in 'latent_trait', line 252, column 8 to line 253, column 44)",
+  " (in 'latent_trait', line 254, column 15 to column 22)",
+  " (in 'latent_trait', line 254, column 24 to column 35)",
+  " (in 'latent_trait', line 254, column 8 to line 255, column 41)",
+  " (in 'latent_trait', line 256, column 15 to column 26)",
+  " (in 'latent_trait', line 256, column 28 to column 39)",
+  " (in 'latent_trait', line 256, column 8 to column 64)",
+  " (in 'latent_trait', line 257, column 8 to line 259, column 46)",
+  " (in 'latent_trait', line 260, column 8 to line 261, column 61)",
+  " (in 'latent_trait', line 248, column 27 to line 262, column 7)",
+  " (in 'latent_trait', line 248, column 6 to line 262, column 7)",
+  " (in 'latent_trait', line 272, column 10 to column 37)",
+  " (in 'latent_trait', line 271, column 15 to line 273, column 9)",
+  " (in 'latent_trait', line 269, column 10 to line 270, column 50)",
+  " (in 'latent_trait', line 268, column 43 to line 271, column 9)",
+  " (in 'latent_trait', line 268, column 8 to line 273, column 9)",
+  " (in 'latent_trait', line 267, column 26 to line 274, column 7)",
+  " (in 'latent_trait', line 267, column 6 to line 274, column 7)",
+  " (in 'latent_trait', line 275, column 6 to line 276, column 51)",
+  " (in 'latent_trait', line 277, column 6 to line 280, column 8)",
+  " (in 'latent_trait', line 281, column 6 to line 284, column 8)",
+  " (in 'latent_trait', line 236, column 21 to line 285, column 5)",
+  " (in 'latent_trait', line 236, column 4 to line 285, column 5)",
+  " (in 'latent_trait', line 158, column 24 to line 286, column 3)",
+  " (in 'latent_trait', line 158, column 2 to line 286, column 3)",
+  " (in 'latent_trait', line 118, column 6 to column 49)",
+  " (in 'latent_trait', line 120, column 6 to column 52)",
+  " (in 'latent_trait', line 122, column 6 to column 41)",
+  " (in 'latent_trait', line 116, column 19 to line 123, column 5)",
+  " (in 'latent_trait', line 116, column 4 to line 123, column 5)",
+  " (in 'latent_trait', line 124, column 2 to column 50)",
+  " (in 'latent_trait', line 129, column 8 to line 132, column 10)",
+  " (in 'latent_trait', line 128, column 27 to line 133, column 7)",
+  " (in 'latent_trait', line 128, column 6 to line 133, column 7)",
+  " (in 'latent_trait', line 127, column 24 to line 134, column 5)",
+  " (in 'latent_trait', line 127, column 4 to line 134, column 5)",
+  " (in 'latent_trait', line 126, column 16 to line 135, column 3)",
+  " (in 'latent_trait', line 126, column 2 to line 135, column 3)",
   " (in 'latent_trait', line 3, column 2 to column 23)",
   " (in 'latent_trait', line 4, column 2 to column 23)",
   " (in 'latent_trait', line 5, column 2 to column 24)",
@@ -275,20 +275,19 @@ static constexpr std::array<const char*, 261> locations_array__ =
   " (in 'latent_trait', line 67, column 18 to column 26)",
   " (in 'latent_trait', line 71, column 9 to column 16)",
   " (in 'latent_trait', line 71, column 18 to column 26)",
-  " (in 'latent_trait', line 73, column 9 to column 16)",
-  " (in 'latent_trait', line 73, column 18 to column 26)",
-  " (in 'latent_trait', line 75, column 47 to column 54)",
-  " (in 'latent_trait', line 75, column 31 to column 39)",
-  " (in 'latent_trait', line 77, column 49 to column 56)",
-  " (in 'latent_trait', line 77, column 27 to column 33)",
-  " (in 'latent_trait', line 128, column 9 to column 19)",
-  " (in 'latent_trait', line 128, column 21 to column 29)",
-  " (in 'latent_trait', line 129, column 9 to column 19)",
-  " (in 'latent_trait', line 129, column 21 to column 29)",
-  " (in 'latent_trait', line 130, column 13 to column 21)",
-  " (in 'latent_trait', line 134, column 9 to column 38)",
-  " (in 'latent_trait', line 146, column 18 to column 25)",
-  " (in 'latent_trait', line 147, column 18 to column 25)"};
+  " (in 'latent_trait', line 73, column 47 to column 54)",
+  " (in 'latent_trait', line 73, column 31 to column 39)",
+  " (in 'latent_trait', line 75, column 49 to column 56)",
+  " (in 'latent_trait', line 75, column 27 to column 33)",
+  " (in 'latent_trait', line 138, column 9 to column 19)",
+  " (in 'latent_trait', line 138, column 21 to column 29)",
+  " (in 'latent_trait', line 139, column 9 to column 19)",
+  " (in 'latent_trait', line 139, column 21 to column 29)",
+  " (in 'latent_trait', line 140, column 9 to column 17)",
+  " (in 'latent_trait', line 140, column 19 to column 27)",
+  " (in 'latent_trait', line 144, column 9 to column 38)",
+  " (in 'latent_trait', line 156, column 18 to column 25)",
+  " (in 'latent_trait', line 157, column 18 to column 25)"};
 #include <stan_meta_header.hpp>
 class model_latent_trait final : public model_base_crtp<model_latent_trait> {
 private:
@@ -845,11 +844,10 @@ public:
       current_statement__ = 207;
       stan::math::check_greater_or_equal(function__, "n_trials", n_trials, 0);
       current_statement__ = 239;
-      stan::math::validate_non_negative_index("deltahat_tilde", "n_params",
+      stan::math::validate_non_negative_index("delta_raw", "n_params",
         n_params);
       current_statement__ = 240;
-      stan::math::validate_non_negative_index("deltahat_tilde", "n_subjs",
-        n_subjs);
+      stan::math::validate_non_negative_index("delta_raw", "n_subjs", n_subjs);
       current_statement__ = 241;
       stan::math::validate_non_negative_index("L_Omega", "n_params", n_params);
       current_statement__ = 241;
@@ -865,48 +863,61 @@ public:
       current_statement__ = 246;
       stan::math::validate_non_negative_index("eta", "n_params", n_params);
       current_statement__ = 245;
-      stan::math::validate_non_negative_index("phi_eta", "n_subjs", n_subjs);
+      stan::math::validate_non_negative_index("mean_probability", "n_subjs",
+        n_subjs);
       current_statement__ = 246;
-      stan::math::validate_non_negative_index("phi_eta", "n_params", n_params);
-      current_statement__ = 247;
-      stan::math::validate_non_negative_index("deltahat", "n_subjs", n_subjs);
-      current_statement__ = 248;
-      stan::math::validate_non_negative_index("deltahat", "n_params",
+      stan::math::validate_non_negative_index("mean_probability", "n_params",
         n_params);
-      current_statement__ = 249;
+      current_statement__ = 245;
+      stan::math::validate_non_negative_index("effective_sigma", "n_subjs",
+        n_subjs);
+      current_statement__ = 246;
+      stan::math::validate_non_negative_index("effective_sigma", "n_params",
+        n_params);
+      current_statement__ = 245;
+      stan::math::validate_non_negative_index("latent_location", "n_subjs",
+        n_subjs);
+      current_statement__ = 246;
+      stan::math::validate_non_negative_index("latent_location", "n_params",
+        n_params);
+      current_statement__ = 245;
+      stan::math::validate_non_negative_index("delta", "n_subjs", n_subjs);
+      current_statement__ = 246;
+      stan::math::validate_non_negative_index("delta", "n_params", n_params);
+      current_statement__ = 247;
       stan::math::validate_non_negative_index("theta", "n_subjs", n_subjs);
-      current_statement__ = 250;
+      current_statement__ = 248;
       stan::math::validate_non_negative_index("theta", "n_params", n_params);
-      current_statement__ = 251;
+      current_statement__ = 249;
       stan::math::validate_non_negative_index("probabilities", "n_subjs",
         n_subjs);
-      current_statement__ = 252;
+      current_statement__ = 250;
       stan::math::validate_non_negative_index("probabilities", "n_cats",
         n_cats);
-      current_statement__ = 253;
+      current_statement__ = 251;
       stan::math::validate_non_negative_index("mu", "n_marginal", n_marginal);
-      current_statement__ = 254;
+      current_statement__ = 252;
       stan::math::validate_non_negative_index("mu", "n_params", n_params);
-      current_statement__ = 255;
+      current_statement__ = 253;
       stan::math::validate_non_negative_index("means", "n_marginal",
         n_marginal);
-      current_statement__ = 256;
+      current_statement__ = 254;
       stan::math::validate_non_negative_index("means", "n_params", n_params);
-      current_statement__ = 257;
+      current_statement__ = 255;
+      stan::math::validate_non_negative_index("Sigma", "n_params", n_params);
+      current_statement__ = 256;
       stan::math::validate_non_negative_index("Sigma", "n_params", n_params);
       current_statement__ = 257;
-      stan::math::validate_non_negative_index("Sigma", "n_params", n_params);
-      current_statement__ = 258;
       rho_lower_1dim__ = std::numeric_limits<int>::min();
-      current_statement__ = 258;
+      current_statement__ = 257;
       rho_lower_1dim__ = ((n_params * (n_params - 1)) / 2);
-      current_statement__ = 258;
+      current_statement__ = 257;
       stan::math::validate_non_negative_index("rho_lower",
         "n_params * (n_params - 1) / 2", rho_lower_1dim__);
-      current_statement__ = 259;
+      current_statement__ = 258;
       stan::math::validate_non_negative_index("t1_individual_observed",
         "n_subjs", n_subjs);
-      current_statement__ = 260;
+      current_statement__ = 259;
       stan::math::validate_non_negative_index("t1_individual_rep", "n_subjs",
         n_subjs);
     } catch (const std::exception& e) {
@@ -942,13 +953,12 @@ public:
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> deltahat_tilde =
+      Eigen::Matrix<local_scalar_t__,-1,-1> delta_raw =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_subjs,
           DUMMY_VAR__);
       current_statement__ = 1;
-      deltahat_tilde = in__.template read<
-                         Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params,
-                         n_subjs);
+      delta_raw = in__.template read<
+                    Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params, n_subjs);
       Eigen::Matrix<local_scalar_t__,-1,-1> L_Omega =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_params,
           DUMMY_VAR__);
@@ -971,10 +981,16 @@ public:
       Eigen::Matrix<local_scalar_t__,-1,-1> eta =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi_eta =
+      Eigen::Matrix<local_scalar_t__,-1,-1> mean_probability =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> deltahat =
+      Eigen::Matrix<local_scalar_t__,-1,-1> effective_sigma =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
+          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> latent_location =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
+          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> delta =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
           DUMMY_VAR__);
       std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> theta =
@@ -984,33 +1000,38 @@ public:
       std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> probabilities =
         std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(n_subjs,
           Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_cats, DUMMY_VAR__));
-      current_statement__ = 19;
+      current_statement__ = 18;
       stan::model::assign(eta, stan::math::multiply(X, beta),
         "assigning variable eta");
+      current_statement__ = 19;
+      stan::model::assign(mean_probability, stan::math::Phi(eta),
+        "assigning variable mean_probability");
       current_statement__ = 20;
-      stan::model::assign(phi_eta, stan::math::Phi(eta),
-        "assigning variable phi_eta");
-      current_statement__ = 25;
+      stan::model::assign(effective_sigma,
+        stan::math::rep_matrix(stan::math::transpose(sigma), n_subjs),
+        "assigning variable effective_sigma");
+      current_statement__ = 23;
       if (joint_prior) {
-        current_statement__ = 23;
-        stan::model::assign(deltahat,
-          stan::math::elt_multiply(
-            stan::math::transpose(
-              stan::math::multiply(
-                stan::math::diag_pre_multiply(sigma, L_Omega), deltahat_tilde)),
-            stan::math::sqrt(
-              stan::math::divide(
-                stan::math::elt_multiply(phi_eta,
-                  stan::math::subtract(1, phi_eta)), 2))),
-          "assigning variable deltahat");
-      } else {
         current_statement__ = 21;
-        stan::model::assign(deltahat,
-          stan::math::transpose(
-            stan::math::multiply(
-              stan::math::diag_pre_multiply(sigma, L_Omega), deltahat_tilde)),
-          "assigning variable deltahat");
+        stan::model::assign(effective_sigma,
+          stan::math::elt_multiply(stan::model::deep_copy(effective_sigma),
+            stan::math::sqrt(
+              stan::math::elt_multiply(
+                stan::math::multiply(4, mean_probability),
+                stan::math::subtract(1, mean_probability)))),
+          "assigning variable effective_sigma");
       }
+      current_statement__ = 24;
+      stan::model::assign(delta,
+        stan::math::elt_multiply(
+          stan::math::transpose(stan::math::multiply(L_Omega, delta_raw)),
+          effective_sigma), "assigning variable delta");
+      current_statement__ = 25;
+      stan::model::assign(latent_location,
+        stan::math::elt_multiply(eta,
+          stan::math::sqrt(
+            stan::math::add(1, stan::math::square(effective_sigma)))),
+        "assigning variable latent_location");
       current_statement__ = 36;
       for (int p = 1; p <= n_params; ++p) {
         current_statement__ = 34;
@@ -1020,22 +1041,23 @@ public:
           for (int s = 1; s <= n_subjs; ++s) {
             current_statement__ = 30;
             stan::model::assign(theta,
-              stan::model::rvalue(constants, "constants",
-                stan::model::index_uni(p)), "assigning variable theta",
-              stan::model::index_uni(s), stan::model::index_uni(p));
+              ((stan::model::rvalue(constants, "constants",
+                  stan::model::index_uni(p)) * (1 - 2e-12)) + 1e-12),
+              "assigning variable theta", stan::model::index_uni(s),
+              stan::model::index_uni(p));
           }
         } else {
           current_statement__ = 28;
           for (int s = 1; s <= n_subjs; ++s) {
             current_statement__ = 26;
             stan::model::assign(theta,
-              stan::math::Phi(
-                (stan::model::rvalue(eta, "eta", stan::model::index_uni(s),
-                   stan::model::index_uni(p)) +
-                stan::model::rvalue(deltahat, "deltahat",
-                  stan::model::index_uni(s), stan::model::index_uni(p)))),
-              "assigning variable theta", stan::model::index_uni(s),
-              stan::model::index_uni(p));
+              ((stan::math::Phi(
+                  (stan::model::rvalue(latent_location, "latent_location",
+                     stan::model::index_uni(s), stan::model::index_uni(p)) +
+                  stan::model::rvalue(delta, "delta",
+                    stan::model::index_uni(s), stan::model::index_uni(p)))) *
+              (1 - 2e-12)) + 1e-12), "assigning variable theta",
+              stan::model::index_uni(s), stan::model::index_uni(p));
           }
         }
       }
@@ -1068,14 +1090,14 @@ public:
               branches_to_cats)), "assigning variable probabilities",
           stan::model::index_uni(s));
       }
-      current_statement__ = 7;
+      current_statement__ = 6;
       stan::math::check_greater_or_equal(function__, "theta", theta, 0);
-      current_statement__ = 7;
+      current_statement__ = 6;
       stan::math::check_less_or_equal(function__, "theta", theta, 1);
-      current_statement__ = 8;
+      current_statement__ = 7;
       stan::math::check_greater_or_equal(function__, "probabilities",
         probabilities, 0);
-      current_statement__ = 8;
+      current_statement__ = 7;
       stan::math::check_less_or_equal(function__, "probabilities",
         probabilities, 1);
       {
@@ -1091,7 +1113,7 @@ public:
         }
         current_statement__ = 157;
         lp_accum__.add(stan::math::std_normal_lpdf<false>(
-                         stan::math::to_vector(deltahat_tilde)));
+                         stan::math::to_vector(delta_raw)));
         current_statement__ = 164;
         if (show_data) {
           current_statement__ = 162;
@@ -1159,13 +1181,12 @@ public:
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<double,-1,-1> deltahat_tilde =
+      Eigen::Matrix<double,-1,-1> delta_raw =
         Eigen::Matrix<double,-1,-1>::Constant(n_params, n_subjs,
           std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 1;
-      deltahat_tilde = in__.template read<
-                         Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params,
-                         n_subjs);
+      delta_raw = in__.template read<
+                    Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params, n_subjs);
       Eigen::Matrix<double,-1,-1> L_Omega =
         Eigen::Matrix<double,-1,-1>::Constant(n_params, n_params,
           std::numeric_limits<double>::quiet_NaN());
@@ -1189,10 +1210,16 @@ public:
       Eigen::Matrix<double,-1,-1> eta =
         Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> phi_eta =
+      Eigen::Matrix<double,-1,-1> mean_probability =
         Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> deltahat =
+      Eigen::Matrix<double,-1,-1> effective_sigma =
+        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
+          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> latent_location =
+        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
+          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> delta =
         Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
           std::numeric_limits<double>::quiet_NaN());
       std::vector<Eigen::Matrix<double,-1,1>> theta =
@@ -1203,7 +1230,7 @@ public:
         std::vector<Eigen::Matrix<double,-1,1>>(n_subjs,
           Eigen::Matrix<double,-1,1>::Constant(n_cats,
             std::numeric_limits<double>::quiet_NaN()));
-      out__.write(deltahat_tilde);
+      out__.write(delta_raw);
       out__.write(L_Omega);
       out__.write(sigma);
       out__.write(beta);
@@ -1212,33 +1239,38 @@ public:
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
       }
-      current_statement__ = 19;
+      current_statement__ = 18;
       stan::model::assign(eta, stan::math::multiply(X, beta),
         "assigning variable eta");
+      current_statement__ = 19;
+      stan::model::assign(mean_probability, stan::math::Phi(eta),
+        "assigning variable mean_probability");
       current_statement__ = 20;
-      stan::model::assign(phi_eta, stan::math::Phi(eta),
-        "assigning variable phi_eta");
-      current_statement__ = 25;
+      stan::model::assign(effective_sigma,
+        stan::math::rep_matrix(stan::math::transpose(sigma), n_subjs),
+        "assigning variable effective_sigma");
+      current_statement__ = 23;
       if (joint_prior) {
-        current_statement__ = 23;
-        stan::model::assign(deltahat,
-          stan::math::elt_multiply(
-            stan::math::transpose(
-              stan::math::multiply(
-                stan::math::diag_pre_multiply(sigma, L_Omega), deltahat_tilde)),
-            stan::math::sqrt(
-              stan::math::divide(
-                stan::math::elt_multiply(phi_eta,
-                  stan::math::subtract(1, phi_eta)), 2))),
-          "assigning variable deltahat");
-      } else {
         current_statement__ = 21;
-        stan::model::assign(deltahat,
-          stan::math::transpose(
-            stan::math::multiply(
-              stan::math::diag_pre_multiply(sigma, L_Omega), deltahat_tilde)),
-          "assigning variable deltahat");
+        stan::model::assign(effective_sigma,
+          stan::math::elt_multiply(stan::model::deep_copy(effective_sigma),
+            stan::math::sqrt(
+              stan::math::elt_multiply(
+                stan::math::multiply(4, mean_probability),
+                stan::math::subtract(1, mean_probability)))),
+          "assigning variable effective_sigma");
       }
+      current_statement__ = 24;
+      stan::model::assign(delta,
+        stan::math::elt_multiply(
+          stan::math::transpose(stan::math::multiply(L_Omega, delta_raw)),
+          effective_sigma), "assigning variable delta");
+      current_statement__ = 25;
+      stan::model::assign(latent_location,
+        stan::math::elt_multiply(eta,
+          stan::math::sqrt(
+            stan::math::add(1, stan::math::square(effective_sigma)))),
+        "assigning variable latent_location");
       current_statement__ = 36;
       for (int p = 1; p <= n_params; ++p) {
         current_statement__ = 34;
@@ -1248,22 +1280,23 @@ public:
           for (int s = 1; s <= n_subjs; ++s) {
             current_statement__ = 30;
             stan::model::assign(theta,
-              stan::model::rvalue(constants, "constants",
-                stan::model::index_uni(p)), "assigning variable theta",
-              stan::model::index_uni(s), stan::model::index_uni(p));
+              ((stan::model::rvalue(constants, "constants",
+                  stan::model::index_uni(p)) * (1 - 2e-12)) + 1e-12),
+              "assigning variable theta", stan::model::index_uni(s),
+              stan::model::index_uni(p));
           }
         } else {
           current_statement__ = 28;
           for (int s = 1; s <= n_subjs; ++s) {
             current_statement__ = 26;
             stan::model::assign(theta,
-              stan::math::Phi(
-                (stan::model::rvalue(eta, "eta", stan::model::index_uni(s),
-                   stan::model::index_uni(p)) +
-                stan::model::rvalue(deltahat, "deltahat",
-                  stan::model::index_uni(s), stan::model::index_uni(p)))),
-              "assigning variable theta", stan::model::index_uni(s),
-              stan::model::index_uni(p));
+              ((stan::math::Phi(
+                  (stan::model::rvalue(latent_location, "latent_location",
+                     stan::model::index_uni(s), stan::model::index_uni(p)) +
+                  stan::model::rvalue(delta, "delta",
+                    stan::model::index_uni(s), stan::model::index_uni(p)))) *
+              (1 - 2e-12)) + 1e-12), "assigning variable theta",
+              stan::model::index_uni(s), stan::model::index_uni(p));
           }
         }
       }
@@ -1296,20 +1329,22 @@ public:
               branches_to_cats)), "assigning variable probabilities",
           stan::model::index_uni(s));
       }
-      current_statement__ = 7;
+      current_statement__ = 6;
       stan::math::check_greater_or_equal(function__, "theta", theta, 0);
-      current_statement__ = 7;
+      current_statement__ = 6;
       stan::math::check_less_or_equal(function__, "theta", theta, 1);
-      current_statement__ = 8;
+      current_statement__ = 7;
       stan::math::check_greater_or_equal(function__, "probabilities",
         probabilities, 0);
-      current_statement__ = 8;
+      current_statement__ = 7;
       stan::math::check_less_or_equal(function__, "probabilities",
         probabilities, 1);
       if (emit_transformed_parameters__) {
         out__.write(eta);
-        out__.write(phi_eta);
-        out__.write(deltahat);
+        out__.write(mean_probability);
+        out__.write(effective_sigma);
+        out__.write(latent_location);
+        out__.write(delta);
         for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
           for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
             out__.write(theta[(sym2__ - 1)][(sym1__ - 1)]);
@@ -1327,19 +1362,19 @@ public:
       Eigen::Matrix<double,-1,-1> mu =
         Eigen::Matrix<double,-1,-1>::Constant(n_marginal, n_params,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 9;
+      current_statement__ = 8;
       stan::model::assign(mu, stan::math::multiply(X_marginal, beta),
         "assigning variable mu");
       Eigen::Matrix<double,-1,-1> means =
         Eigen::Matrix<double,-1,-1>::Constant(n_marginal, n_params,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 10;
+      current_statement__ = 9;
       stan::model::assign(means, stan::math::Phi(mu),
         "assigning variable means");
       Eigen::Matrix<double,-1,-1> Sigma =
         Eigen::Matrix<double,-1,-1>::Constant(n_params, n_params,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 11;
+      current_statement__ = 10;
       stan::model::assign(Sigma,
         stan::math::multiply_lower_tri_self_transpose(
           stan::math::diag_pre_multiply(sigma, L_Omega)),
@@ -1366,28 +1401,28 @@ public:
           "assigning variable rho_lower");
       }
       double t1_observed = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 13;
+      current_statement__ = 12;
       t1_observed = 0;
       double t1_rep = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 14;
+      current_statement__ = 13;
       t1_rep = 0;
       double t2_observed = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 15;
+      current_statement__ = 14;
       t2_observed = 0;
       double t2_rep = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 16;
+      current_statement__ = 15;
       t2_rep = 0;
       Eigen::Matrix<double,-1,1> t1_individual_observed =
         Eigen::Matrix<double,-1,1>::Constant(n_subjs,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 17;
+      current_statement__ = 16;
       stan::model::assign(t1_individual_observed,
         stan::math::rep_vector(0.0, n_subjs),
         "assigning variable t1_individual_observed");
       Eigen::Matrix<double,-1,1> t1_individual_rep =
         Eigen::Matrix<double,-1,1>::Constant(n_subjs,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 18;
+      current_statement__ = 17;
       stan::model::assign(t1_individual_rep,
         stan::math::rep_vector(0.0, n_subjs),
         "assigning variable t1_individual_rep");
@@ -1804,22 +1839,20 @@ public:
                            covariance_expected)), covariance_weights));
         }
       }
-      current_statement__ = 11;
-      stan::math::check_cov_matrix(function__, "Sigma", Sigma);
-      current_statement__ = 13;
+      current_statement__ = 12;
       stan::math::check_greater_or_equal(function__, "t1_observed",
         t1_observed, 0);
-      current_statement__ = 14;
+      current_statement__ = 13;
       stan::math::check_greater_or_equal(function__, "t1_rep", t1_rep, 0);
-      current_statement__ = 15;
+      current_statement__ = 14;
       stan::math::check_greater_or_equal(function__, "t2_observed",
         t2_observed, 0);
-      current_statement__ = 16;
+      current_statement__ = 15;
       stan::math::check_greater_or_equal(function__, "t2_rep", t2_rep, 0);
-      current_statement__ = 17;
+      current_statement__ = 16;
       stan::math::check_greater_or_equal(function__,
         "t1_individual_observed", t1_individual_observed, 0);
-      current_statement__ = 18;
+      current_statement__ = 17;
       stan::math::check_greater_or_equal(function__, "t1_individual_rep",
         t1_individual_rep, 0);
       out__.write(mu);
@@ -1852,14 +1885,14 @@ public:
     try {
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,-1> deltahat_tilde =
+      Eigen::Matrix<local_scalar_t__,-1,-1> delta_raw =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_subjs,
           DUMMY_VAR__);
       current_statement__ = 1;
-      stan::model::assign(deltahat_tilde,
+      stan::model::assign(delta_raw,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params, n_subjs),
-        "assigning variable deltahat_tilde");
-      out__.write(deltahat_tilde);
+        "assigning variable delta_raw");
+      out__.write(delta_raw);
       Eigen::Matrix<local_scalar_t__,-1,-1> L_Omega =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_params,
           DUMMY_VAR__);
@@ -1899,7 +1932,7 @@ public:
     (void) DUMMY_VAR__;
     try {
       current_statement__ = 1;
-      context__.validate_dims("parameter initialization", "deltahat_tilde",
+      context__.validate_dims("parameter initialization", "delta_raw",
         "double",
         std::vector<size_t>{static_cast<size_t>(n_params),
           static_cast<size_t>(n_subjs)});
@@ -1917,13 +1950,13 @@ public:
           static_cast<size_t>(n_params)});
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,-1> deltahat_tilde =
+      Eigen::Matrix<local_scalar_t__,-1,-1> delta_raw =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_subjs,
           DUMMY_VAR__);
       {
-        std::vector<local_scalar_t__> deltahat_tilde_flat__;
+        std::vector<local_scalar_t__> delta_raw_flat__;
         current_statement__ = 1;
-        deltahat_tilde_flat__ = context__.vals_r("deltahat_tilde");
+        delta_raw_flat__ = context__.vals_r("delta_raw");
         current_statement__ = 1;
         pos__ = 1;
         current_statement__ = 1;
@@ -1931,15 +1964,15 @@ public:
           current_statement__ = 1;
           for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
             current_statement__ = 1;
-            stan::model::assign(deltahat_tilde, deltahat_tilde_flat__[(pos__
-              - 1)], "assigning variable deltahat_tilde",
-              stan::model::index_uni(sym2__), stan::model::index_uni(sym1__));
+            stan::model::assign(delta_raw, delta_raw_flat__[(pos__ - 1)],
+              "assigning variable delta_raw", stan::model::index_uni(sym2__),
+              stan::model::index_uni(sym1__));
             current_statement__ = 1;
             pos__ = (pos__ + 1);
           }
         }
       }
-      out__.write(deltahat_tilde);
+      out__.write(delta_raw);
       Eigen::Matrix<local_scalar_t__,-1,-1> L_Omega =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_params,
           DUMMY_VAR__);
@@ -2012,11 +2045,12 @@ public:
   get_param_names(std::vector<std::string>& names__, const bool
                   emit_transformed_parameters__ = true, const bool
                   emit_generated_quantities__ = true) const {
-    names__ = std::vector<std::string>{"deltahat_tilde", "L_Omega", "sigma",
+    names__ = std::vector<std::string>{"delta_raw", "L_Omega", "sigma",
                 "beta"};
     if (emit_transformed_parameters__) {
       std::vector<std::string>
-        temp{"eta", "phi_eta", "deltahat", "theta", "probabilities"};
+        temp{"eta", "mean_probability", "effective_sigma", "latent_location",
+             "delta", "theta", "probabilities"};
       names__.reserve(names__.size() + temp.size());
       names__.insert(names__.end(), temp.begin(), temp.end());
     }
@@ -2053,6 +2087,10 @@ public:
              std::vector<size_t>{static_cast<size_t>(n_subjs),
                static_cast<size_t>(n_params)},
              std::vector<size_t>{static_cast<size_t>(n_subjs),
+               static_cast<size_t>(n_params)},
+             std::vector<size_t>{static_cast<size_t>(n_subjs),
+               static_cast<size_t>(n_params)},
+             std::vector<size_t>{static_cast<size_t>(n_subjs),
                static_cast<size_t>(n_cats)}};
       dimss__.reserve(dimss__.size() + temp.size());
       dimss__.insert(dimss__.end(), temp.begin(), temp.end());
@@ -2080,7 +2118,7 @@ public:
                           emit_generated_quantities__ = true) const final {
     for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
       for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
-        param_names__.emplace_back(std::string() + "deltahat_tilde" + '.' +
+        param_names__.emplace_back(std::string() + "delta_raw" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
       }
     }
@@ -2109,13 +2147,25 @@ public:
       }
       for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "phi_eta" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+          param_names__.emplace_back(std::string() + "mean_probability" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
       for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "deltahat" + '.' +
+          param_names__.emplace_back(std::string() + "effective_sigma" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "latent_location" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "delta" + '.' +
             std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
@@ -2175,7 +2225,7 @@ public:
                             emit_generated_quantities__ = true) const final {
     for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
       for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
-        param_names__.emplace_back(std::string() + "deltahat_tilde" + '.' +
+        param_names__.emplace_back(std::string() + "delta_raw" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
       }
     }
@@ -2203,13 +2253,25 @@ public:
       }
       for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "phi_eta" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+          param_names__.emplace_back(std::string() + "mean_probability" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
       for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "deltahat" + '.' +
+          param_names__.emplace_back(std::string() + "effective_sigma" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "latent_location" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "delta" + '.' +
             std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
@@ -2239,10 +2301,11 @@ public:
             std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= (n_params + ((n_params * (n_params - 1))
-           / 2)); ++sym1__) {
-        param_names__.emplace_back(std::string() + "Sigma" + '.' +
-          std::to_string(sym1__));
+      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
+          param_names__.emplace_back(std::string() + "Sigma" + '.' +
+            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
       }
       for (int sym1__ = 1; sym1__ <= rho_lower_1dim__; ++sym1__) {
         param_names__.emplace_back(std::string() + "rho_lower" + '.' +
@@ -2263,10 +2326,10 @@ public:
     }
   }
   inline std::string get_constrained_sizedtypes() const {
-    return std::string("[{\"name\":\"deltahat_tilde\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_subjs) + "},\"block\":\"parameters\"},{\"name\":\"L_Omega\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"beta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"eta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"phi_eta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"deltahat\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"probabilities\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_cats) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"mu\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"means\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"Sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"rho_lower\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(rho_lower_1dim__) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_observed\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_rep\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"delta_raw\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_subjs) + "},\"block\":\"parameters\"},{\"name\":\"L_Omega\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"beta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"eta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"mean_probability\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"effective_sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"latent_location\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"delta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"probabilities\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_cats) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"mu\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"means\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"Sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"rho_lower\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(rho_lower_1dim__) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_observed\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_rep\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"}]");
   }
   inline std::string get_unconstrained_sizedtypes() const {
-    return std::string("[{\"name\":\"deltahat_tilde\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_subjs) + "},\"block\":\"parameters\"},{\"name\":\"L_Omega\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(((n_params * (n_params - 1)) /2)) + "},\"block\":\"parameters\"},{\"name\":\"sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"beta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"eta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"phi_eta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"deltahat\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"probabilities\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_cats) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"mu\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"means\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"Sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string((n_params + ((n_params * (n_params - 1)) /2))) + "},\"block\":\"generated_quantities\"},{\"name\":\"rho_lower\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(rho_lower_1dim__) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_observed\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_rep\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"delta_raw\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_subjs) + "},\"block\":\"parameters\"},{\"name\":\"L_Omega\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(((n_params * (n_params - 1)) /2)) + "},\"block\":\"parameters\"},{\"name\":\"sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"beta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"eta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"mean_probability\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"effective_sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"latent_location\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"delta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"probabilities\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_cats) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"mu\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"means\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"Sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"rho_lower\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(rho_lower_1dim__) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_observed\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_rep\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"}]");
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void
@@ -2278,8 +2341,9 @@ public:
     const size_t num_params__ = ((((n_params * n_subjs) + (n_params *
       n_params)) + n_params) + (n_preds * n_params));
     const size_t num_transformed = emit_transformed_parameters *
-      ((((((n_subjs * n_params) + (n_subjs * n_params)) + (n_subjs *
-      n_params)) + (n_subjs * n_params)) + (n_subjs * n_cats)));
+      ((((((((n_subjs * n_params) + (n_subjs * n_params)) + (n_subjs *
+      n_params)) + (n_subjs * n_params)) + (n_subjs * n_params)) + (n_subjs *
+      n_params)) + (n_subjs * n_cats)));
     const size_t num_gen_quantities = emit_generated_quantities *
       (((((((((((n_marginal * n_params) + (n_marginal * n_params)) +
       (n_params * n_params)) + rho_lower_1dim__) + 1) + 1) + 1) + 1) +
@@ -2301,8 +2365,9 @@ public:
     const size_t num_params__ = ((((n_params * n_subjs) + (n_params *
       n_params)) + n_params) + (n_preds * n_params));
     const size_t num_transformed = emit_transformed_parameters *
-      ((((((n_subjs * n_params) + (n_subjs * n_params)) + (n_subjs *
-      n_params)) + (n_subjs * n_params)) + (n_subjs * n_cats)));
+      ((((((((n_subjs * n_params) + (n_subjs * n_params)) + (n_subjs *
+      n_params)) + (n_subjs * n_params)) + (n_subjs * n_params)) + (n_subjs *
+      n_params)) + (n_subjs * n_cats)));
     const size_t num_gen_quantities = emit_generated_quantities *
       (((((((((((n_marginal * n_params) + (n_marginal * n_params)) +
       (n_params * n_params)) + rho_lower_1dim__) + 1) + 1) + 1) + 1) +

@@ -80,18 +80,15 @@ transformed data {
 
 
 parameters {
-  matrix[n_params, n_subjs] deltahat_tilde;
+  matrix[n_params, n_subjs] delta_raw;
   cholesky_factor_corr[n_params] L_Omega;
   vector<lower=0>[n_params] sigma;
   matrix[n_preds, n_params] beta;
 }
 
 transformed parameters {
-  # Fixed effects
-  matrix[n_subjs, n_params] eta, phi_eta;
-
-  // Random participant effects
-  matrix[n_subjs, n_params] deltahat;
+  // Fixed effects
+  matrix[n_subjs, n_params] eta, mean_probability, effective_sigma, latent_location, delta;
 
   // Level 1 parameter estimates
   vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
@@ -100,27 +97,39 @@ transformed parameters {
   vector<lower=0, upper=1>[n_cats] probabilities[n_subjs];
 
 
-  // Rescale parameters ------------------------------------------------------
-  // Fixed effects
-  eta = X * beta; // N x S
-  phi_eta = Phi(eta);
+  // Rescale parameters --------------------------------------------------------
+  // eta is the probit-scale representation of the marginal mean
+  eta = X * beta; // n_subjs x n_params
+  mean_probability = Phi(eta);
 
-  // Draw participant effects from multivariate normal
+  // Effective random-effect scales
+  effective_sigma = rep_matrix(sigma', n_subjs);
+
   if (joint_prior) {
-    deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)' .* sqrt(phi_eta .* (1-phi_eta) / 2);
-  } else {
-    deltahat = (diag_pre_multiply(sigma, L_Omega) * deltahat_tilde)';
+    effective_sigma = effective_sigma .* sqrt(
+      4 * mean_probability .* (1 - mean_probability)
+    );
   }
 
-  // Probitize Parameters
-  for(p in 1:n_params) {
-    if(is_constant[p]) {
+  // Correlated participant effects
+  delta = (L_Omega * delta_raw)' .* effective_sigma;
+
+  // Correct latent locations for marginalization over participant effects
+  latent_location = eta .* sqrt(
+    1 + square(effective_sigma)
+  );
+
+  // Probitize parameters ------------------------------------------------------
+  for (p in 1:n_params) {
+    if (is_constant[p]) {
       for (s in 1:n_subjs) {
-        theta[s, p] = constants[p];
+        theta[s, p] = constants[p] * (1 - 2e-12) + 1e-12;
       }
     } else {
       for (s in 1:n_subjs) {
-        theta[s, p] = Phi(eta[s, p] + deltahat[s, p]);
+        theta[s, p] = Phi(
+          latent_location[s, p] + delta[s, p]
+        ) * (1 - 2e-12) + 1e-12;
       }
     }
   }
@@ -147,14 +156,17 @@ model {
       target += gamma_lpdf(sigma | 2, 3); // sigma ~ gamma(2, 3);
     }
 
-  target += std_normal_lpdf(to_vector(deltahat_tilde)); // to_vector(deltahat_tilde) ~ normal(0, 1);
+  target += std_normal_lpdf(to_vector(delta_raw)); // to_vector(deltahat_tilde) ~ normal(0, 1);
 
 
   // Likelihood --------------------------------------------------------------
   if(show_data) {
     for(s in 1:n_subjs) {
       for (t in 1:n_trees) {
-        target += multinomial_lpmf(segment(y[s], first_cat_per_tree[t], n_cats_per_tree[t]) | segment(probabilities[s], first_cat_per_tree[t], n_cats_per_tree[t]));
+        target += multinomial_lpmf(
+          segment(y[s], first_cat_per_tree[t], n_cats_per_tree[t]) |
+          segment(probabilities[s], first_cat_per_tree[t], n_cats_per_tree[t])
+        );
       }
     }
   }
@@ -164,7 +176,7 @@ model {
 generated quantities {
   matrix[n_marginal, n_params] mu = X_marginal * beta;
   matrix[n_marginal, n_params] means = Phi(mu);
-  cov_matrix[n_params] Sigma = multiply_lower_tri_self_transpose(
+  matrix[n_params, n_params] Sigma = multiply_lower_tri_self_transpose(
     diag_pre_multiply(sigma, L_Omega)
   );
 

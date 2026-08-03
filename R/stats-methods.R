@@ -2,7 +2,7 @@
 #' @method fitted treestanfit
 #' @export
 
-fitted.treestanfit <- function(object, pars = c("theta", "delta"), FUN = mean, ...) {
+fitted.treestanfit <- function(object, pars = c("theta", "delta", "delta_raw"), FUN = mean, ...) {
 
   pars <- match.arg(pars, several.ok = FALSE)
 
@@ -31,7 +31,10 @@ fitted.treestanfit <- function(object, pars = c("theta", "delta"), FUN = mean, .
       subject = rownames(object@standata$y)
       , parameter = names(object@parameter_index)
     )
-    ,
+    , "delta_raw" = list(
+      subject = rownames(object@standata$y)
+      , parameter = names(object@parameter_index)
+    )
   )
 
   posterior::rvar(
