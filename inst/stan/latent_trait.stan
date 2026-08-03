@@ -88,7 +88,7 @@ parameters {
 
 transformed parameters {
   // Fixed effects
-  matrix[n_subjs, n_params] eta, mean_probability, effective_sigma, latent_location, delta;
+  matrix[n_subjs, n_params] eta, mean_probability_s, effective_sigma, latent_location, delta;
 
   // Level 1 parameter estimates
   vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
@@ -100,14 +100,14 @@ transformed parameters {
   // Rescale parameters --------------------------------------------------------
   // eta is the probit-scale representation of the marginal mean
   eta = X * beta; // n_subjs x n_params
-  mean_probability = Phi(eta);
+  mean_probability_s = Phi(eta);
 
   // Effective random-effect scales
   effective_sigma = rep_matrix(sigma', n_subjs);
 
   if (joint_prior) {
     effective_sigma = effective_sigma .* sqrt(
-      4 * mean_probability .* (1 - mean_probability)
+      4 * mean_probability_s .* (1 - mean_probability_s)
     );
   }
 
@@ -175,7 +175,7 @@ model {
 
 generated quantities {
   matrix[n_marginal, n_params] mu = X_marginal * beta;
-  matrix[n_marginal, n_params] means = Phi(mu);
+  matrix[n_marginal, n_params] mean_probability = Phi(mu);
   matrix[n_params, n_params] Sigma = multiply_lower_tri_self_transpose(
     diag_pre_multiply(sigma, L_Omega)
   );

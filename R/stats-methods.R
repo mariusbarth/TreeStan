@@ -13,7 +13,7 @@
 
 coef.treestanfit <- function(
     object
-    , pars = c("theta", "delta", "delta_raw")
+    , pars = c("theta", "delta", "delta_raw", "mean_probability", "mu", "beta")
     , ...
   ) {
 
@@ -45,7 +45,19 @@ coef.treestanfit <- function(
       , parameter = names(object@parameter_index)
     )
     , "delta_raw" = list(
-      subject = rownames(object@standata$y)
+      parameter = names(object@parameter_index)
+      , subject = rownames(object@standata$y)
+    )
+    , "mean_probability" = list(
+      condition = NULL
+      , parameter = names(object@parameter_index)
+    )
+    , "mu" = list(
+      condition = NULL
+      , parameter = names(object@parameter_index)
+    )
+    , "beta" = list(
+      term = colnames(object@standata$X)
       , parameter = names(object@parameter_index)
     )
   )

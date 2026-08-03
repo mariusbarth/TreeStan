@@ -48,6 +48,7 @@ condition_1 <- fit_mpt(
   eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
   , data   = subset(kuhlmann, ExpCond == "A")
 )
+coef(condition_1, pars = "mean")
 
 condition_2 <- fit_mpt(
   eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
@@ -79,8 +80,8 @@ Main effects and interactions can be specified in the formula in the same way as
 Currently, formula predictors must be factors; support for continuous predictors is planned.
 
 ```{r}
+# We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
-kuhlmann$test <- factor(LETTERS[1:2])
 
 all_conditions <- fit_mpt(
   data         = kuhlmann
@@ -90,7 +91,7 @@ all_conditions <- fit_mpt(
     , d = c("d1", "d2")
     , g = c("g", "a")
   )
-  , formula    = ~ ExpCond * test
+  , formula    = ~ ExpCond
 )
 ```
 
@@ -107,15 +108,14 @@ summary(all_conditions)$fixed_effects
 ```
 
 
-## Extracting posterior summaries
+## Extracting model parameters
+
+Parameters may be extracted using the `coef()` method (or its alias `coefficients()`).
 
 ```{r}
-#| eval: false
-rstan::extract(all_conditions, pars = "mu")
+coef(all_conditions, pars = "theta")
 ```
 
-```{r}
-fitted_values <- fitted(all_conditions, "theta")
-fitted_values
-```
+
+
 

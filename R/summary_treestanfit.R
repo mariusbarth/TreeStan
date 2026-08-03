@@ -11,7 +11,7 @@ setMethod(
     pnames <- pnames_matrix[lower.tri(pnames_matrix)]
 
     means <- as.data.frame(
-      callNextMethod(object, pars = "means")$summary
+      callNextMethod(object, pars = "mean_probability")$summary
       , make.names = FALSE
       , check.names = FALSE
     )
