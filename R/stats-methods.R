@@ -1,8 +1,21 @@
-
-#' @method fitted treestanfit
+#' Extract Model Coefficients
+#'
+#' Extract posterior samples of model parameters from an object of class `treestanfit`.
+#'
+#' @param object An object of class `treestanfit`.
+#' @param pars A length-one character determining which model parameter to return.
+#' @returns
+#'   An object of class `posterior::rvar` that contains the posterior samples of
+#'   the specified model parameters as random variables.
+#'   See [posterior::rvar()] for details.
+#' @method coef treestanfit
 #' @export
 
-fitted.treestanfit <- function(object, pars = c("theta", "delta", "delta_raw"), FUN = mean, ...) {
+coef.treestanfit <- function(
+    object
+    , pars = c("theta", "delta", "delta_raw")
+    , ...
+  ) {
 
   pars <- match.arg(pars, several.ok = FALSE)
 
