@@ -30,6 +30,8 @@ data {
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
   int<lower=0, upper=1> joint_prior;
+
+  real<lower=0, upper=1> theta_clamp;
 }
 
 transformed data {
@@ -38,6 +40,9 @@ transformed data {
   row_vector[n_cats] mean_observed;
   matrix[n_subjs, n_cats] centered_observed;
   matrix[n_cats, n_cats] covariance_observed;
+
+  real theta_low = theta_clamp;
+  real theta_shrink = 1 - 2 * theta_clamp;
 
   array[n_params * (n_params - 1) / 2] int lower_tri_idx;
 
@@ -88,7 +93,7 @@ parameters {
 
 transformed parameters {
   // Fixed effects
-  matrix[n_subjs, n_params] eta, mean_probability_s, effective_sigma, latent_location, delta;
+  matrix[n_subjs, n_params] eta, mean_probability_s, effective_sigma, eta_tilde, delta;
 
   // Level 1 parameter estimates
   vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
@@ -115,7 +120,7 @@ transformed parameters {
   delta = (L_Omega * delta_raw)' .* effective_sigma;
 
   // Correct latent locations for marginalization over participant effects
-  latent_location = eta .* sqrt(
+  eta_tilde = eta .* sqrt(
     1 + square(effective_sigma)
   );
 
@@ -123,13 +128,13 @@ transformed parameters {
   for (p in 1:n_params) {
     if (is_constant[p]) {
       for (s in 1:n_subjs) {
-        theta[s, p] = constants[p] * (1 - 2e-12) + 1e-12;
+        theta[s, p] = constants[p] * theta_shrink + theta_low;
       }
     } else {
       for (s in 1:n_subjs) {
         theta[s, p] = Phi(
-          latent_location[s, p] + delta[s, p]
-        ) * (1 - 2e-12) + 1e-12;
+          eta_tilde[s, p] + delta[s, p]
+        ) * theta_shrink + theta_low;
       }
     }
   }

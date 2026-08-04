@@ -35,7 +35,7 @@ remotes::install_github("mariusbarth/TreeStan")
 ```
 
 
-```{r child = "vignettes/estimate-latent-trait.Rmd"}
+```{r child = "vignettes/estimating-latent-trait.Rmd"}
 
 ```
 

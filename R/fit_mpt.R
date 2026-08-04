@@ -114,6 +114,7 @@ fit_mpt <- function(
       , joint_prior = joint_prior
       , is_constant = as.integer(!is.na(model_frame$constants))
       , constants = fake_constants
+      , theta_clamp = 1e-12
     )
 
     if(do_lm) {
