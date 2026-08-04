@@ -28,7 +28,8 @@ fit_mpt <- function(
   , cores  = 4L
   , refresh = 0L
   , verbose = FALSE
-  , model = c("latent_trait", "eiv_regression", "mediation")
+  , model = c("latent_trait", "mediation")
+  , parameterization = c("marginal_mean", "latent_location")
   , joint_prior = FALSE
   , ...
 ) {
@@ -41,6 +42,7 @@ fit_mpt <- function(
   if(missing(restrictions)) restrictions <- NULL
 
   model <- match.arg(model, several.ok = FALSE) # ensures length one
+  parameterization <- match.arg(parameterization, several.ok = FALSE)
 
   do_lm <-as.integer(model == "mediation")
   joint_prior <- as.integer(isTRUE(joint_prior))
@@ -115,6 +117,7 @@ fit_mpt <- function(
       , is_constant = as.integer(!is.na(model_frame$constants))
       , constants = fake_constants
       , theta_clamp = 1e-12
+      , mean_probability_parameterization = as.integer(parameterization == "marginal_mean")
     )
 
     if(do_lm) {

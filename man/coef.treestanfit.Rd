@@ -6,7 +6,7 @@
 \usage{
 \method{coef}{treestanfit}(
   object,
-  pars = c("theta", "delta", "delta_raw", "mean_probability", "mu", "beta"),
+  pars = c("theta", "delta", "delta_raw", "mean_probability", "beta"),
   ...
 )
 }

@@ -13,7 +13,7 @@
 
 coef.treestanfit <- function(
     object
-    , pars = c("theta", "delta", "delta_raw", "mean_probability", "mu", "beta")
+    , pars = c("theta", "delta", "delta_raw", "mean_probability", "beta")
     , ...
   ) {
 

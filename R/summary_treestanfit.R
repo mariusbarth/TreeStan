@@ -30,7 +30,7 @@ setMethod(
       object@marginal_means[cond, , drop = FALSE]
       , parameter = parameter_names[param]
       , as.data.frame(
-        callNextMethod(object, pars = "mu")$summary
+        callNextMethod(object, pars = "marginal_predictor")$summary
         , make.names = FALSE
         , check.names = FALSE
       )
@@ -90,7 +90,7 @@ setMethod(
       unlist()
 
     prior_log_densities <- stats::dnorm(x = 0, log = TRUE)
-    logBF <- posterior_log_densities - prior_log_densities
+    logBF <- prior_log_densities - posterior_log_densities
 
     split_names <- gsub(colnames(beta), pattern = "beta\\[|\\]", replacement = "") |>
       strsplit(split = ",", fixed = TRUE)
@@ -101,8 +101,8 @@ setMethod(
       , estimate = colMeans(beta)
       # , conf.lower
       , logBF = logBF
-      , BF_10 = exp(- logBF)
-      , BF_01 = exp(  logBF)
+      , BF_10 = exp(  logBF)
+      , BF_01 = exp( -logBF)
     )) |>
       subset(term != "(Intercept)")
 

@@ -30,6 +30,7 @@ data {
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
   int<lower=0, upper=1> joint_prior;
+  int<lower=0, upper=1> mean_probability_parameterization;
 
   real<lower=0, upper=1> theta_clamp;
 }
@@ -92,8 +93,13 @@ parameters {
 }
 
 transformed parameters {
-  // Fixed effects
-  matrix[n_subjs, n_params] eta, mean_probability_s, effective_sigma, eta_tilde, delta;
+
+  matrix[n_subjs, n_params]
+    linear_predictor
+    , mean_probability_s
+    , effective_sigma
+    , latent_location
+    , delta;
 
   // Level 1 parameter estimates
   vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
@@ -103,37 +109,58 @@ transformed parameters {
 
 
   // Rescale parameters --------------------------------------------------------
-  // eta is the probit-scale representation of the marginal mean
-  eta = X * beta; // n_subjs x n_params
-  mean_probability_s = Phi(eta);
+  // X * beta is mu in the original parameterization and eta in the
+  // mean-probability parameterization.
+  linear_predictor = X * beta;
 
-  // Effective random-effect scales
+  // Start with condition-independent participant-effect scales.
   effective_sigma = rep_matrix(sigma', n_subjs);
 
-  if (joint_prior) {
-    effective_sigma = effective_sigma .* sqrt(
-      4 * mean_probability_s .* (1 - mean_probability_s)
+  if (mean_probability_parameterization) {
+    // eta is the probit-scale representation of the marginal mean.
+    mean_probability_s = Phi(linear_predictor);
+
+    // Optionally attenuate heterogeneity near the probability boundaries.
+    if (joint_prior) {
+      effective_sigma = effective_sigma .* sqrt(
+        4 * mean_probability_s .* (1 - mean_probability_s)
+      );
+    }
+
+    // eta_tilde: conditional latent location that preserves Phi(eta)
+    // as the marginal mean.
+    latent_location = linear_predictor .* sqrt(
+      1 + square(effective_sigma)
+    );
+  } else {
+    // Klauer's original parameterization: the linear predictor is mu,
+    // which is also the conditional latent location.
+    latent_location = linear_predictor;
+
+    // Phi(mu) is the median; the marginal mean also depends on sigma.
+    mean_probability_s = Phi(
+      linear_predictor ./ sqrt(
+        1 + square(effective_sigma)
+      )
     );
   }
 
   // Correlated participant effects
   delta = (L_Omega * delta_raw)' .* effective_sigma;
 
-  // Correct latent locations for marginalization over participant effects
-  eta_tilde = eta .* sqrt(
-    1 + square(effective_sigma)
-  );
+
 
   // Probitize parameters ------------------------------------------------------
   for (p in 1:n_params) {
     if (is_constant[p]) {
       for (s in 1:n_subjs) {
-        theta[s, p] = constants[p] * theta_shrink + theta_low;
+        theta[s, p] =
+          constants[p] * theta_shrink + theta_low;
       }
     } else {
       for (s in 1:n_subjs) {
         theta[s, p] = Phi(
-          eta_tilde[s, p] + delta[s, p]
+          latent_location[s, p] + delta[s, p]
         ) * theta_shrink + theta_low;
       }
     }
@@ -179,8 +206,20 @@ model {
 
 
 generated quantities {
-  matrix[n_marginal, n_params] mu = X_marginal * beta;
-  matrix[n_marginal, n_params] mean_probability = Phi(mu);
+  matrix[n_marginal, n_params] marginal_predictor = X_marginal * beta;
+  matrix[n_marginal, n_params] mean_probability;
+
+  if (mean_probability_parameterization) {
+    mean_probability = Phi(marginal_predictor);
+  } else {
+    mean_probability = Phi(
+      marginal_predictor ./ sqrt(
+        1 + rep_matrix(square(sigma)', n_marginal)
+      )
+    );
+  }
+
+
   matrix[n_params, n_params] Sigma = multiply_lower_tri_self_transpose(
     diag_pre_multiply(sigma, L_Omega)
   );

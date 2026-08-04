@@ -49,7 +49,6 @@ condition_1 <- fit_mpt(
   eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
   , data   = subset(kuhlmann, ExpCond == "A")
 )
-coef(condition_1, pars = "mean")
 
 condition_2 <- fit_mpt(
   eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
@@ -76,7 +75,6 @@ For between-subjects designs, the `formula` argument can be used to estimate con
 parameter values within a single model. Here, all model parameters are allowed to differ between the
 two experimental conditions.
 
-We use sum-to-zero contrasts, also known as effect coding.
 Main effects and interactions can be specified in the formula in the same way as for `lm()`.
 Currently, formula predictors must be factors; support for continuous predictors is planned.
 
