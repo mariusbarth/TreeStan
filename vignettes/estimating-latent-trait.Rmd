@@ -112,6 +112,7 @@ summary(all_conditions)$fixed_effects
 ## Extracting model parameters
 
 Parameters may be extracted using the `coef()` method (or its alias `coefficients()`).
+An object of class `posterior::rvar` is returned.
 
 ```{r}
 coef(all_conditions, pars = "theta")
