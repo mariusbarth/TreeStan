@@ -6,8 +6,9 @@ setMethod(
   , signature = c(object = "treestanfit")
   , definition = function(object, pars = "theta", ...) {
 
-    parameter_names <- names(sort(object@parameter_index[!duplicated(object@parameter_index)]))
-    pnames_matrix <- outer(parameter_names, parameter_names, FUN = paste, sep = ",")
+    parameter_names <- names(object@parameter_index)
+    free_parameter_names <- parameter_names[object@standata$is_constant == 0L]
+    pnames_matrix <- outer(free_parameter_names, free_parameter_names, FUN = paste, sep = ",")
     pnames <- pnames_matrix[lower.tri(pnames_matrix)]
 
     means <- as.data.frame(
@@ -21,14 +22,14 @@ setMethod(
 
     means <- cbind(
       object@marginal_means[cond, , drop = FALSE]
-      , parameter = parameter_names[param]
+      , parameter = free_parameter_names[param]
       , means
     )
     rownames(means) <- NULL
 
     mu <- cbind(
       object@marginal_means[cond, , drop = FALSE]
-      , parameter = parameter_names[param]
+      , parameter = free_parameter_names[param]
       , as.data.frame(
         callNextMethod(object, pars = "marginal_predictor")$summary
         , make.names = FALSE
@@ -38,7 +39,7 @@ setMethod(
     rownames(mu) <- NULL
 
     sigma <- cbind(
-      parameter = parameter_names
+      parameter = free_parameter_names
       , as.data.frame(
         callNextMethod(object, pars = "sigma")$summary
         , make.names = FALSE
@@ -97,7 +98,7 @@ setMethod(
 
     fixed_effects <- list2DF(list(
       term = colnames(object@standata$X)[vapply(split_names, FUN = function(x){as.integer(x[[1L]])}, FUN.VALUE = integer(1L))]
-      , parameter = parameter_names[vapply(split_names, FUN = function(x){as.integer(x[[2L]])}, FUN.VALUE = integer(1L))]
+      , parameter = free_parameter_names[vapply(split_names, FUN = function(x){as.integer(x[[2L]])}, FUN.VALUE = integer(1L))]
       , estimate = colMeans(beta)
       # , conf.lower
       , logBF = logBF

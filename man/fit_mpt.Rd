@@ -16,7 +16,7 @@ fit_mpt(
   verbose = FALSE,
   model = c("latent_trait", "mediation"),
   parameterization = c("marginal_mean", "latent_location"),
-  joint_prior = FALSE,
+  joint_prior = TRUE,
   ...
 )
 }

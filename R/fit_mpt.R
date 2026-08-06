@@ -30,7 +30,7 @@ fit_mpt <- function(
   , verbose = FALSE
   , model = c("latent_trait", "mediation")
   , parameterization = c("marginal_mean", "latent_location")
-  , joint_prior = FALSE
+  , joint_prior = TRUE
   , ...
 ) {
 
@@ -97,7 +97,8 @@ fit_mpt <- function(
     standata <- list(
       n_subjs = nrow(agg_data)
       , n_preds = ncol(X)
-      , n_params = dim(model_frame$a)[3]
+      , n_params      = length(model_frame$constants)
+      , n_free_params = sum(is.na(model_frame$constants))
       , n_branches = nrow(model_frame$a)
       , n_cats = length(unlist(tree_indices))
       , n_trees = length(tree_indices)
@@ -149,12 +150,12 @@ fit_mpt <- function(
 
       with(standata, {
         y <- list(
-          beta       = matrix(runif(n_preds * n_params, -1, 1), n_preds, n_params)
-          , sigma    = runif(n = n_params, min =  0.1, max = 0.8)
+          beta       = matrix(runif(n_preds * n_free_params, -1, 1), n_preds, n_free_params)
+          , sigma    = runif(n = n_free_params, min =  0.1, max = 0.8)
         )
 
         if(do_lm) {
-          y$lm_beta  <- runif(n = n_params, min = -1  , max = 1  )
+          y$lm_beta  <- runif(n = n_free_params, min = -1  , max = 1  )
           y$lm_sigma <- runif(n = 1       , min =  0.2, max = 1  )
         }
         y

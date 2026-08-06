@@ -34,6 +34,8 @@ coef.treestanfit <- function(
   #   , make.names = FALSE
   # )
 
+  free_param_idx <- object@standata$is_constant == 0L
+
   dimnames <- switch(
     pars
     , "theta" = list(
@@ -42,23 +44,19 @@ coef.treestanfit <- function(
     )
     , "delta" = list(
       subject = rownames(object@standata$y)
-      , parameter = names(object@parameter_index)
+      , parameter = names(object@parameter_index)[free_param_idx]
     )
     , "delta_raw" = list(
-      parameter = names(object@parameter_index)
+      parameter = names(object@parameter_index)[free_param_idx]
       , subject = rownames(object@standata$y)
     )
     , "mean_probability" = list(
       condition = NULL
       , parameter = names(object@parameter_index)
     )
-    , "mu" = list(
-      condition = NULL
-      , parameter = names(object@parameter_index)
-    )
     , "beta" = list(
       term = colnames(object@standata$X)
-      , parameter = names(object@parameter_index)
+      , parameter = names(object@parameter_index)[free_param_idx]
     )
   )
 
