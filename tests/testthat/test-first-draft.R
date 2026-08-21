@@ -16,14 +16,13 @@ data <- TreeBUGS::genTraitMPT(
 treestan_options(refresh = 0L)
 
 out <- fit_mpt(
-  eqn_file = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
-  , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
+  model = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
+  , restrictions = list(D = "D1 = D2 = D3", d = "d1 = d2", g = "a = g")
   , data = data
 )
-
 out2 <- fit_mpt(
-  eqn_file = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
-  , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g", "b = .7")
+  model = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
+  , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g", b = .7)
   , data = data
 )
 
@@ -53,7 +52,7 @@ bayes_factor <- bf(out, out2)
 #
 # bench <- microbenchmark(
 #   out <- fit_mpt(
-#     eqn_file = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
+#     model = system.file("MPTmodels/2htsm.eqn", package = "TreeBUGS")
 #     , restrictions = list("D1 = D2 = D3", "d1 = d2", "a = g")
 #     , data = data
 #   )

@@ -5,27 +5,26 @@
 \title{Estimate Latent-Trait Multinomial Processing Tree Models}
 \usage{
 fit_mpt(
-  eqn_file,
-  restrictions,
+  model,
   data,
+  restrictions,
   formula = ~1,
   lm_y = NULL,
   chains = 4L,
   cores = 4L,
   refresh = 0L,
   verbose = FALSE,
-  model = c("latent_trait", "mediation"),
   parameterization = c("marginal_mean", "latent_location"),
   joint_prior = TRUE,
   ...
 )
 }
 \arguments{
-\item{eqn_file}{Character. Path to a file containing the MPT model equations.}
-
-\item{restrictions}{A list of parameter restrictions. See details.}
+\item{model}{Character. Path to a file containing the MPT model equations.}
 
 \item{data}{A data frame containing the observed data. The column names must match the category names in the MPT model}
+
+\item{restrictions}{A list of parameter restrictions. See details.}
 
 \item{formula}{An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).}
 

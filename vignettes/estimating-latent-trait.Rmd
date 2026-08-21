@@ -46,12 +46,12 @@ Separate models can be estimated by fitting the same MPT model to each subset of
 
 ```{r}
 condition_1 <- fit_mpt(
-  eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  model = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
   , data   = subset(kuhlmann, ExpCond == "A")
 )
 
 condition_2 <- fit_mpt(
-  eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  model = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
   , data   = subset(kuhlmann, ExpCond == "B")
 )
 ```
@@ -83,8 +83,8 @@ Currently, formula predictors must be factors; support for continuous predictors
 options(contrasts = c("contr.sum", "contr.poly"))
 
 all_conditions <- fit_mpt(
-  data         = kuhlmann
-  , eqn_file   = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  model = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , data = kuhlmann
   , restrictions = list(
       D = c("D1", "D2", "D3")
     , d = c("d1", "d2")
@@ -122,8 +122,8 @@ coef(all_conditions, pars = "theta")
 options(contrasts = c("contr.sum", "contr.poly"))
 
 all_conditions <- fit_mpt(
-  data         = kuhlmann
-  , eqn_file   = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  model = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , data = kuhlmann
   , restrictions = list(
       D = c("D1", "D2", "D3")
     , d = c("d1", "d2")
@@ -131,14 +131,12 @@ all_conditions <- fit_mpt(
   )
   , formula    = ~ ExpCond
   , lm_y = rnorm(nrow(kuhlmann)) + as.numeric(kuhlmann$ExpCond)
-  , model = "mediation"
-  , refresh = 50
 )
 summary(all_conditions)
 ```
 
 ```{r}
-TreeStan:::mediation_bayes_factors(all_conditions, term = "ExpCond1")
+# TreeStan:::mediation_bayes_factors(all_conditions, term = "ExpCond1")
 ```
 
 

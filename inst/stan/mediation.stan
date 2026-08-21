@@ -325,8 +325,22 @@ generated quantities {
   vector[n_subjs] lm_y_predicted;
   vector[n_subjs] lm_y_rep = rep_vector(0.0, n_subjs);
 
+  // Marginal predictions for each predictor of the continuous-outcome
+  // regression. These are partial-dependence predictions on the original
+  // outcome scale: the focal predictor retains its observed value and all
+  // other predictors are averaged over their observed values.
+  matrix[n_subjs, n_free_params] lm_y_marginal_theta;
+  matrix[n_subjs, n_preds] lm_y_marginal_X;
+
   {
     matrix[n_subjs, n_free_params] theta_c;
+    row_vector[n_preds] mean_X =
+      rep_row_vector(1.0, n_subjs) * X / n_subjs;
+    real mean_X_effect = mean_X * lm_alpha;
+    vector[n_subjs] marginal_baseline = rep_vector(
+      lm_y_m + lm_y_sd * mean_X_effect
+      , n_subjs
+    );
 
     for (p in 1:n_params) {
       if (!is_constant[p]) {
@@ -346,6 +360,24 @@ generated quantities {
     lm_y_predicted = (
       theta_c * lm_beta + X * lm_alpha
     ) * lm_y_sd + rep_vector(lm_y_m, n_subjs);
+
+    // MPT predictors are mean-centered in the outcome model, so all other
+    // MPT contributions marginalize to zero. The X contribution is replaced
+    // by its empirical average.
+    for (q in 1:n_free_params) {
+      lm_y_marginal_theta[:, q] =
+        marginal_baseline + theta_c[:, q] * lm_beta[q] * lm_y_sd;
+    }
+
+    // For each X column, start from the average X contribution and replace
+    // only the focal column by its observed value. All centered MPT
+    // contributions marginalize to zero.
+    for (j in 1:n_preds) {
+      lm_y_marginal_X[:, j] =
+        marginal_baseline
+        + (X[:, j] - rep_vector(mean_X[j], n_subjs))
+          * lm_alpha[j] * lm_y_sd;
+    }
 
     if (make_predictions) {
       for (s in 1:n_subjs) {

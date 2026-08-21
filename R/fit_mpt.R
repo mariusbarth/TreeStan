@@ -4,7 +4,7 @@
 #' It allows for the inclusion of predictors for the latent traits and can also
 #' perform mediation analysis if an outcome variable is provided.
 #'
-#' @param eqn_file Character. Path to a file containing the MPT model equations.
+#' @param model Character. Path to a file containing the MPT model equations.
 #' @param restrictions A list of parameter restrictions. See details.
 #' @param data A data frame containing the observed data. The column names must match the category names in the MPT model
 #' @param formula An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).
@@ -19,16 +19,15 @@
 #' @export
 
 fit_mpt <- function(
-  eqn_file
-  , restrictions
+  model
   , data
+  , restrictions
   , formula = ~ 1
   , lm_y = NULL
   , chains = 4L
   , cores  = 4L
   , refresh = 0L
   , verbose = FALSE
-  , model = c("latent_trait", "mediation")
   , parameterization = c("marginal_mean", "latent_location")
   , joint_prior = TRUE
   , ...
@@ -36,23 +35,29 @@ fit_mpt <- function(
 
   args <- list(...)
 
+  eqn_file <- args$eqn_file
+
   # Input validation ----
-  if(missing(eqn_file) || is.null(eqn_file)) stop("Argument 'eqn_file' not set.")
+  if(length(eqn_file)) stop("Argument 'eqn_file' is deprecated. Please use 'model' instead.")
   if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
+
+  data <- as.data.frame(data, make.names = FALSE)
+
+
+
   if(missing(restrictions)) restrictions <- NULL
 
-  model <- match.arg(model, several.ok = FALSE) # ensures length one
-  parameterization <- match.arg(parameterization, several.ok = FALSE)
 
-  do_lm <-as.integer(model == "mediation")
+  parameterization <- match.arg(parameterization, several.ok = FALSE)
   joint_prior <- as.integer(isTRUE(joint_prior))
+
+  do_lm <- isFALSE(is.null(lm_y))
 
 
 
   # process eqn file ----
   model_frame <- mpt_frame(
-    eqn_file = eqn_file
-    # , restrictions = restrictions
+    eqn_file = model
   ) |>
     add_restrictions(restrictions = restrictions, verbose = verbose)
 
@@ -164,14 +169,16 @@ fit_mpt <- function(
     }
   )
 
+  compiled_model <- if(do_lm) "mediation" else "latent_trait"
+
   out <- rstan::sampling(
-    object = stanmodels[[model]]
+    object = stanmodels[[compiled_model]]
     , data = standata
     , init = init_list
     , include = FALSE
     , pars = c(
       "eta"
-      , if(model == "latent_trait") "phi_eta" else NULL
+      , if(compiled_model == "latent_trait") "phi_eta" else NULL
       , "L_Omega"
       , "probabilities"
       , "branch_probabilities"
