@@ -82,30 +82,76 @@ setMethod(
       ))
     )
 
-    # Effects ----
+    # Fixed effects: a paths -----------------------------------------------------
     beta <- as.data.frame(object, pars = "beta")
+    beta_BF <- savage_dickey(
+      beta
+      , prior_sd = 1
+    )
 
-    posterior_log_densities <- lapply(beta, FUN = function(x) {
-      logspline::dlogspline(q = 0, fit = logspline::logspline(x), log = TRUE)
-    }) |>
-      unlist()
-
-    prior_log_densities <- stats::dnorm(x = 0, log = TRUE)
-    logBF <- prior_log_densities - posterior_log_densities
-
-    split_names <- gsub(colnames(beta), pattern = "beta\\[|\\]", replacement = "") |>
-      strsplit(split = ",", fixed = TRUE)
+    split_names <- gsub(
+      colnames(beta)
+      , pattern     = "beta\\[|\\]"
+      , replacement = ""
+    ) |>
+      strsplit(
+        split = ","
+        , fixed = TRUE
+      )
 
     fixed_effects <- list2DF(list(
-      term = colnames(object@standata$X)[vapply(split_names, FUN = function(x){as.integer(x[[1L]])}, FUN.VALUE = integer(1L))]
-      , parameter = free_parameter_names[vapply(split_names, FUN = function(x){as.integer(x[[2L]])}, FUN.VALUE = integer(1L))]
+      term = colnames(object@standata$X)[
+        vapply(
+          split_names
+          , FUN = function(x) as.integer(x[[1L]])
+          , FUN.VALUE = integer(1L)
+        )
+      ]
+      , parameter = free_parameter_names[
+        vapply(
+          split_names
+          , FUN = function(x) as.integer(x[[2L]])
+          , FUN.VALUE = integer(1L)
+        )
+      ]
       , estimate = colMeans(beta)
-      # , conf.lower
-      , logBF = logBF
-      , BF_10 = exp(  logBF)
-      , BF_01 = exp( -logBF)
+      , logBF    = beta_BF$logBF
+      , BF_10    = beta_BF$BF_10
+      , BF_01    = beta_BF$BF_01
     )) |>
       subset(term != "(Intercept)")
+
+
+    # Outcome effects: b paths --------------------------------------------------
+    b_path <- NULL
+
+    if (!is.null(object@standata$lm_beta_prior_sd)) {
+
+      lm_beta <- as.data.frame(
+        object
+        , pars = "lm_beta"
+      )
+
+      lm_beta_BF <- savage_dickey(
+        lm_beta
+        , prior_sd = object@standata$lm_beta_prior_sd
+      )
+
+      parameter_index <- gsub(
+        colnames(lm_beta)
+        , pattern     = "lm_beta\\[|\\]"
+        , replacement = ""
+      ) |>
+        as.integer()
+
+      b_path <- list2DF(list(
+        parameter = free_parameter_names[parameter_index]
+        , estimate = colMeans(lm_beta)
+        , logBF    = lm_beta_BF$logBF
+        , BF_10    = lm_beta_BF$BF_10
+        , BF_01    = lm_beta_BF$BF_01
+      ))
+    }
 
 
 
@@ -118,6 +164,7 @@ setMethod(
       , "rho" = rho
       , model_adequacy = adequacy
       , fixed_effects = fixed_effects
+      , b_path = b_path
     )
   }
 )

@@ -117,5 +117,28 @@ coef(all_conditions, pars = "theta")
 ```
 
 
+```{r}
+# We use sum-to-zero contrasts (i.e., effects coding)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+all_conditions <- fit_mpt(
+  data         = kuhlmann
+  , eqn_file   = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , restrictions = list(
+      D = c("D1", "D2", "D3")
+    , d = c("d1", "d2")
+    , g = c("g", "a")
+  )
+  , formula    = ~ ExpCond
+  , lm_y = rnorm(nrow(kuhlmann)) + as.numeric(kuhlmann$ExpCond)
+  , model = "mediation"
+  , refresh = 50
+)
+summary(all_conditions)
+```
+
+```{r}
+TreeStan:::mediation_bayes_factors(all_conditions, term = "ExpCond1")
+```
 
 

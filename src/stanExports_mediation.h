@@ -27,184 +27,374 @@ namespace model_mediation_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 165> locations_array__ =
+static constexpr std::array<const char*, 356> locations_array__ =
   {" (found before start of program)",
-  " (in 'mediation', line 42, column 2 to column 43)",
-  " (in 'mediation', line 43, column 2 to column 41)",
-  " (in 'mediation', line 44, column 2 to column 34)",
-  " (in 'mediation', line 45, column 2 to column 33)",
-  " (in 'mediation', line 46, column 2 to column 33)",
-  " (in 'mediation', line 47, column 2 to column 27)",
-  " (in 'mediation', line 48, column 2 to column 26)",
-  " (in 'mediation', line 51, column 2 to column 40)",
-  " (in 'mediation', line 53, column 2 to column 32)",
-  " (in 'mediation', line 55, column 2 to column 37)",
-  " (in 'mediation', line 57, column 2 to column 35)",
-  " (in 'mediation', line 59, column 2 to column 56)",
-  " (in 'mediation', line 60, column 2 to column 36)",
-  " (in 'mediation', line 61, column 2 to column 64)",
-  " (in 'mediation', line 63, column 2 to column 62)",
-  " (in 'mediation', line 76, column 2 to column 28)",
-  " (in 'mediation', line 77, column 2 to column 27)",
-  " (in 'mediation', line 96, column 2 to column 62)",
-  " (in 'mediation', line 98, column 2 to column 41)",
-  " (in 'mediation', line 140, column 2 to column 61)",
-  " (in 'mediation', line 141, column 2 to column 47)",
-  " (in 'mediation', line 142, column 2 to column 100)",
-  " (in 'mediation', line 144, column 2 to column 68)",
-  " (in 'mediation', line 145, column 2 to column 98)",
-  " (in 'mediation', line 146, column 2 to column 91)",
-  " (in 'mediation', line 150, column 2 to column 71)",
-  " (in 'mediation', line 151, column 2 to column 54)",
-  " (in 'mediation', line 66, column 2 to column 31)",
-  " (in 'mediation', line 69, column 6 to column 62)",
-  " (in 'mediation', line 68, column 25 to line 70, column 5)",
-  " (in 'mediation', line 68, column 4 to line 70, column 5)",
-  " (in 'mediation', line 67, column 18 to line 71, column 3)",
-  " (in 'mediation', line 67, column 2 to line 71, column 3)",
-  " (in 'mediation', line 72, column 2 to column 24)",
-  " (in 'mediation', line 74, column 2 to column 67)",
-  " (in 'mediation', line 87, column 8 to column 54)",
-  " (in 'mediation', line 86, column 27 to line 88, column 7)",
-  " (in 'mediation', line 86, column 6 to line 88, column 7)",
-  " (in 'mediation', line 89, column 6 to column 40)",
-  " (in 'mediation', line 90, column 6 to column 40)",
-  " (in 'mediation', line 85, column 11 to line 91, column 5)",
-  " (in 'mediation', line 81, column 8 to column 35)",
-  " (in 'mediation', line 80, column 27 to line 82, column 7)",
-  " (in 'mediation', line 80, column 6 to line 82, column 7)",
-  " (in 'mediation', line 83, column 6 to column 22)",
-  " (in 'mediation', line 84, column 6 to column 33)",
-  " (in 'mediation', line 79, column 23 to line 85, column 5)",
-  " (in 'mediation', line 79, column 4 to line 91, column 5)",
-  " (in 'mediation', line 93, column 6 to column 49)",
-  " (in 'mediation', line 92, column 25 to line 94, column 5)",
-  " (in 'mediation', line 92, column 4 to line 94, column 5)",
-  " (in 'mediation', line 78, column 23 to line 95, column 3)",
-  " (in 'mediation', line 78, column 2 to line 95, column 3)",
-  " (in 'mediation', line 99, column 2 to column 49)",
-  " (in 'mediation', line 102, column 4 to column 112)",
-  " (in 'mediation', line 103, column 4 to column 69)",
-  " (in 'mediation', line 101, column 22 to line 104, column 3)",
-  " (in 'mediation', line 101, column 2 to line 104, column 3)",
-  " (in 'mediation', line 109, column 2 to column 45)",
-  " (in 'mediation', line 111, column 2 to column 48)",
-  " (in 'mediation', line 113, column 2 to column 37)",
-  " (in 'mediation', line 115, column 2 to column 55)",
-  " (in 'mediation', line 120, column 8 to line 122, column 10)",
-  " (in 'mediation', line 119, column 27 to line 123, column 7)",
-  " (in 'mediation', line 119, column 6 to line 123, column 7)",
-  " (in 'mediation', line 118, column 24 to line 124, column 5)",
-  " (in 'mediation', line 118, column 4 to line 124, column 5)",
-  " (in 'mediation', line 117, column 16 to line 125, column 3)",
-  " (in 'mediation', line 117, column 2 to line 125, column 3)",
-  " (in 'mediation', line 128, column 2 to column 77)",
-  " (in 'mediation', line 130, column 2 to column 46)",
-  " (in 'mediation', line 132, column 2 to column 45)",
-  " (in 'mediation', line 134, column 2 to column 48)",
-  " (in 'mediation', line 135, column 2 to column 48)",
+  " (in 'mediation', line 93, column 2 to column 43)",
+  " (in 'mediation', line 94, column 2 to column 46)",
+  " (in 'mediation', line 95, column 2 to column 39)",
+  " (in 'mediation', line 96, column 2 to column 38)",
+  " (in 'mediation', line 98, column 2 to column 33)",
+  " (in 'mediation', line 99, column 2 to column 32)",
+  " (in 'mediation', line 100, column 2 to column 25)",
+  " (in 'mediation', line 103, column 2 to line 108, column 12)",
+  " (in 'mediation', line 110, column 2 to column 56)",
+  " (in 'mediation', line 112, column 2 to column 58)",
+  " (in 'mediation', line 230, column 2 to line 231, column 22)",
+  " (in 'mediation', line 232, column 2 to column 53)",
+  " (in 'mediation', line 242, column 2 to line 245, column 6)",
+  " (in 'mediation', line 247, column 2 to column 60)",
+  " (in 'mediation', line 254, column 2 to column 62)",
+  " (in 'mediation', line 255, column 2 to column 33)",
+  " (in 'mediation', line 256, column 2 to column 54)",
+  " (in 'mediation', line 285, column 2 to column 32)",
+  " (in 'mediation', line 286, column 2 to column 32)",
+  " (in 'mediation', line 287, column 2 to column 32)",
+  " (in 'mediation', line 288, column 2 to column 32)",
+  " (in 'mediation', line 289, column 2 to column 77)",
+  " (in 'mediation', line 290, column 2 to column 77)",
+  " (in 'mediation', line 116, column 2 to column 30)",
+  " (in 'mediation', line 118, column 2 to column 48)",
+  " (in 'mediation', line 136, column 4 to column 39)",
+  " (in 'mediation', line 138, column 4 to line 142, column 6)",
+  " (in 'mediation', line 133, column 9 to line 143, column 3)",
+  " (in 'mediation', line 121, column 4 to column 47)",
+  " (in 'mediation', line 124, column 6 to line 126, column 8)",
+  " (in 'mediation', line 123, column 21 to line 127, column 5)",
+  " (in 'mediation', line 123, column 4 to line 127, column 5)",
+  " (in 'mediation', line 130, column 4 to line 132, column 6)",
+  " (in 'mediation', line 119, column 41 to line 133, column 3)",
+  " (in 'mediation', line 119, column 2 to line 143, column 3)",
+  " (in 'mediation', line 145, column 2 to column 52)",
+  " (in 'mediation', line 154, column 6 to column 31)",
+  " (in 'mediation', line 156, column 8 to line 158, column 37)",
+  " (in 'mediation', line 155, column 27 to line 159, column 7)",
+  " (in 'mediation', line 155, column 6 to line 159, column 7)",
+  " (in 'mediation', line 153, column 11 to line 160, column 5)",
+  " (in 'mediation', line 150, column 8 to line 151, column 50)",
+  " (in 'mediation', line 149, column 27 to line 152, column 7)",
+  " (in 'mediation', line 149, column 6 to line 152, column 7)",
+  " (in 'mediation', line 148, column 24 to line 153, column 5)",
+  " (in 'mediation', line 148, column 4 to line 160, column 5)",
+  " (in 'mediation', line 147, column 24 to line 161, column 3)",
+  " (in 'mediation', line 147, column 2 to line 161, column 3)",
+  " (in 'mediation', line 164, column 12 to column 22)",
+  " (in 'mediation', line 164, column 4 to column 45)",
+  " (in 'mediation', line 165, column 4 to column 104)",
+  " (in 'mediation', line 166, column 4 to column 69)",
+  " (in 'mediation', line 163, column 22 to line 167, column 3)",
+  " (in 'mediation', line 163, column 2 to line 167, column 3)",
+  " (in 'mediation', line 236, column 4 to line 240, column 6)",
+  " (in 'mediation', line 235, column 9 to line 241, column 3)",
+  " (in 'mediation', line 234, column 4 to column 47)",
+  " (in 'mediation', line 233, column 41 to line 235, column 3)",
+  " (in 'mediation', line 233, column 2 to line 241, column 3)",
+  " (in 'mediation', line 249, column 11 to column 24)",
+  " (in 'mediation', line 249, column 26 to column 39)",
+  " (in 'mediation', line 249, column 4 to line 250, column 49)",
+  " (in 'mediation', line 251, column 4 to column 48)",
+  " (in 'mediation', line 248, column 2 to line 252, column 3)",
+  " (in 'mediation', line 258, column 11 to column 18)",
+  " (in 'mediation', line 258, column 20 to column 33)",
+  " (in 'mediation', line 258, column 4 to column 43)",
+  " (in 'mediation', line 261, column 8 to column 33)",
+  " (in 'mediation', line 263, column 10 to column 38)",
+  " (in 'mediation', line 262, column 29 to line 264, column 9)",
+  " (in 'mediation', line 262, column 8 to line 264, column 9)",
+  " (in 'mediation', line 265, column 8 to line 268, column 10)",
+  " (in 'mediation', line 260, column 27 to line 269, column 7)",
+  " (in 'mediation', line 260, column 6 to line 269, column 7)",
+  " (in 'mediation', line 259, column 26 to line 270, column 5)",
+  " (in 'mediation', line 259, column 4 to line 270, column 5)",
+  " (in 'mediation', line 271, column 4 to line 273, column 46)",
+  " (in 'mediation', line 276, column 8 to line 279, column 10)",
+  " (in 'mediation', line 275, column 27 to line 280, column 7)",
+  " (in 'mediation', line 275, column 6 to line 280, column 7)",
+  " (in 'mediation', line 274, column 26 to line 281, column 5)",
+  " (in 'mediation', line 274, column 4 to line 281, column 5)",
+  " (in 'mediation', line 257, column 2 to line 282, column 3)",
+  " (in 'mediation', line 292, column 11 to column 18)",
+  " (in 'mediation', line 292, column 20 to column 26)",
+  " (in 'mediation', line 292, column 4 to column 47)",
+  " (in 'mediation', line 293, column 11 to column 18)",
+  " (in 'mediation', line 293, column 20 to column 26)",
+  " (in 'mediation', line 293, column 4 to line 294, column 39)",
+  " (in 'mediation', line 295, column 11 to column 18)",
+  " (in 'mediation', line 295, column 20 to column 26)",
+  " (in 'mediation', line 295, column 4 to line 296, column 39)",
+  " (in 'mediation', line 297, column 15 to column 21)",
+  " (in 'mediation', line 297, column 4 to column 37)",
+  " (in 'mediation', line 298, column 15 to column 21)",
+  " (in 'mediation', line 298, column 4 to column 32)",
+  " (in 'mediation', line 299, column 15 to column 21)",
+  " (in 'mediation', line 299, column 4 to column 45)",
+  " (in 'mediation', line 300, column 11 to column 18)",
+  " (in 'mediation', line 300, column 20 to column 26)",
+  " (in 'mediation', line 300, column 4 to column 46)",
+  " (in 'mediation', line 301, column 11 to column 18)",
+  " (in 'mediation', line 301, column 20 to column 26)",
+  " (in 'mediation', line 301, column 4 to column 41)",
+  " (in 'mediation', line 302, column 11 to column 17)",
+  " (in 'mediation', line 302, column 19 to column 25)",
+  " (in 'mediation', line 302, column 4 to column 47)",
+  " (in 'mediation', line 303, column 11 to column 17)",
+  " (in 'mediation', line 303, column 19 to column 25)",
+  " (in 'mediation', line 303, column 4 to column 42)",
+  " (in 'mediation', line 304, column 11 to column 17)",
+  " (in 'mediation', line 304, column 4 to column 39)",
+  " (in 'mediation', line 305, column 11 to column 17)",
+  " (in 'mediation', line 305, column 19 to column 25)",
+  " (in 'mediation', line 305, column 4 to column 46)",
+  " (in 'mediation', line 306, column 11 to column 18)",
+  " (in 'mediation', line 306, column 20 to column 26)",
+  " (in 'mediation', line 306, column 4 to column 52)",
+  " (in 'mediation', line 310, column 6 to column 48)",
+  " (in 'mediation', line 309, column 25 to line 311, column 5)",
+  " (in 'mediation', line 309, column 4 to line 311, column 5)",
+  " (in 'mediation', line 315, column 6 to column 40)",
+  " (in 'mediation', line 316, column 6 to column 49)",
+  " (in 'mediation', line 317, column 6 to column 43)",
+  " (in 'mediation', line 318, column 13 to column 20)",
+  " (in 'mediation', line 318, column 22 to column 33)",
+  " (in 'mediation', line 318, column 6 to line 319, column 42)",
+  " (in 'mediation', line 320, column 13 to column 20)",
+  " (in 'mediation', line 320, column 6 to line 321, column 46)",
+  " (in 'mediation', line 322, column 13 to column 20)",
+  " (in 'mediation', line 322, column 22 to column 33)",
+  " (in 'mediation', line 322, column 6 to column 49)",
+  " (in 'mediation', line 325, column 6 to column 61)",
+  " (in 'mediation', line 326, column 6 to column 49)",
+  " (in 'mediation', line 327, column 6 to line 330, column 8)",
+  " (in 'mediation', line 331, column 6 to column 53)",
+  " (in 'mediation', line 334, column 10 to line 336, column 12)",
+  " (in 'mediation', line 333, column 32 to line 337, column 9)",
+  " (in 'mediation', line 333, column 8 to line 337, column 9)",
+  " (in 'mediation', line 332, column 27 to line 338, column 7)",
+  " (in 'mediation', line 332, column 6 to line 338, column 7)",
+  " (in 'mediation', line 314, column 25 to line 339, column 5)",
+  " (in 'mediation', line 314, column 4 to line 339, column 5)",
+  " (in 'mediation', line 340, column 4 to line 343, column 6)",
+  " (in 'mediation', line 344, column 4 to line 347, column 32)",
+  " (in 'mediation', line 348, column 4 to line 351, column 32)",
+  " (in 'mediation', line 352, column 4 to line 353, column 63)",
+  " (in 'mediation', line 354, column 4 to line 355, column 65)",
+  " (in 'mediation', line 360, column 6 to line 361, column 44)",
+  " (in 'mediation', line 359, column 24 to line 362, column 5)",
+  " (in 'mediation', line 359, column 4 to line 362, column 5)",
+  " (in 'mediation', line 363, column 4 to line 365, column 6)",
+  " (in 'mediation', line 366, column 4 to line 368, column 6)",
+  " (in 'mediation', line 370, column 6 to line 371, column 61)",
+  " (in 'mediation', line 372, column 6 to line 373, column 58)",
+  " (in 'mediation', line 374, column 6 to column 67)",
+  " (in 'mediation', line 375, column 6 to column 62)",
+  " (in 'mediation', line 382, column 8 to column 42)",
+  " (in 'mediation', line 383, column 8 to column 51)",
+  " (in 'mediation', line 384, column 8 to column 45)",
+  " (in 'mediation', line 385, column 15 to column 22)",
+  " (in 'mediation', line 385, column 24 to column 35)",
+  " (in 'mediation', line 385, column 8 to line 386, column 44)",
+  " (in 'mediation', line 387, column 15 to column 22)",
+  " (in 'mediation', line 387, column 24 to column 35)",
+  " (in 'mediation', line 387, column 8 to line 388, column 41)",
+  " (in 'mediation', line 389, column 15 to column 26)",
+  " (in 'mediation', line 389, column 28 to column 39)",
+  " (in 'mediation', line 389, column 8 to column 64)",
+  " (in 'mediation', line 390, column 8 to line 392, column 46)",
+  " (in 'mediation', line 393, column 8 to line 394, column 61)",
+  " (in 'mediation', line 381, column 27 to line 395, column 7)",
+  " (in 'mediation', line 381, column 6 to line 395, column 7)",
+  " (in 'mediation', line 405, column 10 to column 37)",
+  " (in 'mediation', line 404, column 15 to line 406, column 9)",
+  " (in 'mediation', line 402, column 10 to line 403, column 50)",
+  " (in 'mediation', line 401, column 43 to line 404, column 9)",
+  " (in 'mediation', line 401, column 8 to line 406, column 9)",
+  " (in 'mediation', line 400, column 26 to line 407, column 7)",
+  " (in 'mediation', line 400, column 6 to line 407, column 7)",
+  " (in 'mediation', line 408, column 6 to line 409, column 51)",
+  " (in 'mediation', line 410, column 6 to line 413, column 8)",
+  " (in 'mediation', line 414, column 6 to line 417, column 8)",
+  " (in 'mediation', line 369, column 21 to line 418, column 5)",
+  " (in 'mediation', line 369, column 4 to line 418, column 5)",
+  " (in 'mediation', line 291, column 24 to line 419, column 3)",
+  " (in 'mediation', line 291, column 2 to line 419, column 3)",
+  " (in 'mediation', line 173, column 6 to column 49)",
+  " (in 'mediation', line 175, column 6 to column 52)",
+  " (in 'mediation', line 177, column 6 to column 41)",
+  " (in 'mediation', line 171, column 41 to line 178, column 5)",
+  " (in 'mediation', line 171, column 4 to line 178, column 5)",
+  " (in 'mediation', line 180, column 4 to column 52)",
+  " (in 'mediation', line 179, column 25 to line 181, column 3)",
+  " (in 'mediation', line 179, column 2 to line 181, column 3)",
+  " (in 'mediation', line 186, column 8 to line 189, column 10)",
+  " (in 'mediation', line 185, column 27 to line 190, column 7)",
+  " (in 'mediation', line 185, column 6 to line 190, column 7)",
+  " (in 'mediation', line 184, column 24 to line 191, column 5)",
+  " (in 'mediation', line 184, column 4 to line 191, column 5)",
+  " (in 'mediation', line 183, column 16 to line 192, column 3)",
+  " (in 'mediation', line 183, column 2 to line 192, column 3)",
+  " (in 'mediation', line 195, column 11 to column 18)",
+  " (in 'mediation', line 195, column 20 to column 33)",
+  " (in 'mediation', line 195, column 4 to column 43)",
+  " (in 'mediation', line 196, column 11 to column 18)",
+  " (in 'mediation', line 196, column 4 to column 64)",
+  " (in 'mediation', line 197, column 11 to column 18)",
+  " (in 'mediation', line 197, column 4 to column 43)",
+  " (in 'mediation', line 203, column 8 to column 33)",
+  " (in 'mediation', line 205, column 10 to column 38)",
+  " (in 'mediation', line 204, column 29 to line 206, column 9)",
+  " (in 'mediation', line 204, column 8 to line 206, column 9)",
+  " (in 'mediation', line 207, column 8 to line 210, column 10)",
+  " (in 'mediation', line 202, column 27 to line 211, column 7)",
+  " (in 'mediation', line 202, column 6 to line 211, column 7)",
+  " (in 'mediation', line 201, column 26 to line 212, column 5)",
+  " (in 'mediation', line 201, column 4 to line 212, column 5)",
+  " (in 'mediation', line 214, column 6 to line 216, column 8)",
+  " (in 'mediation', line 213, column 19 to line 217, column 5)",
+  " (in 'mediation', line 213, column 4 to line 217, column 5)",
+  " (in 'mediation', line 194, column 2 to line 218, column 3)",
+  " (in 'mediation', line 221, column 4 to column 46)",
+  " (in 'mediation', line 223, column 4 to column 57)",
+  " (in 'mediation', line 225, column 4 to column 51)",
+  " (in 'mediation', line 226, column 4 to column 47)",
+  " (in 'mediation', line 219, column 18 to line 227, column 3)",
+  " (in 'mediation', line 219, column 2 to line 227, column 3)",
   " (in 'mediation', line 3, column 2 to column 23)",
   " (in 'mediation', line 4, column 2 to column 23)",
   " (in 'mediation', line 5, column 2 to column 24)",
-  " (in 'mediation', line 6, column 2 to column 26)",
-  " (in 'mediation', line 7, column 2 to column 22)",
-  " (in 'mediation', line 8, column 2 to column 23)",
-  " (in 'mediation', line 9, column 17 to column 24)",
-  " (in 'mediation', line 9, column 26 to column 32)",
-  " (in 'mediation', line 9, column 2 to column 34)",
-  " (in 'mediation', line 10, column 36 to column 44)",
-  " (in 'mediation', line 10, column 2 to column 46)",
-  " (in 'mediation', line 11, column 35 to column 43)",
-  " (in 'mediation', line 11, column 2 to column 45)",
-  " (in 'mediation', line 13, column 2 to column 26)",
-  " (in 'mediation', line 14, column 9 to column 16)",
-  " (in 'mediation', line 14, column 18 to column 25)",
-  " (in 'mediation', line 14, column 2 to column 29)",
-  " (in 'mediation', line 15, column 9 to column 19)",
-  " (in 'mediation', line 15, column 21 to column 28)",
-  " (in 'mediation', line 15, column 2 to column 41)",
-  " (in 'mediation', line 16, column 22 to column 29)",
-  " (in 'mediation', line 16, column 2 to column 31)",
-  " (in 'mediation', line 17, column 25 to column 32)",
-  " (in 'mediation', line 17, column 2 to column 34)",
-  " (in 'mediation', line 20, column 9 to column 19)",
-  " (in 'mediation', line 20, column 21 to column 29)",
-  " (in 'mediation', line 20, column 2 to column 49)",
-  " (in 'mediation', line 21, column 9 to column 19)",
-  " (in 'mediation', line 21, column 21 to column 29)",
-  " (in 'mediation', line 21, column 2 to column 49)",
-  " (in 'mediation', line 22, column 9 to column 19)",
-  " (in 'mediation', line 22, column 21 to column 27)",
+  " (in 'mediation', line 6, column 2 to column 45)",
+  " (in 'mediation', line 7, column 2 to column 26)",
+  " (in 'mediation', line 8, column 2 to column 22)",
+  " (in 'mediation', line 9, column 2 to column 23)",
+  " (in 'mediation', line 10, column 17 to column 24)",
+  " (in 'mediation', line 10, column 26 to column 32)",
+  " (in 'mediation', line 10, column 2 to column 34)",
+  " (in 'mediation', line 12, column 2 to column 26)",
+  " (in 'mediation', line 13, column 9 to column 16)",
+  " (in 'mediation', line 13, column 18 to column 25)",
+  " (in 'mediation', line 13, column 2 to column 29)",
+  " (in 'mediation', line 14, column 9 to column 19)",
+  " (in 'mediation', line 14, column 21 to column 28)",
+  " (in 'mediation', line 14, column 2 to column 41)",
+  " (in 'mediation', line 15, column 22 to column 29)",
+  " (in 'mediation', line 15, column 2 to column 31)",
+  " (in 'mediation', line 16, column 25 to column 32)",
+  " (in 'mediation', line 16, column 2 to column 34)",
+  " (in 'mediation', line 19, column 18 to column 28)",
+  " (in 'mediation', line 19, column 30 to column 38)",
+  " (in 'mediation', line 19, column 2 to column 58)",
+  " (in 'mediation', line 20, column 18 to column 28)",
+  " (in 'mediation', line 20, column 30 to column 38)",
+  " (in 'mediation', line 20, column 2 to column 58)",
+  " (in 'mediation', line 21, column 18 to column 28)",
+  " (in 'mediation', line 21, column 30 to column 36)",
+  " (in 'mediation', line 21, column 2 to column 55)",
+  " (in 'mediation', line 22, column 36 to column 44)",
   " (in 'mediation', line 22, column 2 to column 46)",
-  " (in 'mediation', line 23, column 2 to column 34)",
-  " (in 'mediation', line 24, column 2 to column 41)",
-  " (in 'mediation', line 25, column 2 to column 35)",
-  " (in 'mediation', line 26, column 2 to column 36)",
-  " (in 'mediation', line 27, column 9 to column 16)",
-  " (in 'mediation', line 27, column 2 to column 23)",
-  " (in 'mediation', line 28, column 2 to column 14)",
-  " (in 'mediation', line 29, column 2 to column 15)",
-  " (in 'mediation', line 30, column 9 to column 16)",
-  " (in 'mediation', line 30, column 2 to column 33)",
-  " (in 'mediation', line 33, column 9 to column 16)",
-  " (in 'mediation', line 33, column 2 to column 25)",
-  " (in 'mediation', line 37, column 4 to column 36)",
-  " (in 'mediation', line 36, column 9 to line 38, column 3)",
-  " (in 'mediation', line 35, column 4 to column 39)",
-  " (in 'mediation', line 34, column 18 to line 36, column 3)",
-  " (in 'mediation', line 34, column 2 to line 38, column 3)",
-  " (in 'mediation', line 39, column 2 to column 25)",
-  " (in 'mediation', line 42, column 9 to column 17)",
-  " (in 'mediation', line 42, column 19 to column 26)",
-  " (in 'mediation', line 43, column 23 to column 31)",
-  " (in 'mediation', line 44, column 18 to column 26)",
-  " (in 'mediation', line 45, column 9 to column 16)",
-  " (in 'mediation', line 45, column 18 to column 26)",
-  " (in 'mediation', line 46, column 9 to column 16)",
-  " (in 'mediation', line 47, column 9 to column 17)",
-  " (in 'mediation', line 51, column 9 to column 16)",
-  " (in 'mediation', line 51, column 18 to column 26)",
-  " (in 'mediation', line 53, column 9 to column 16)",
-  " (in 'mediation', line 53, column 18 to column 26)",
-  " (in 'mediation', line 55, column 9 to column 16)",
-  " (in 'mediation', line 55, column 18 to column 26)",
-  " (in 'mediation', line 57, column 9 to column 16)",
-  " (in 'mediation', line 59, column 31 to column 38)",
-  " (in 'mediation', line 59, column 40 to column 48)",
-  " (in 'mediation', line 60, column 9 to column 16)",
-  " (in 'mediation', line 60, column 18 to column 26)",
-  " (in 'mediation', line 61, column 31 to column 41)",
-  " (in 'mediation', line 63, column 53 to column 60)",
-  " (in 'mediation', line 63, column 31 to column 37)",
-  " (in 'mediation', line 76, column 9 to column 17)",
-  " (in 'mediation', line 77, column 9 to column 17)",
+  " (in 'mediation', line 23, column 35 to column 43)",
+  " (in 'mediation', line 23, column 2 to column 45)",
+  " (in 'mediation', line 24, column 2 to column 34)",
+  " (in 'mediation', line 25, column 2 to column 41)",
+  " (in 'mediation', line 26, column 2 to column 35)",
+  " (in 'mediation', line 27, column 2 to column 36)",
+  " (in 'mediation', line 28, column 2 to column 58)",
+  " (in 'mediation', line 29, column 2 to column 37)",
+  " (in 'mediation', line 31, column 9 to column 16)",
+  " (in 'mediation', line 31, column 2 to column 23)",
+  " (in 'mediation', line 32, column 2 to column 14)",
+  " (in 'mediation', line 33, column 2 to column 24)",
+  " (in 'mediation', line 34, column 9 to column 16)",
+  " (in 'mediation', line 34, column 2 to column 33)",
+  " (in 'mediation', line 35, column 2 to column 33)",
+  " (in 'mediation', line 38, column 9 to column 16)",
+  " (in 'mediation', line 38, column 2 to column 25)",
+  " (in 'mediation', line 39, column 9 to column 16)",
+  " (in 'mediation', line 39, column 18 to column 24)",
+  " (in 'mediation', line 39, column 2 to column 42)",
+  " (in 'mediation', line 40, column 24 to column 31)",
+  " (in 'mediation', line 40, column 33 to column 40)",
+  " (in 'mediation', line 40, column 2 to column 42)",
+  " (in 'mediation', line 41, column 13 to column 19)",
+  " (in 'mediation', line 41, column 2 to column 35)",
+  " (in 'mediation', line 42, column 9 to column 16)",
+  " (in 'mediation', line 42, column 18 to column 24)",
+  " (in 'mediation', line 42, column 2 to column 44)",
+  " (in 'mediation', line 43, column 9 to column 15)",
+  " (in 'mediation', line 43, column 17 to column 23)",
+  " (in 'mediation', line 43, column 2 to column 45)",
+  " (in 'mediation', line 44, column 2 to column 31)",
+  " (in 'mediation', line 45, column 2 to column 42)",
+  " (in 'mediation', line 49, column 8 to column 16)",
+  " (in 'mediation', line 49, column 2 to column 61)",
+  " (in 'mediation', line 50, column 8 to column 47)",
+  " (in 'mediation', line 50, column 2 to column 67)",
+  " (in 'mediation', line 52, column 4 to column 14)",
+  " (in 'mediation', line 57, column 8 to column 15)",
+  " (in 'mediation', line 58, column 8 to column 29)",
+  " (in 'mediation', line 56, column 13 to line 59, column 7)",
+  " (in 'mediation', line 55, column 8 to column 29)",
+  " (in 'mediation', line 54, column 26 to line 56, column 7)",
+  " (in 'mediation', line 54, column 6 to line 59, column 7)",
+  " (in 'mediation', line 53, column 26 to line 60, column 5)",
+  " (in 'mediation', line 53, column 4 to line 60, column 5)",
+  " (in 'mediation', line 51, column 2 to line 61, column 3)",
+  " (in 'mediation', line 63, column 4 to column 14)",
+  " (in 'mediation', line 67, column 10 to column 57)",
+  " (in 'mediation', line 68, column 10 to column 17)",
+  " (in 'mediation', line 66, column 41 to line 69, column 9)",
+  " (in 'mediation', line 66, column 8 to line 69, column 9)",
+  " (in 'mediation', line 65, column 39 to line 70, column 7)",
+  " (in 'mediation', line 65, column 6 to line 70, column 7)",
+  " (in 'mediation', line 64, column 27 to line 71, column 5)",
+  " (in 'mediation', line 64, column 4 to line 71, column 5)",
+  " (in 'mediation', line 62, column 2 to line 72, column 3)",
+  " (in 'mediation', line 75, column 2 to column 33)",
+  " (in 'mediation', line 78, column 6 to column 40)",
+  " (in 'mediation', line 79, column 6 to column 49)",
+  " (in 'mediation', line 80, column 6 to column 45)",
+  " (in 'mediation', line 77, column 25 to line 81, column 5)",
+  " (in 'mediation', line 77, column 4 to line 81, column 5)",
+  " (in 'mediation', line 76, column 23 to line 82, column 3)",
+  " (in 'mediation', line 76, column 2 to line 82, column 3)",
+  " (in 'mediation', line 83, column 2 to line 84, column 61)",
+  " (in 'mediation', line 85, column 2 to line 86, column 57)",
+  " (in 'mediation', line 88, column 2 to column 63)",
+  " (in 'mediation', line 90, column 2 to column 37)",
+  " (in 'mediation', line 93, column 9 to column 22)",
+  " (in 'mediation', line 93, column 24 to column 31)",
+  " (in 'mediation', line 94, column 23 to column 36)",
+  " (in 'mediation', line 95, column 18 to column 31)",
   " (in 'mediation', line 96, column 9 to column 16)",
+  " (in 'mediation', line 96, column 18 to column 31)",
   " (in 'mediation', line 98, column 9 to column 16)",
-  " (in 'mediation', line 140, column 9 to column 19)",
-  " (in 'mediation', line 140, column 21 to column 29)",
-  " (in 'mediation', line 141, column 9 to column 19)",
-  " (in 'mediation', line 141, column 21 to column 29)",
-  " (in 'mediation', line 142, column 13 to column 21)",
-  " (in 'mediation', line 144, column 9 to column 16)",
-  " (in 'mediation', line 145, column 9 to column 16)",
-  " (in 'mediation', line 145, column 18 to column 26)",
-  " (in 'mediation', line 146, column 9 to column 16)",
-  " (in 'mediation', line 146, column 18 to column 26)",
-  " (in 'mediation', line 150, column 9 to column 16)",
-  " (in 'mediation', line 150, column 18 to column 26)",
-  " (in 'mediation', line 151, column 9 to column 17)"};
+  " (in 'mediation', line 99, column 9 to column 22)",
+  " (in 'mediation', line 103, column 9 to column 16)",
+  " (in 'mediation', line 103, column 18 to column 31)",
+  " (in 'mediation', line 110, column 47 to column 54)",
+  " (in 'mediation', line 110, column 31 to column 39)",
+  " (in 'mediation', line 112, column 49 to column 56)",
+  " (in 'mediation', line 112, column 27 to column 33)",
+  " (in 'mediation', line 230, column 9 to column 19)",
+  " (in 'mediation', line 230, column 21 to column 34)",
+  " (in 'mediation', line 232, column 9 to column 19)",
+  " (in 'mediation', line 232, column 21 to column 34)",
+  " (in 'mediation', line 242, column 9 to column 22)",
+  " (in 'mediation', line 242, column 24 to column 37)",
+  " (in 'mediation', line 247, column 9 to column 48)",
+  " (in 'mediation', line 254, column 9 to column 16)",
+  " (in 'mediation', line 255, column 9 to column 16)",
+  " (in 'mediation', line 256, column 9 to column 16)",
+  " (in 'mediation', line 289, column 18 to column 25)",
+  " (in 'mediation', line 290, column 18 to column 25)"};
 #include <stan_meta_header.hpp>
 class model_mediation final : public model_base_crtp<model_mediation> {
 private:
   int n_subjs;
   int n_preds;
   int n_params;
+  int n_free_params;
   int n_branches;
   int n_cats;
   int n_trees;
   std::vector<std::vector<int>> y;
-  std::vector<int> is_constant;
-  std::vector<double> constants;
   int n_marginal;
   Eigen::Matrix<double,-1,-1> X_data__;
   Eigen::Matrix<double,-1,-1> X_marginal_data__;
@@ -213,16 +403,30 @@ private:
   Eigen::Matrix<double,-1,-1> theta_to_branch_a_data__;
   Eigen::Matrix<double,-1,-1> theta_to_branch_b_data__;
   Eigen::Matrix<double,-1,-1> branches_to_cats_data__;
+  std::vector<int> is_constant;
+  std::vector<double> constants;
   int show_data;
   int make_predictions;
   int set_priors;
   int joint_prior;
+  int mean_probability_parameterization;
+  double theta_clamp;
   Eigen::Matrix<double,-1,1> lm_y_data__;
   double lm_y_m;
   double lm_y_sd;
   Eigen::Matrix<double,-1,1> lm_alpha_scale_data__;
+  double lm_beta_prior_sd;
   Eigen::Matrix<double,-1,1> lm_y_z_data__;
-  double sqrt12;
+  Eigen::Matrix<double,-1,-1> observed_counts_data__;
+  std::vector<std::vector<int>> n_trials;
+  Eigen::Matrix<double,1,-1> mean_observed_data__;
+  Eigen::Matrix<double,-1,-1> centered_observed_data__;
+  Eigen::Matrix<double,-1,-1> covariance_observed_data__;
+  double theta_low;
+  double theta_shrink;
+  std::vector<int> param_to_free;
+  std::vector<int> lower_tri_idx;
+  int rho_lower_1dim__;
   Eigen::Map<Eigen::Matrix<double,-1,-1>> X{nullptr, 0, 0};
   Eigen::Map<Eigen::Matrix<double,-1,-1>> X_marginal{nullptr, 0, 0};
   Eigen::Map<Eigen::Matrix<double,-1,-1>> theta_to_branch_a{nullptr, 0, 0};
@@ -231,6 +435,10 @@ private:
   Eigen::Map<Eigen::Matrix<double,-1,1>> lm_y{nullptr, 0};
   Eigen::Map<Eigen::Matrix<double,-1,1>> lm_alpha_scale{nullptr, 0};
   Eigen::Map<Eigen::Matrix<double,-1,1>> lm_y_z{nullptr, 0};
+  Eigen::Map<Eigen::Matrix<double,-1,-1>> observed_counts{nullptr, 0, 0};
+  Eigen::Map<Eigen::Matrix<double,1,-1>> mean_observed{nullptr, 0};
+  Eigen::Map<Eigen::Matrix<double,-1,-1>> centered_observed{nullptr, 0, 0};
+  Eigen::Map<Eigen::Matrix<double,-1,-1>> covariance_observed{nullptr, 0, 0};
 public:
   ~model_mediation() {}
   model_mediation(stan::io::var_context& context__, unsigned int
@@ -252,60 +460,72 @@ public:
     try {
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      current_statement__ = 75;
+      current_statement__ = 229;
       context__.validate_dims("data initialization", "n_subjs", "int",
         std::vector<size_t>{});
       n_subjs = std::numeric_limits<int>::min();
-      current_statement__ = 75;
+      current_statement__ = 229;
       n_subjs = context__.vals_i("n_subjs")[(1 - 1)];
-      current_statement__ = 75;
+      current_statement__ = 229;
       stan::math::check_greater_or_equal(function__, "n_subjs", n_subjs, 1);
-      current_statement__ = 76;
+      current_statement__ = 230;
       context__.validate_dims("data initialization", "n_preds", "int",
         std::vector<size_t>{});
       n_preds = std::numeric_limits<int>::min();
-      current_statement__ = 76;
+      current_statement__ = 230;
       n_preds = context__.vals_i("n_preds")[(1 - 1)];
-      current_statement__ = 76;
+      current_statement__ = 230;
       stan::math::check_greater_or_equal(function__, "n_preds", n_preds, 1);
-      current_statement__ = 77;
+      current_statement__ = 231;
       context__.validate_dims("data initialization", "n_params", "int",
         std::vector<size_t>{});
       n_params = std::numeric_limits<int>::min();
-      current_statement__ = 77;
+      current_statement__ = 231;
       n_params = context__.vals_i("n_params")[(1 - 1)];
-      current_statement__ = 77;
+      current_statement__ = 231;
       stan::math::check_greater_or_equal(function__, "n_params", n_params, 1);
-      current_statement__ = 78;
+      current_statement__ = 232;
+      context__.validate_dims("data initialization", "n_free_params", "int",
+        std::vector<size_t>{});
+      n_free_params = std::numeric_limits<int>::min();
+      current_statement__ = 232;
+      n_free_params = context__.vals_i("n_free_params")[(1 - 1)];
+      current_statement__ = 232;
+      stan::math::check_greater_or_equal(function__, "n_free_params",
+        n_free_params, 1);
+      current_statement__ = 232;
+      stan::math::check_less_or_equal(function__, "n_free_params",
+        n_free_params, n_params);
+      current_statement__ = 233;
       context__.validate_dims("data initialization", "n_branches", "int",
         std::vector<size_t>{});
       n_branches = std::numeric_limits<int>::min();
-      current_statement__ = 78;
+      current_statement__ = 233;
       n_branches = context__.vals_i("n_branches")[(1 - 1)];
-      current_statement__ = 78;
+      current_statement__ = 233;
       stan::math::check_greater_or_equal(function__, "n_branches",
         n_branches, 1);
-      current_statement__ = 79;
+      current_statement__ = 234;
       context__.validate_dims("data initialization", "n_cats", "int",
         std::vector<size_t>{});
       n_cats = std::numeric_limits<int>::min();
-      current_statement__ = 79;
+      current_statement__ = 234;
       n_cats = context__.vals_i("n_cats")[(1 - 1)];
-      current_statement__ = 79;
+      current_statement__ = 234;
       stan::math::check_greater_or_equal(function__, "n_cats", n_cats, 1);
-      current_statement__ = 80;
+      current_statement__ = 235;
       context__.validate_dims("data initialization", "n_trees", "int",
         std::vector<size_t>{});
       n_trees = std::numeric_limits<int>::min();
-      current_statement__ = 80;
+      current_statement__ = 235;
       n_trees = context__.vals_i("n_trees")[(1 - 1)];
-      current_statement__ = 80;
+      current_statement__ = 235;
       stan::math::check_greater_or_equal(function__, "n_trees", n_trees, 1);
-      current_statement__ = 81;
+      current_statement__ = 236;
       stan::math::validate_non_negative_index("y", "n_subjs", n_subjs);
-      current_statement__ = 82;
+      current_statement__ = 237;
       stan::math::validate_non_negative_index("y", "n_cats", n_cats);
-      current_statement__ = 83;
+      current_statement__ = 238;
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(n_subjs),
           static_cast<size_t>(n_cats)});
@@ -313,70 +533,39 @@ public:
             std::vector<int>(n_cats, std::numeric_limits<int>::min()));
       {
         std::vector<int> y_flat__;
-        current_statement__ = 83;
+        current_statement__ = 238;
         y_flat__ = context__.vals_i("y");
-        current_statement__ = 83;
+        current_statement__ = 238;
         pos__ = 1;
-        current_statement__ = 83;
+        current_statement__ = 238;
         for (int sym1__ = 1; sym1__ <= n_cats; ++sym1__) {
-          current_statement__ = 83;
+          current_statement__ = 238;
           for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-            current_statement__ = 83;
+            current_statement__ = 238;
             stan::model::assign(y, y_flat__[(pos__ - 1)],
               "assigning variable y", stan::model::index_uni(sym2__),
               stan::model::index_uni(sym1__));
-            current_statement__ = 83;
+            current_statement__ = 238;
             pos__ = (pos__ + 1);
           }
         }
       }
-      current_statement__ = 83;
+      current_statement__ = 238;
       stan::math::check_greater_or_equal(function__, "y", y, 0);
-      current_statement__ = 84;
-      stan::math::validate_non_negative_index("is_constant", "n_params",
-        n_params);
-      current_statement__ = 85;
-      context__.validate_dims("data initialization", "is_constant", "int",
-        std::vector<size_t>{static_cast<size_t>(n_params)});
-      is_constant = std::vector<int>(n_params,
-                      std::numeric_limits<int>::min());
-      current_statement__ = 85;
-      is_constant = context__.vals_i("is_constant");
-      current_statement__ = 85;
-      stan::math::check_greater_or_equal(function__, "is_constant",
-        is_constant, 0);
-      current_statement__ = 85;
-      stan::math::check_less_or_equal(function__, "is_constant", is_constant,
-        1);
-      current_statement__ = 86;
-      stan::math::validate_non_negative_index("constants", "n_params",
-        n_params);
-      current_statement__ = 87;
-      context__.validate_dims("data initialization", "constants", "double",
-        std::vector<size_t>{static_cast<size_t>(n_params)});
-      constants = std::vector<double>(n_params,
-                    std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 87;
-      constants = context__.vals_r("constants");
-      current_statement__ = 87;
-      stan::math::check_greater_or_equal(function__, "constants", constants,
-        0);
-      current_statement__ = 87;
-      stan::math::check_less_or_equal(function__, "constants", constants, 1);
-      current_statement__ = 88;
+      current_statement__ = 239;
       context__.validate_dims("data initialization", "n_marginal", "int",
         std::vector<size_t>{});
       n_marginal = std::numeric_limits<int>::min();
-      current_statement__ = 88;
+      current_statement__ = 239;
       n_marginal = context__.vals_i("n_marginal")[(1 - 1)];
-      current_statement__ = 88;
+      current_statement__ = 239;
       stan::math::check_greater_or_equal(function__, "n_marginal",
         n_marginal, 1);
-      current_statement__ = 89;
+      current_statement__ = 240;
       stan::math::validate_non_negative_index("X", "n_subjs", n_subjs);
-      current_statement__ = 90;
+      current_statement__ = 241;
       stan::math::validate_non_negative_index("X", "n_preds", n_preds);
-      current_statement__ = 91;
+      current_statement__ = 242;
       context__.validate_dims("data initialization", "X", "double",
         std::vector<size_t>{static_cast<size_t>(n_subjs),
           static_cast<size_t>(n_preds)});
@@ -386,30 +575,30 @@ public:
         n_subjs, n_preds);
       {
         std::vector<local_scalar_t__> X_flat__;
-        current_statement__ = 91;
+        current_statement__ = 242;
         X_flat__ = context__.vals_r("X");
-        current_statement__ = 91;
+        current_statement__ = 242;
         pos__ = 1;
-        current_statement__ = 91;
+        current_statement__ = 242;
         for (int sym1__ = 1; sym1__ <= n_preds; ++sym1__) {
-          current_statement__ = 91;
+          current_statement__ = 242;
           for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-            current_statement__ = 91;
+            current_statement__ = 242;
             stan::model::assign(X, X_flat__[(pos__ - 1)],
               "assigning variable X", stan::model::index_uni(sym2__),
               stan::model::index_uni(sym1__));
-            current_statement__ = 91;
+            current_statement__ = 242;
             pos__ = (pos__ + 1);
           }
         }
       }
-      current_statement__ = 92;
+      current_statement__ = 243;
       stan::math::validate_non_negative_index("X_marginal", "n_marginal",
         n_marginal);
-      current_statement__ = 93;
+      current_statement__ = 244;
       stan::math::validate_non_negative_index("X_marginal", "n_preds",
         n_preds);
-      current_statement__ = 94;
+      current_statement__ = 245;
       context__.validate_dims("data initialization", "X_marginal", "double",
         std::vector<size_t>{static_cast<size_t>(n_marginal),
           static_cast<size_t>(n_preds)});
@@ -421,50 +610,50 @@ public:
         n_marginal, n_preds);
       {
         std::vector<local_scalar_t__> X_marginal_flat__;
-        current_statement__ = 94;
+        current_statement__ = 245;
         X_marginal_flat__ = context__.vals_r("X_marginal");
-        current_statement__ = 94;
+        current_statement__ = 245;
         pos__ = 1;
-        current_statement__ = 94;
+        current_statement__ = 245;
         for (int sym1__ = 1; sym1__ <= n_preds; ++sym1__) {
-          current_statement__ = 94;
+          current_statement__ = 245;
           for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
-            current_statement__ = 94;
+            current_statement__ = 245;
             stan::model::assign(X_marginal, X_marginal_flat__[(pos__ - 1)],
               "assigning variable X_marginal",
               stan::model::index_uni(sym2__), stan::model::index_uni(sym1__));
-            current_statement__ = 94;
+            current_statement__ = 245;
             pos__ = (pos__ + 1);
           }
         }
       }
-      current_statement__ = 95;
+      current_statement__ = 246;
       stan::math::validate_non_negative_index("n_cats_per_tree", "n_trees",
         n_trees);
-      current_statement__ = 96;
+      current_statement__ = 247;
       context__.validate_dims("data initialization", "n_cats_per_tree",
         "int", std::vector<size_t>{static_cast<size_t>(n_trees)});
       n_cats_per_tree = std::vector<int>(n_trees,
                           std::numeric_limits<int>::min());
-      current_statement__ = 96;
+      current_statement__ = 247;
       n_cats_per_tree = context__.vals_i("n_cats_per_tree");
-      current_statement__ = 97;
+      current_statement__ = 248;
       stan::math::validate_non_negative_index("first_cat_per_tree",
         "n_trees", n_trees);
-      current_statement__ = 98;
+      current_statement__ = 249;
       context__.validate_dims("data initialization", "first_cat_per_tree",
         "int", std::vector<size_t>{static_cast<size_t>(n_trees)});
       first_cat_per_tree = std::vector<int>(n_trees,
                              std::numeric_limits<int>::min());
-      current_statement__ = 98;
+      current_statement__ = 249;
       first_cat_per_tree = context__.vals_i("first_cat_per_tree");
-      current_statement__ = 99;
+      current_statement__ = 250;
       stan::math::validate_non_negative_index("theta_to_branch_a",
         "n_branches", n_branches);
-      current_statement__ = 100;
+      current_statement__ = 251;
       stan::math::validate_non_negative_index("theta_to_branch_a",
         "n_params", n_params);
-      current_statement__ = 101;
+      current_statement__ = 252;
       context__.validate_dims("data initialization", "theta_to_branch_a",
         "double",
         std::vector<size_t>{static_cast<size_t>(n_branches),
@@ -477,31 +666,34 @@ public:
         n_branches, n_params);
       {
         std::vector<local_scalar_t__> theta_to_branch_a_flat__;
-        current_statement__ = 101;
+        current_statement__ = 252;
         theta_to_branch_a_flat__ = context__.vals_r("theta_to_branch_a");
-        current_statement__ = 101;
+        current_statement__ = 252;
         pos__ = 1;
-        current_statement__ = 101;
+        current_statement__ = 252;
         for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-          current_statement__ = 101;
+          current_statement__ = 252;
           for (int sym2__ = 1; sym2__ <= n_branches; ++sym2__) {
-            current_statement__ = 101;
+            current_statement__ = 252;
             stan::model::assign(theta_to_branch_a,
               theta_to_branch_a_flat__[(pos__ - 1)],
               "assigning variable theta_to_branch_a",
               stan::model::index_uni(sym2__), stan::model::index_uni(sym1__));
-            current_statement__ = 101;
+            current_statement__ = 252;
             pos__ = (pos__ + 1);
           }
         }
       }
-      current_statement__ = 102;
+      current_statement__ = 252;
+      stan::math::check_greater_or_equal(function__, "theta_to_branch_a",
+        theta_to_branch_a, 0);
+      current_statement__ = 253;
       stan::math::validate_non_negative_index("theta_to_branch_b",
         "n_branches", n_branches);
-      current_statement__ = 103;
+      current_statement__ = 254;
       stan::math::validate_non_negative_index("theta_to_branch_b",
         "n_params", n_params);
-      current_statement__ = 104;
+      current_statement__ = 255;
       context__.validate_dims("data initialization", "theta_to_branch_b",
         "double",
         std::vector<size_t>{static_cast<size_t>(n_branches),
@@ -514,31 +706,34 @@ public:
         n_branches, n_params);
       {
         std::vector<local_scalar_t__> theta_to_branch_b_flat__;
-        current_statement__ = 104;
+        current_statement__ = 255;
         theta_to_branch_b_flat__ = context__.vals_r("theta_to_branch_b");
-        current_statement__ = 104;
+        current_statement__ = 255;
         pos__ = 1;
-        current_statement__ = 104;
+        current_statement__ = 255;
         for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-          current_statement__ = 104;
+          current_statement__ = 255;
           for (int sym2__ = 1; sym2__ <= n_branches; ++sym2__) {
-            current_statement__ = 104;
+            current_statement__ = 255;
             stan::model::assign(theta_to_branch_b,
               theta_to_branch_b_flat__[(pos__ - 1)],
               "assigning variable theta_to_branch_b",
               stan::model::index_uni(sym2__), stan::model::index_uni(sym1__));
-            current_statement__ = 104;
+            current_statement__ = 255;
             pos__ = (pos__ + 1);
           }
         }
       }
-      current_statement__ = 105;
+      current_statement__ = 255;
+      stan::math::check_greater_or_equal(function__, "theta_to_branch_b",
+        theta_to_branch_b, 0);
+      current_statement__ = 256;
       stan::math::validate_non_negative_index("branches_to_cats",
         "n_branches", n_branches);
-      current_statement__ = 106;
+      current_statement__ = 257;
       stan::math::validate_non_negative_index("branches_to_cats", "n_cats",
         n_cats);
-      current_statement__ = 107;
+      current_statement__ = 258;
       context__.validate_dims("data initialization", "branches_to_cats",
         "double",
         std::vector<size_t>{static_cast<size_t>(n_branches),
@@ -551,73 +746,134 @@ public:
         n_branches, n_cats);
       {
         std::vector<local_scalar_t__> branches_to_cats_flat__;
-        current_statement__ = 107;
+        current_statement__ = 258;
         branches_to_cats_flat__ = context__.vals_r("branches_to_cats");
-        current_statement__ = 107;
+        current_statement__ = 258;
         pos__ = 1;
-        current_statement__ = 107;
+        current_statement__ = 258;
         for (int sym1__ = 1; sym1__ <= n_cats; ++sym1__) {
-          current_statement__ = 107;
+          current_statement__ = 258;
           for (int sym2__ = 1; sym2__ <= n_branches; ++sym2__) {
-            current_statement__ = 107;
+            current_statement__ = 258;
             stan::model::assign(branches_to_cats,
               branches_to_cats_flat__[(pos__ - 1)],
               "assigning variable branches_to_cats",
               stan::model::index_uni(sym2__), stan::model::index_uni(sym1__));
-            current_statement__ = 107;
+            current_statement__ = 258;
             pos__ = (pos__ + 1);
           }
         }
       }
-      current_statement__ = 108;
+      current_statement__ = 258;
+      stan::math::check_greater_or_equal(function__, "branches_to_cats",
+        branches_to_cats, 0);
+      current_statement__ = 259;
+      stan::math::validate_non_negative_index("is_constant", "n_params",
+        n_params);
+      current_statement__ = 260;
+      context__.validate_dims("data initialization", "is_constant", "int",
+        std::vector<size_t>{static_cast<size_t>(n_params)});
+      is_constant = std::vector<int>(n_params,
+                      std::numeric_limits<int>::min());
+      current_statement__ = 260;
+      is_constant = context__.vals_i("is_constant");
+      current_statement__ = 260;
+      stan::math::check_greater_or_equal(function__, "is_constant",
+        is_constant, 0);
+      current_statement__ = 260;
+      stan::math::check_less_or_equal(function__, "is_constant", is_constant,
+        1);
+      current_statement__ = 261;
+      stan::math::validate_non_negative_index("constants", "n_params",
+        n_params);
+      current_statement__ = 262;
+      context__.validate_dims("data initialization", "constants", "double",
+        std::vector<size_t>{static_cast<size_t>(n_params)});
+      constants = std::vector<double>(n_params,
+                    std::numeric_limits<double>::quiet_NaN());
+      current_statement__ = 262;
+      constants = context__.vals_r("constants");
+      current_statement__ = 262;
+      stan::math::check_greater_or_equal(function__, "constants", constants,
+        0);
+      current_statement__ = 262;
+      stan::math::check_less_or_equal(function__, "constants", constants, 1);
+      current_statement__ = 263;
       context__.validate_dims("data initialization", "show_data", "int",
         std::vector<size_t>{});
       show_data = std::numeric_limits<int>::min();
-      current_statement__ = 108;
+      current_statement__ = 263;
       show_data = context__.vals_i("show_data")[(1 - 1)];
-      current_statement__ = 108;
+      current_statement__ = 263;
       stan::math::check_greater_or_equal(function__, "show_data", show_data,
         0);
-      current_statement__ = 108;
+      current_statement__ = 263;
       stan::math::check_less_or_equal(function__, "show_data", show_data, 1);
-      current_statement__ = 109;
+      current_statement__ = 264;
       context__.validate_dims("data initialization", "make_predictions",
         "int", std::vector<size_t>{});
       make_predictions = std::numeric_limits<int>::min();
-      current_statement__ = 109;
+      current_statement__ = 264;
       make_predictions = context__.vals_i("make_predictions")[(1 - 1)];
-      current_statement__ = 109;
+      current_statement__ = 264;
       stan::math::check_greater_or_equal(function__, "make_predictions",
         make_predictions, 0);
-      current_statement__ = 109;
+      current_statement__ = 264;
       stan::math::check_less_or_equal(function__, "make_predictions",
         make_predictions, 1);
-      current_statement__ = 110;
+      current_statement__ = 265;
       context__.validate_dims("data initialization", "set_priors", "int",
         std::vector<size_t>{});
       set_priors = std::numeric_limits<int>::min();
-      current_statement__ = 110;
+      current_statement__ = 265;
       set_priors = context__.vals_i("set_priors")[(1 - 1)];
-      current_statement__ = 110;
+      current_statement__ = 265;
       stan::math::check_greater_or_equal(function__, "set_priors",
         set_priors, 0);
-      current_statement__ = 110;
+      current_statement__ = 265;
       stan::math::check_less_or_equal(function__, "set_priors", set_priors, 1);
-      current_statement__ = 111;
+      current_statement__ = 266;
       context__.validate_dims("data initialization", "joint_prior", "int",
         std::vector<size_t>{});
       joint_prior = std::numeric_limits<int>::min();
-      current_statement__ = 111;
+      current_statement__ = 266;
       joint_prior = context__.vals_i("joint_prior")[(1 - 1)];
-      current_statement__ = 111;
+      current_statement__ = 266;
       stan::math::check_greater_or_equal(function__, "joint_prior",
         joint_prior, 0);
-      current_statement__ = 111;
+      current_statement__ = 266;
       stan::math::check_less_or_equal(function__, "joint_prior", joint_prior,
         1);
-      current_statement__ = 112;
+      current_statement__ = 267;
+      context__.validate_dims("data initialization",
+        "mean_probability_parameterization", "int", std::vector<size_t>{});
+      mean_probability_parameterization = std::numeric_limits<int>::min();
+      current_statement__ = 267;
+      mean_probability_parameterization = context__.vals_i("mean_probability_parameterization")[(1
+        - 1)];
+      current_statement__ = 267;
+      stan::math::check_greater_or_equal(function__,
+        "mean_probability_parameterization",
+        mean_probability_parameterization, 0);
+      current_statement__ = 267;
+      stan::math::check_less_or_equal(function__,
+        "mean_probability_parameterization",
+        mean_probability_parameterization, 1);
+      current_statement__ = 268;
+      context__.validate_dims("data initialization", "theta_clamp", "double",
+        std::vector<size_t>{});
+      theta_clamp = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 268;
+      theta_clamp = context__.vals_r("theta_clamp")[(1 - 1)];
+      current_statement__ = 268;
+      stan::math::check_greater_or_equal(function__, "theta_clamp",
+        theta_clamp, 0);
+      current_statement__ = 268;
+      stan::math::check_less_or_equal(function__, "theta_clamp", theta_clamp,
+        1);
+      current_statement__ = 269;
       stan::math::validate_non_negative_index("lm_y", "n_subjs", n_subjs);
-      current_statement__ = 113;
+      current_statement__ = 270;
       context__.validate_dims("data initialization", "lm_y", "double",
         std::vector<size_t>{static_cast<size_t>(n_subjs)});
       lm_y_data__ = Eigen::Matrix<double,-1,1>::Constant(n_subjs,
@@ -626,35 +882,37 @@ public:
         n_subjs);
       {
         std::vector<local_scalar_t__> lm_y_flat__;
-        current_statement__ = 113;
+        current_statement__ = 270;
         lm_y_flat__ = context__.vals_r("lm_y");
-        current_statement__ = 113;
+        current_statement__ = 270;
         pos__ = 1;
-        current_statement__ = 113;
+        current_statement__ = 270;
         for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-          current_statement__ = 113;
+          current_statement__ = 270;
           stan::model::assign(lm_y, lm_y_flat__[(pos__ - 1)],
             "assigning variable lm_y", stan::model::index_uni(sym1__));
-          current_statement__ = 113;
+          current_statement__ = 270;
           pos__ = (pos__ + 1);
         }
       }
-      current_statement__ = 114;
+      current_statement__ = 271;
       context__.validate_dims("data initialization", "lm_y_m", "double",
         std::vector<size_t>{});
       lm_y_m = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 114;
+      current_statement__ = 271;
       lm_y_m = context__.vals_r("lm_y_m")[(1 - 1)];
-      current_statement__ = 115;
+      current_statement__ = 272;
       context__.validate_dims("data initialization", "lm_y_sd", "double",
         std::vector<size_t>{});
       lm_y_sd = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 115;
+      current_statement__ = 272;
       lm_y_sd = context__.vals_r("lm_y_sd")[(1 - 1)];
-      current_statement__ = 116;
+      current_statement__ = 272;
+      stan::math::check_greater_or_equal(function__, "lm_y_sd", lm_y_sd, 0);
+      current_statement__ = 273;
       stan::math::validate_non_negative_index("lm_alpha_scale", "n_preds",
         n_preds);
-      current_statement__ = 117;
+      current_statement__ = 274;
       context__.validate_dims("data initialization", "lm_alpha_scale",
         "double", std::vector<size_t>{static_cast<size_t>(n_preds)});
       lm_alpha_scale_data__ = Eigen::Matrix<double,-1,1>::Constant(n_preds,
@@ -664,146 +922,313 @@ public:
         n_preds);
       {
         std::vector<local_scalar_t__> lm_alpha_scale_flat__;
-        current_statement__ = 117;
+        current_statement__ = 274;
         lm_alpha_scale_flat__ = context__.vals_r("lm_alpha_scale");
-        current_statement__ = 117;
+        current_statement__ = 274;
         pos__ = 1;
-        current_statement__ = 117;
+        current_statement__ = 274;
         for (int sym1__ = 1; sym1__ <= n_preds; ++sym1__) {
-          current_statement__ = 117;
+          current_statement__ = 274;
           stan::model::assign(lm_alpha_scale, lm_alpha_scale_flat__[(pos__ -
             1)], "assigning variable lm_alpha_scale",
             stan::model::index_uni(sym1__));
-          current_statement__ = 117;
+          current_statement__ = 274;
           pos__ = (pos__ + 1);
         }
       }
-      current_statement__ = 118;
+      current_statement__ = 275;
+      context__.validate_dims("data initialization", "lm_beta_prior_sd",
+        "double", std::vector<size_t>{});
+      lm_beta_prior_sd = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 275;
+      lm_beta_prior_sd = context__.vals_r("lm_beta_prior_sd")[(1 - 1)];
+      current_statement__ = 275;
+      stan::math::check_greater_or_equal(function__, "lm_beta_prior_sd",
+        lm_beta_prior_sd, 0);
+      current_statement__ = 276;
       stan::math::validate_non_negative_index("lm_y_z", "n_subjs", n_subjs);
-      current_statement__ = 119;
+      current_statement__ = 277;
       lm_y_z_data__ = Eigen::Matrix<double,-1,1>::Constant(n_subjs,
                         std::numeric_limits<double>::quiet_NaN());
       new (&lm_y_z)
         Eigen::Map<Eigen::Matrix<double,-1,1>>(lm_y_z_data__.data(), n_subjs);
-      current_statement__ = 124;
-      if (stan::math::logical_gt(lm_y_sd, 0)) {
-        current_statement__ = 122;
-        stan::model::assign(lm_y_z,
-          stan::math::divide(stan::math::subtract(lm_y, lm_y_m), lm_y_sd),
-          "assigning variable lm_y_z");
-      } else {
-        current_statement__ = 120;
-        stan::model::assign(lm_y_z, stan::math::rep_vector(0, n_subjs),
-          "assigning variable lm_y_z");
-      }
-      current_statement__ = 125;
-      sqrt12 = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 125;
-      sqrt12 = stan::math::sqrt(12);
-      current_statement__ = 126;
-      stan::math::validate_non_negative_index("deltahat_tilde", "n_params",
-        n_params);
-      current_statement__ = 127;
-      stan::math::validate_non_negative_index("deltahat_tilde", "n_subjs",
+      current_statement__ = 278;
+      stan::math::validate_non_negative_index("observed_counts", "n_subjs",
         n_subjs);
-      current_statement__ = 128;
-      stan::math::validate_non_negative_index("L_Omega", "n_params", n_params);
-      current_statement__ = 128;
-      stan::math::validate_non_negative_index("L_Omega", "n_params", n_params);
-      current_statement__ = 129;
-      stan::math::validate_non_negative_index("sigma", "n_params", n_params);
-      current_statement__ = 130;
+      current_statement__ = 279;
+      stan::math::validate_non_negative_index("observed_counts", "n_cats",
+        n_cats);
+      current_statement__ = 280;
+      observed_counts_data__ = Eigen::Matrix<double,-1,-1>::Constant(n_subjs,
+                                 n_cats,
+                                 std::numeric_limits<double>::quiet_NaN());
+      new (&observed_counts)
+        Eigen::Map<Eigen::Matrix<double,-1,-1>>(observed_counts_data__.data(),
+        n_subjs, n_cats);
+      current_statement__ = 281;
+      stan::math::validate_non_negative_index("n_trials", "n_subjs", n_subjs);
+      current_statement__ = 282;
+      stan::math::validate_non_negative_index("n_trials", "n_trees", n_trees);
+      current_statement__ = 283;
+      n_trials = std::vector<std::vector<int>>(n_subjs,
+                   std::vector<int>(n_trees, std::numeric_limits<int>::min()));
+      current_statement__ = 284;
+      stan::math::validate_non_negative_index("mean_observed", "n_cats",
+        n_cats);
+      current_statement__ = 285;
+      mean_observed_data__ = Eigen::Matrix<double,1,-1>::Constant(n_cats,
+                               std::numeric_limits<double>::quiet_NaN());
+      new (&mean_observed)
+        Eigen::Map<Eigen::Matrix<double,1,-1>>(mean_observed_data__.data(),
+        n_cats);
+      current_statement__ = 286;
+      stan::math::validate_non_negative_index("centered_observed", "n_subjs",
+        n_subjs);
+      current_statement__ = 287;
+      stan::math::validate_non_negative_index("centered_observed", "n_cats",
+        n_cats);
+      current_statement__ = 288;
+      centered_observed_data__ = Eigen::Matrix<double,-1,-1>::Constant(n_subjs,
+                                   n_cats,
+                                   std::numeric_limits<double>::quiet_NaN());
+      new (&centered_observed)
+        Eigen::Map<Eigen::Matrix<double,-1,-1>>(centered_observed_data__.data(),
+        n_subjs, n_cats);
+      current_statement__ = 289;
+      stan::math::validate_non_negative_index("covariance_observed",
+        "n_cats", n_cats);
+      current_statement__ = 290;
+      stan::math::validate_non_negative_index("covariance_observed",
+        "n_cats", n_cats);
+      current_statement__ = 291;
+      covariance_observed_data__ = Eigen::Matrix<double,-1,-1>::Constant(n_cats,
+                                     n_cats,
+                                     std::numeric_limits<double>::quiet_NaN());
+      new (&covariance_observed)
+        Eigen::Map<Eigen::Matrix<double,-1,-1>>(covariance_observed_data__.data(),
+        n_cats, n_cats);
+      current_statement__ = 292;
+      theta_low = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 292;
+      theta_low = theta_clamp;
+      current_statement__ = 293;
+      theta_shrink = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 293;
+      theta_shrink = (1 - (2 * theta_clamp));
+      current_statement__ = 294;
+      stan::math::validate_non_negative_index("param_to_free", "n_params",
+        n_params);
+      current_statement__ = 295;
+      param_to_free = std::vector<int>(n_params,
+                        std::numeric_limits<int>::min());
+      current_statement__ = 296;
+      stan::math::validate_non_negative_index("lower_tri_idx",
+        "n_free_params * (n_free_params - 1) / 2", ((n_free_params *
+        (n_free_params - 1)) / 2));
+      current_statement__ = 297;
+      lower_tri_idx = std::vector<int>(((n_free_params * (n_free_params - 1))
+                        / 2), std::numeric_limits<int>::min());
+      {
+        int q = std::numeric_limits<int>::min();
+        current_statement__ = 298;
+        q = 0;
+        current_statement__ = 306;
+        for (int p = 1; p <= n_params; ++p) {
+          current_statement__ = 304;
+          if (stan::model::rvalue(is_constant, "is_constant",
+                stan::model::index_uni(p))) {
+            current_statement__ = 302;
+            stan::model::assign(param_to_free, 0,
+              "assigning variable param_to_free", stan::model::index_uni(p));
+          } else {
+            current_statement__ = 299;
+            q = (q + 1);
+            current_statement__ = 300;
+            stan::model::assign(param_to_free, q,
+              "assigning variable param_to_free", stan::model::index_uni(p));
+          }
+        }
+      }
+      {
+        int k = std::numeric_limits<int>::min();
+        current_statement__ = 308;
+        k = 1;
+        current_statement__ = 316;
+        if (stan::math::logical_gt(n_free_params, 1)) {
+          current_statement__ = 314;
+          for (int j = 1; j <= (n_free_params - 1); ++j) {
+            current_statement__ = 312;
+            for (int i = (j + 1); i <= n_free_params; ++i) {
+              current_statement__ = 309;
+              stan::model::assign(lower_tri_idx, (((j - 1) * n_free_params) +
+                i), "assigning variable lower_tri_idx",
+                stan::model::index_uni(k));
+              current_statement__ = 310;
+              k = (k + 1);
+            }
+          }
+        }
+      }
+      current_statement__ = 318;
+      stan::model::assign(observed_counts, stan::math::to_matrix(y),
+        "assigning variable observed_counts");
+      current_statement__ = 325;
+      for (int s = 1; s <= n_subjs; ++s) {
+        current_statement__ = 323;
+        for (int t = 1; t <= n_trees; ++t) {
+          int first = std::numeric_limits<int>::min();
+          current_statement__ = 319;
+          first = stan::model::rvalue(first_cat_per_tree,
+                    "first_cat_per_tree", stan::model::index_uni(t));
+          int last = std::numeric_limits<int>::min();
+          current_statement__ = 320;
+          last = ((first +
+            stan::model::rvalue(n_cats_per_tree, "n_cats_per_tree",
+              stan::model::index_uni(t)))
+            - 1);
+          current_statement__ = 321;
+          stan::model::assign(n_trials,
+            stan::math::sum(
+              stan::model::rvalue(y, "y", stan::model::index_uni(s),
+                stan::model::index_min_max(first, last))),
+            "assigning variable n_trials", stan::model::index_uni(s),
+            stan::model::index_uni(t));
+        }
+      }
+      current_statement__ = 326;
+      stan::model::assign(mean_observed,
+        stan::math::divide(
+          stan::math::multiply(stan::math::rep_row_vector(1.0, n_subjs),
+            observed_counts), n_subjs), "assigning variable mean_observed");
+      current_statement__ = 327;
+      stan::model::assign(centered_observed,
+        stan::math::subtract(observed_counts,
+          stan::math::rep_matrix(mean_observed, n_subjs)),
+        "assigning variable centered_observed");
+      current_statement__ = 328;
+      stan::model::assign(covariance_observed,
+        stan::math::divide(stan::math::crossprod(centered_observed), n_subjs),
+        "assigning variable covariance_observed");
+      current_statement__ = 329;
+      stan::model::assign(lm_y_z,
+        stan::math::divide(stan::math::subtract(lm_y, lm_y_m), lm_y_sd),
+        "assigning variable lm_y_z");
+      current_statement__ = 283;
+      stan::math::check_greater_or_equal(function__, "n_trials", n_trials, 0);
+      current_statement__ = 295;
+      stan::math::check_greater_or_equal(function__, "param_to_free",
+        param_to_free, 0);
+      current_statement__ = 295;
+      stan::math::check_less_or_equal(function__, "param_to_free",
+        param_to_free, n_params);
+      current_statement__ = 330;
+      stan::math::validate_non_negative_index("delta_raw", "n_free_params",
+        n_free_params);
+      current_statement__ = 331;
+      stan::math::validate_non_negative_index("delta_raw", "n_subjs", n_subjs);
+      current_statement__ = 332;
+      stan::math::validate_non_negative_index("L_Omega", "n_free_params",
+        n_free_params);
+      current_statement__ = 332;
+      stan::math::validate_non_negative_index("L_Omega", "n_free_params",
+        n_free_params);
+      current_statement__ = 333;
+      stan::math::validate_non_negative_index("sigma", "n_free_params",
+        n_free_params);
+      current_statement__ = 334;
       stan::math::validate_non_negative_index("beta", "n_preds", n_preds);
-      current_statement__ = 131;
-      stan::math::validate_non_negative_index("beta", "n_params", n_params);
-      current_statement__ = 132;
+      current_statement__ = 335;
+      stan::math::validate_non_negative_index("beta", "n_free_params",
+        n_free_params);
+      current_statement__ = 336;
       stan::math::validate_non_negative_index("lm_alpha_tilde", "n_preds",
         n_preds);
-      current_statement__ = 133;
-      stan::math::validate_non_negative_index("lm_beta", "n_params", n_params);
-      current_statement__ = 134;
-      stan::math::validate_non_negative_index("beta_scaled", "n_preds",
-        n_preds);
-      current_statement__ = 135;
-      stan::math::validate_non_negative_index("beta_scaled", "n_params",
-        n_params);
-      current_statement__ = 136;
-      stan::math::validate_non_negative_index("eta", "n_subjs", n_subjs);
-      current_statement__ = 137;
-      stan::math::validate_non_negative_index("eta", "n_params", n_params);
-      current_statement__ = 138;
-      stan::math::validate_non_negative_index("deltahat", "n_subjs", n_subjs);
-      current_statement__ = 139;
-      stan::math::validate_non_negative_index("deltahat", "n_params",
-        n_params);
-      current_statement__ = 140;
-      stan::math::validate_non_negative_index("lm_y_z_predicted", "n_subjs",
+      current_statement__ = 337;
+      stan::math::validate_non_negative_index("lm_beta", "n_free_params",
+        n_free_params);
+      current_statement__ = 338;
+      stan::math::validate_non_negative_index("linear_predictor", "n_subjs",
         n_subjs);
-      current_statement__ = 141;
+      current_statement__ = 339;
+      stan::math::validate_non_negative_index("linear_predictor",
+        "n_free_params", n_free_params);
+      current_statement__ = 338;
+      stan::math::validate_non_negative_index("mean_probability_s",
+        "n_subjs", n_subjs);
+      current_statement__ = 339;
+      stan::math::validate_non_negative_index("mean_probability_s",
+        "n_free_params", n_free_params);
+      current_statement__ = 338;
+      stan::math::validate_non_negative_index("effective_sigma", "n_subjs",
+        n_subjs);
+      current_statement__ = 339;
+      stan::math::validate_non_negative_index("effective_sigma",
+        "n_free_params", n_free_params);
+      current_statement__ = 338;
+      stan::math::validate_non_negative_index("latent_location", "n_subjs",
+        n_subjs);
+      current_statement__ = 339;
+      stan::math::validate_non_negative_index("latent_location",
+        "n_free_params", n_free_params);
+      current_statement__ = 338;
+      stan::math::validate_non_negative_index("delta", "n_subjs", n_subjs);
+      current_statement__ = 339;
+      stan::math::validate_non_negative_index("delta", "n_free_params",
+        n_free_params);
+      current_statement__ = 340;
       stan::math::validate_non_negative_index("theta", "n_subjs", n_subjs);
-      current_statement__ = 142;
+      current_statement__ = 341;
       stan::math::validate_non_negative_index("theta", "n_params", n_params);
-      current_statement__ = 143;
-      stan::math::validate_non_negative_index("theta_c", "n_subjs", n_subjs);
-      current_statement__ = 144;
-      stan::math::validate_non_negative_index("theta_c", "n_params", n_params);
-      current_statement__ = 145;
-      stan::math::validate_non_negative_index("branch_probabilities",
-        "n_branches", n_branches);
-      current_statement__ = 146;
+      current_statement__ = 342;
       stan::math::validate_non_negative_index("probabilities", "n_subjs",
         n_subjs);
-      current_statement__ = 147;
+      current_statement__ = 343;
       stan::math::validate_non_negative_index("probabilities", "n_cats",
         n_cats);
-      current_statement__ = 148;
-      stan::math::validate_non_negative_index("theta_sd", "n_params",
-        n_params);
-      current_statement__ = 149;
-      stan::math::validate_non_negative_index("theta_m", "n_params", n_params);
-      current_statement__ = 150;
+      current_statement__ = 344;
+      stan::math::validate_non_negative_index("marginal_predictor",
+        "n_marginal", n_marginal);
+      current_statement__ = 345;
+      stan::math::validate_non_negative_index("marginal_predictor",
+        "n_free_params", n_free_params);
+      current_statement__ = 346;
+      stan::math::validate_non_negative_index("mean_probability",
+        "n_marginal", n_marginal);
+      current_statement__ = 347;
+      stan::math::validate_non_negative_index("mean_probability",
+        "n_free_params", n_free_params);
+      current_statement__ = 348;
+      stan::math::validate_non_negative_index("Sigma", "n_free_params",
+        n_free_params);
+      current_statement__ = 349;
+      stan::math::validate_non_negative_index("Sigma", "n_free_params",
+        n_free_params);
+      current_statement__ = 350;
+      rho_lower_1dim__ = std::numeric_limits<int>::min();
+      current_statement__ = 350;
+      rho_lower_1dim__ = ((n_free_params * (n_free_params - 1)) / 2);
+      current_statement__ = 350;
+      stan::math::validate_non_negative_index("rho_lower",
+        "n_free_params * (n_free_params - 1) / 2", rho_lower_1dim__);
+      current_statement__ = 351;
       stan::math::validate_non_negative_index("lm_alpha", "n_preds", n_preds);
-      current_statement__ = 151;
-      stan::math::validate_non_negative_index("v_alpha", "n_subjs", n_subjs);
-      current_statement__ = 152;
-      stan::math::validate_non_negative_index("mu", "n_marginal", n_marginal);
-      current_statement__ = 153;
-      stan::math::validate_non_negative_index("mu", "n_params", n_params);
-      current_statement__ = 154;
-      stan::math::validate_non_negative_index("means", "n_marginal",
-        n_marginal);
-      current_statement__ = 155;
-      stan::math::validate_non_negative_index("means", "n_params", n_params);
-      current_statement__ = 156;
-      stan::math::validate_non_negative_index("Sigma", "n_params", n_params);
-      current_statement__ = 156;
-      stan::math::validate_non_negative_index("Sigma", "n_params", n_params);
-      current_statement__ = 157;
-      stan::math::validate_non_negative_index("residuals", "n_subjs", n_subjs);
-      current_statement__ = 158;
-      stan::math::validate_non_negative_index("predictions", "n_subjs",
+      current_statement__ = 352;
+      stan::math::validate_non_negative_index("lm_y_predicted", "n_subjs",
         n_subjs);
-      current_statement__ = 159;
-      stan::math::validate_non_negative_index("predictions", "n_params",
-        n_params);
-      current_statement__ = 160;
-      stan::math::validate_non_negative_index("y_marginalized", "n_subjs",
+      current_statement__ = 353;
+      stan::math::validate_non_negative_index("lm_y_rep", "n_subjs", n_subjs);
+      current_statement__ = 354;
+      stan::math::validate_non_negative_index("t1_individual_observed",
+        "n_subjs", n_subjs);
+      current_statement__ = 355;
+      stan::math::validate_non_negative_index("t1_individual_rep", "n_subjs",
         n_subjs);
-      current_statement__ = 161;
-      stan::math::validate_non_negative_index("y_marginalized", "n_params",
-        n_params);
-      current_statement__ = 162;
-      stan::math::validate_non_negative_index("ab", "n_preds", n_preds);
-      current_statement__ = 163;
-      stan::math::validate_non_negative_index("ab", "n_params", n_params);
-      current_statement__ = 164;
-      stan::math::validate_non_negative_index("lm_beta_star", "n_params",
-        n_params);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
-    num_params_r__ = (n_params * n_subjs) + ((n_params * (n_params - 1)) / 2)
-      + n_params + (n_preds * n_params) + n_preds + n_params + 1;
+    num_params_r__ = (n_free_params * n_subjs) + ((n_free_params *
+      (n_free_params - 1)) / 2) + n_free_params + (n_preds * n_free_params) +
+      n_preds + n_free_params + 1;
   }
   inline std::string model_name() const final {
     return "model_mediation";
@@ -832,228 +1257,214 @@ public:
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> deltahat_tilde =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_subjs,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> delta_raw =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_free_params,
+          n_subjs, DUMMY_VAR__);
       current_statement__ = 1;
-      deltahat_tilde = in__.template read<
-                         Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params,
-                         n_subjs);
+      delta_raw = in__.template read<
+                    Eigen::Matrix<local_scalar_t__,-1,-1>>(n_free_params,
+                    n_subjs);
       Eigen::Matrix<local_scalar_t__,-1,-1> L_Omega =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_params,
-          DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_free_params,
+          n_free_params, DUMMY_VAR__);
       current_statement__ = 2;
       L_Omega = in__.template read_constrain_cholesky_factor_corr<
                   Eigen::Matrix<local_scalar_t__,-1,-1>, jacobian__>(lp__,
-                  n_params);
+                  n_free_params);
       Eigen::Matrix<local_scalar_t__,-1,1> sigma =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_free_params,
+          DUMMY_VAR__);
       current_statement__ = 3;
       sigma = in__.template read_constrain_lb<
                 Eigen::Matrix<local_scalar_t__,-1,1>, jacobian__>(0, lp__,
-                n_params);
+                n_free_params);
       Eigen::Matrix<local_scalar_t__,-1,-1> beta =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_preds, n_params,
-          DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_preds,
+          n_free_params, DUMMY_VAR__);
       current_statement__ = 4;
       beta = in__.template read<
-               Eigen::Matrix<local_scalar_t__,-1,-1>>(n_preds, n_params);
+               Eigen::Matrix<local_scalar_t__,-1,-1>>(n_preds, n_free_params);
       Eigen::Matrix<local_scalar_t__,-1,1> lm_alpha_tilde =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_preds, DUMMY_VAR__);
       current_statement__ = 5;
       lm_alpha_tilde = in__.template read<
                          Eigen::Matrix<local_scalar_t__,-1,1>>(n_preds);
       Eigen::Matrix<local_scalar_t__,-1,1> lm_beta =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_free_params,
+          DUMMY_VAR__);
       current_statement__ = 6;
       lm_beta = in__.template read<
-                  Eigen::Matrix<local_scalar_t__,-1,1>>(n_params);
+                  Eigen::Matrix<local_scalar_t__,-1,1>>(n_free_params);
       local_scalar_t__ lm_sigma = DUMMY_VAR__;
       current_statement__ = 7;
       lm_sigma = in__.template read_constrain_lb<local_scalar_t__,
                    jacobian__>(0, lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> beta_scaled =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_preds, n_params,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> eta =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> deltahat =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> lm_y_z_predicted =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_subjs, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> theta =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> theta_c =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs, n_params,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> branch_probabilities =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_branches,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> linear_predictor =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs,
+          n_free_params, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> mean_probability_s =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs,
+          n_free_params, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> effective_sigma =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs,
+          n_free_params, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> latent_location =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs,
+          n_free_params, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> delta =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs,
+          n_free_params, DUMMY_VAR__);
+      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> theta =
+        std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(n_subjs,
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params,
+            DUMMY_VAR__));
       std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> probabilities =
         std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(n_subjs,
           Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_cats, DUMMY_VAR__));
-      current_statement__ = 28;
-      stan::model::assign(beta_scaled,
-        stan::model::rvalue(beta, "beta", stan::model::index_uni(1),
-          stan::model::index_omni()), "assigning variable beta_scaled",
-        stan::model::index_uni(1), stan::model::index_omni());
-      current_statement__ = 33;
-      if (stan::math::logical_gt(n_preds, 1)) {
-        current_statement__ = 31;
-        for (int i = 2; i <= n_preds; ++i) {
-          current_statement__ = 29;
-          stan::model::assign(beta_scaled,
-            stan::math::elt_multiply(
-              stan::math::elt_multiply(
-                stan::model::rvalue(beta, "beta", stan::model::index_uni(i),
-                  stan::model::index_omni()), stan::math::transpose(sigma)),
-              .25), "assigning variable beta_scaled",
-            stan::model::index_uni(i), stan::model::index_omni());
-        }
-      }
-      current_statement__ = 34;
-      stan::model::assign(eta, stan::math::multiply(X, beta_scaled),
-        "assigning variable eta");
+      current_statement__ = 24;
+      stan::model::assign(linear_predictor, stan::math::multiply(X, beta),
+        "assigning variable linear_predictor");
+      current_statement__ = 25;
+      stan::model::assign(effective_sigma,
+        stan::math::rep_matrix(stan::math::transpose(sigma), n_subjs),
+        "assigning variable effective_sigma");
       current_statement__ = 35;
-      stan::model::assign(deltahat,
-        stan::math::transpose(
-          stan::math::multiply(stan::math::diag_pre_multiply(sigma, L_Omega),
-            deltahat_tilde)), "assigning variable deltahat");
-      Eigen::Matrix<local_scalar_t__,-1,1> theta_sd =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> theta_m =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params, DUMMY_VAR__);
-      current_statement__ = 53;
+      if (mean_probability_parameterization) {
+        current_statement__ = 29;
+        stan::model::assign(mean_probability_s,
+          stan::math::Phi(linear_predictor),
+          "assigning variable mean_probability_s");
+        current_statement__ = 32;
+        if (joint_prior) {
+          current_statement__ = 30;
+          stan::model::assign(effective_sigma,
+            stan::math::elt_multiply(stan::model::deep_copy(effective_sigma),
+              stan::math::sqrt(
+                stan::math::elt_multiply(
+                  stan::math::multiply(4, mean_probability_s),
+                  stan::math::subtract(1, mean_probability_s)))),
+            "assigning variable effective_sigma");
+        }
+        current_statement__ = 33;
+        stan::model::assign(latent_location,
+          stan::math::elt_multiply(linear_predictor,
+            stan::math::sqrt(
+              stan::math::add(1, stan::math::square(effective_sigma)))),
+          "assigning variable latent_location");
+      } else {
+        current_statement__ = 26;
+        stan::model::assign(latent_location, linear_predictor,
+          "assigning variable latent_location");
+        current_statement__ = 27;
+        stan::model::assign(mean_probability_s,
+          stan::math::Phi(
+            stan::math::elt_divide(linear_predictor,
+              stan::math::sqrt(
+                stan::math::add(1, stan::math::square(effective_sigma))))),
+          "assigning variable mean_probability_s");
+      }
+      current_statement__ = 36;
+      stan::model::assign(delta,
+        stan::math::elt_multiply(
+          stan::math::transpose(stan::math::multiply(L_Omega, delta_raw)),
+          effective_sigma), "assigning variable delta");
+      current_statement__ = 48;
       for (int p = 1; p <= n_params; ++p) {
-        current_statement__ = 48;
+        current_statement__ = 46;
         if (stan::model::rvalue(is_constant, "is_constant",
               stan::model::index_uni(p))) {
           current_statement__ = 44;
           for (int s = 1; s <= n_subjs; ++s) {
             current_statement__ = 42;
             stan::model::assign(theta,
-              stan::model::rvalue(constants, "constants",
-                stan::model::index_uni(p)), "assigning variable theta",
-              stan::model::index_uni(s), stan::model::index_uni(p));
-          }
-          current_statement__ = 45;
-          stan::model::assign(theta_sd, 1, "assigning variable theta_sd",
-            stan::model::index_uni(p));
-          current_statement__ = 46;
-          stan::model::assign(theta_m,
-            stan::model::rvalue(constants, "constants",
-              stan::model::index_uni(p)), "assigning variable theta_m",
-            stan::model::index_uni(p));
-        } else {
-          current_statement__ = 38;
-          for (int s = 1; s <= n_subjs; ++s) {
-            current_statement__ = 36;
-            stan::model::assign(theta,
-              stan::math::Phi(
-                (stan::model::rvalue(eta, "eta", stan::model::index_uni(s),
-                   stan::model::index_uni(p)) +
-                stan::model::rvalue(deltahat, "deltahat",
-                  stan::model::index_uni(s), stan::model::index_uni(p)))),
+              ((stan::model::rvalue(constants, "constants",
+                  stan::model::index_uni(p)) * theta_shrink) + theta_low),
               "assigning variable theta", stan::model::index_uni(s),
               stan::model::index_uni(p));
           }
-          current_statement__ = 39;
-          stan::model::assign(theta_sd,
-            stan::math::sd(stan::math::col(theta, p)),
-            "assigning variable theta_sd", stan::model::index_uni(p));
+        } else {
+          int q = std::numeric_limits<int>::min();
+          current_statement__ = 37;
+          q = stan::model::rvalue(param_to_free, "param_to_free",
+                stan::model::index_uni(p));
           current_statement__ = 40;
-          stan::model::assign(theta_m,
-            stan::math::mean(stan::math::col(theta, p)),
-            "assigning variable theta_m", stan::model::index_uni(p));
-        }
-        current_statement__ = 51;
-        for (int s = 1; s <= n_subjs; ++s) {
-          current_statement__ = 49;
-          stan::model::assign(theta_c,
-            (stan::model::rvalue(theta, "theta", stan::model::index_uni(s),
-               stan::model::index_uni(p)) -
-            stan::model::rvalue(theta_m, "theta_m", stan::model::index_uni(p))),
-            "assigning variable theta_c", stan::model::index_uni(s),
-            stan::model::index_uni(p));
+          for (int s = 1; s <= n_subjs; ++s) {
+            current_statement__ = 38;
+            stan::model::assign(theta,
+              ((stan::math::Phi(
+                  (stan::model::rvalue(latent_location, "latent_location",
+                     stan::model::index_uni(s), stan::model::index_uni(q)) +
+                  stan::model::rvalue(delta, "delta",
+                    stan::model::index_uni(s), stan::model::index_uni(q)))) *
+              theta_shrink) + theta_low), "assigning variable theta",
+              stan::model::index_uni(s), stan::model::index_uni(p));
+          }
         }
       }
-      Eigen::Matrix<local_scalar_t__,-1,1> lm_alpha =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_preds, DUMMY_VAR__);
-      current_statement__ = 18;
-      stan::model::assign(lm_alpha,
-        stan::math::elt_multiply(lm_alpha_tilde, lm_alpha_scale),
-        "assigning variable lm_alpha");
-      Eigen::Matrix<local_scalar_t__,-1,1> v_alpha =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_subjs, DUMMY_VAR__);
-      current_statement__ = 19;
-      stan::model::assign(v_alpha, stan::math::multiply(X, lm_alpha),
-        "assigning variable v_alpha");
       current_statement__ = 54;
-      stan::model::assign(lm_y_z_predicted,
-        stan::math::add(stan::math::multiply(theta_c, lm_beta), v_alpha),
-        "assigning variable lm_y_z_predicted");
-      current_statement__ = 58;
       for (int s = 1; s <= n_subjs; ++s) {
-        current_statement__ = 55;
+        current_statement__ = 49;
+        stan::math::validate_non_negative_index("branch_probabilities",
+          "n_branches", n_branches);
+        Eigen::Matrix<local_scalar_t__,-1,1> branch_probabilities =
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_branches,
+            DUMMY_VAR__);
+        current_statement__ = 51;
         stan::model::assign(branch_probabilities,
-          stan::math::elt_multiply(
-            stan::math::exp(
+          stan::math::exp(
+            stan::math::add(
               stan::math::multiply(theta_to_branch_a,
                 stan::math::log(
-                  stan::math::transpose(
-                    stan::model::rvalue(theta, "theta",
-                      stan::model::index_uni(s)))))),
-            stan::math::exp(
+                  stan::model::rvalue(theta, "theta",
+                    stan::model::index_uni(s)))),
               stan::math::multiply(theta_to_branch_b,
                 stan::math::log1m(
-                  stan::math::transpose(
-                    stan::model::rvalue(theta, "theta",
-                      stan::model::index_uni(s))))))),
+                  stan::model::rvalue(theta, "theta",
+                    stan::model::index_uni(s)))))),
           "assigning variable branch_probabilities");
-        current_statement__ = 56;
+        current_statement__ = 52;
         stan::model::assign(probabilities,
           stan::math::transpose(
             stan::math::multiply(stan::math::transpose(branch_probabilities),
               branches_to_cats)), "assigning variable probabilities",
           stan::model::index_uni(s));
       }
-      current_statement__ = 12;
+      current_statement__ = 9;
       stan::math::check_greater_or_equal(function__, "theta", theta, 0);
-      current_statement__ = 12;
+      current_statement__ = 9;
       stan::math::check_less_or_equal(function__, "theta", theta, 1);
-      current_statement__ = 14;
-      stan::math::check_greater_or_equal(function__, "branch_probabilities",
-        branch_probabilities, 0);
-      current_statement__ = 14;
-      stan::math::check_less_or_equal(function__, "branch_probabilities",
-        branch_probabilities, 1);
-      current_statement__ = 15;
+      current_statement__ = 10;
       stan::math::check_greater_or_equal(function__, "probabilities",
         probabilities, 0);
-      current_statement__ = 15;
+      current_statement__ = 10;
       stan::math::check_less_or_equal(function__, "probabilities",
         probabilities, 1);
       {
-        current_statement__ = 59;
-        lp_accum__.add(stan::math::std_normal_lpdf<false>(
-                         stan::math::to_vector(beta)));
-        current_statement__ = 60;
-        lp_accum__.add(stan::math::lkj_corr_cholesky_lpdf<false>(L_Omega, 1));
-        current_statement__ = 61;
-        lp_accum__.add(stan::math::gamma_lpdf<false>(sigma, 2, 3));
-        current_statement__ = 62;
-        lp_accum__.add(stan::math::std_normal_lpdf<false>(
-                         stan::math::to_vector(deltahat_tilde)));
-        current_statement__ = 69;
+        current_statement__ = 192;
+        if ((stan::math::primitive_value(set_priors) &&
+            stan::math::primitive_value(
+              stan::math::logical_gt(n_free_params, 0)))) {
+          current_statement__ = 188;
+          lp_accum__.add(stan::math::std_normal_lpdf<false>(
+                           stan::math::to_vector(beta)));
+          current_statement__ = 189;
+          lp_accum__.add(stan::math::lkj_corr_cholesky_lpdf<false>(L_Omega, 1));
+          current_statement__ = 190;
+          lp_accum__.add(stan::math::gamma_lpdf<false>(sigma, 2, 3));
+        }
+        current_statement__ = 195;
+        if (stan::math::logical_gt(n_free_params, 0)) {
+          current_statement__ = 193;
+          lp_accum__.add(stan::math::std_normal_lpdf<false>(
+                           stan::math::to_vector(delta_raw)));
+        }
+        current_statement__ = 202;
         if (show_data) {
-          current_statement__ = 67;
+          current_statement__ = 200;
           for (int s = 1; s <= n_subjs; ++s) {
-            current_statement__ = 65;
+            current_statement__ = 198;
             for (int t = 1; t <= n_trees; ++t) {
-              current_statement__ = 63;
+              current_statement__ = 196;
               lp_accum__.add(stan::math::multinomial_lpmf<false>(
                                stan::math::segment(
                                  stan::model::rvalue(y, "y",
@@ -1076,17 +1487,88 @@ public:
             }
           }
         }
-        current_statement__ = 70;
-        lp_accum__.add(stan::math::normal_id_glm_lpdf<false>(lm_y_z, theta_c,
-                         v_alpha, lm_beta, lm_sigma));
-        current_statement__ = 71;
-        lp_accum__.add(stan::math::normal_lpdf<false>(lm_alpha_tilde, 0, 1));
-        current_statement__ = 72;
-        lp_accum__.add(stan::math::normal_lpdf<false>(lm_beta, 0, sqrt12));
-        current_statement__ = 73;
-        lp_accum__.add(stan::math::student_t_lpdf<false>(lm_sigma, 3, 0, .5));
-        current_statement__ = 74;
-        lp_accum__.add(stan::math::student_t_lcdf(0, 3, 0, .5));
+        {
+          current_statement__ = 203;
+          stan::math::validate_non_negative_index("theta_c", "n_subjs",
+            n_subjs);
+          current_statement__ = 204;
+          stan::math::validate_non_negative_index("theta_c", "n_free_params",
+            n_free_params);
+          Eigen::Matrix<local_scalar_t__,-1,-1> theta_c =
+            Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_subjs,
+              n_free_params, DUMMY_VAR__);
+          current_statement__ = 206;
+          stan::math::validate_non_negative_index("lm_alpha", "n_preds",
+            n_preds);
+          Eigen::Matrix<local_scalar_t__,-1,1> lm_alpha =
+            Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_preds,
+              DUMMY_VAR__);
+          current_statement__ = 207;
+          stan::model::assign(lm_alpha,
+            stan::math::elt_multiply(lm_alpha_tilde, lm_alpha_scale),
+            "assigning variable lm_alpha");
+          current_statement__ = 208;
+          stan::math::validate_non_negative_index("v_alpha", "n_subjs",
+            n_subjs);
+          Eigen::Matrix<local_scalar_t__,-1,1> v_alpha =
+            Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_subjs,
+              DUMMY_VAR__);
+          current_statement__ = 209;
+          stan::model::assign(v_alpha, stan::math::multiply(X, lm_alpha),
+            "assigning variable v_alpha");
+          current_statement__ = 218;
+          for (int p = 1; p <= n_params; ++p) {
+            current_statement__ = 216;
+            if (stan::math::logical_negation(
+                  stan::model::rvalue(is_constant, "is_constant",
+                    stan::model::index_uni(p)))) {
+              int q = std::numeric_limits<int>::min();
+              current_statement__ = 210;
+              q = stan::model::rvalue(param_to_free, "param_to_free",
+                    stan::model::index_uni(p));
+              current_statement__ = 213;
+              for (int s = 1; s <= n_subjs; ++s) {
+                current_statement__ = 211;
+                stan::model::assign(theta_c,
+                  stan::model::rvalue(theta, "theta",
+                    stan::model::index_uni(s), stan::model::index_uni(p)),
+                  "assigning variable theta_c", stan::model::index_uni(s),
+                  stan::model::index_uni(q));
+              }
+              current_statement__ = 214;
+              stan::model::assign(theta_c,
+                stan::math::subtract(
+                  stan::model::deep_copy(
+                    stan::model::rvalue(theta_c, "theta_c",
+                      stan::model::index_omni(), stan::model::index_uni(q))),
+                  stan::math::rep_vector(
+                    stan::math::mean(
+                      stan::model::rvalue(theta_c, "theta_c",
+                        stan::model::index_omni(), stan::model::index_uni(q))),
+                    n_subjs)), "assigning variable theta_c",
+                stan::model::index_omni(), stan::model::index_uni(q));
+            }
+          }
+          current_statement__ = 221;
+          if (show_data) {
+            current_statement__ = 219;
+            lp_accum__.add(stan::math::normal_id_glm_lpdf<false>(lm_y_z,
+                             theta_c, v_alpha, lm_beta, lm_sigma));
+          }
+        }
+        current_statement__ = 228;
+        if (set_priors) {
+          current_statement__ = 223;
+          lp_accum__.add(stan::math::std_normal_lpdf<false>(lm_alpha_tilde));
+          current_statement__ = 224;
+          lp_accum__.add(stan::math::normal_lpdf<false>(lm_beta, 0,
+                           lm_beta_prior_sd));
+          current_statement__ = 225;
+          lp_accum__.add(stan::math::student_t_lpdf<false>(lm_sigma, 3, 0,
+                           0.5));
+          current_statement__ = 226;
+          lp_accum__.add(-stan::math::student_t_lccdf(0, 3, 0, 0.5));
+        }
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -1125,33 +1607,33 @@ public:
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<double,-1,-1> deltahat_tilde =
-        Eigen::Matrix<double,-1,-1>::Constant(n_params, n_subjs,
+      Eigen::Matrix<double,-1,-1> delta_raw =
+        Eigen::Matrix<double,-1,-1>::Constant(n_free_params, n_subjs,
           std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 1;
-      deltahat_tilde = in__.template read<
-                         Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params,
-                         n_subjs);
+      delta_raw = in__.template read<
+                    Eigen::Matrix<local_scalar_t__,-1,-1>>(n_free_params,
+                    n_subjs);
       Eigen::Matrix<double,-1,-1> L_Omega =
-        Eigen::Matrix<double,-1,-1>::Constant(n_params, n_params,
+        Eigen::Matrix<double,-1,-1>::Constant(n_free_params, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 2;
       L_Omega = in__.template read_constrain_cholesky_factor_corr<
                   Eigen::Matrix<local_scalar_t__,-1,-1>, jacobian__>(lp__,
-                  n_params);
+                  n_free_params);
       Eigen::Matrix<double,-1,1> sigma =
-        Eigen::Matrix<double,-1,1>::Constant(n_params,
+        Eigen::Matrix<double,-1,1>::Constant(n_free_params,
           std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 3;
       sigma = in__.template read_constrain_lb<
                 Eigen::Matrix<local_scalar_t__,-1,1>, jacobian__>(0, lp__,
-                n_params);
+                n_free_params);
       Eigen::Matrix<double,-1,-1> beta =
-        Eigen::Matrix<double,-1,-1>::Constant(n_preds, n_params,
+        Eigen::Matrix<double,-1,-1>::Constant(n_preds, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 4;
       beta = in__.template read<
-               Eigen::Matrix<local_scalar_t__,-1,-1>>(n_preds, n_params);
+               Eigen::Matrix<local_scalar_t__,-1,-1>>(n_preds, n_free_params);
       Eigen::Matrix<double,-1,1> lm_alpha_tilde =
         Eigen::Matrix<double,-1,1>::Constant(n_preds,
           std::numeric_limits<double>::quiet_NaN());
@@ -1159,53 +1641,39 @@ public:
       lm_alpha_tilde = in__.template read<
                          Eigen::Matrix<local_scalar_t__,-1,1>>(n_preds);
       Eigen::Matrix<double,-1,1> lm_beta =
-        Eigen::Matrix<double,-1,1>::Constant(n_params,
+        Eigen::Matrix<double,-1,1>::Constant(n_free_params,
           std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 6;
       lm_beta = in__.template read<
-                  Eigen::Matrix<local_scalar_t__,-1,1>>(n_params);
+                  Eigen::Matrix<local_scalar_t__,-1,1>>(n_free_params);
       double lm_sigma = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 7;
       lm_sigma = in__.template read_constrain_lb<local_scalar_t__,
                    jacobian__>(0, lp__);
-      Eigen::Matrix<double,-1,-1> beta_scaled =
-        Eigen::Matrix<double,-1,-1>::Constant(n_preds, n_params,
+      Eigen::Matrix<double,-1,-1> linear_predictor =
+        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> eta =
-        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
+      Eigen::Matrix<double,-1,-1> mean_probability_s =
+        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> deltahat =
-        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
+      Eigen::Matrix<double,-1,-1> effective_sigma =
+        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> lm_y_z_predicted =
-        Eigen::Matrix<double,-1,1>::Constant(n_subjs,
+      Eigen::Matrix<double,-1,-1> latent_location =
+        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> theta =
-        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
+      Eigen::Matrix<double,-1,-1> delta =
+        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> theta_c =
-        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> branch_probabilities =
-        Eigen::Matrix<double,-1,1>::Constant(n_branches,
-          std::numeric_limits<double>::quiet_NaN());
+      std::vector<Eigen::Matrix<double,-1,1>> theta =
+        std::vector<Eigen::Matrix<double,-1,1>>(n_subjs,
+          Eigen::Matrix<double,-1,1>::Constant(n_params,
+            std::numeric_limits<double>::quiet_NaN()));
       std::vector<Eigen::Matrix<double,-1,1>> probabilities =
         std::vector<Eigen::Matrix<double,-1,1>>(n_subjs,
           Eigen::Matrix<double,-1,1>::Constant(n_cats,
             std::numeric_limits<double>::quiet_NaN()));
-      Eigen::Matrix<double,-1,1> theta_sd =
-        Eigen::Matrix<double,-1,1>::Constant(n_params,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> theta_m =
-        Eigen::Matrix<double,-1,1>::Constant(n_params,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> lm_alpha =
-        Eigen::Matrix<double,-1,1>::Constant(n_preds,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> v_alpha =
-        Eigen::Matrix<double,-1,1>::Constant(n_subjs,
-          std::numeric_limits<double>::quiet_NaN());
-      out__.write(deltahat_tilde);
+      out__.write(delta_raw);
       out__.write(L_Omega);
       out__.write(sigma);
       out__.write(beta);
@@ -1217,229 +1685,750 @@ public:
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
       }
-      current_statement__ = 28;
-      stan::model::assign(beta_scaled,
-        stan::model::rvalue(beta, "beta", stan::model::index_uni(1),
-          stan::model::index_omni()), "assigning variable beta_scaled",
-        stan::model::index_uni(1), stan::model::index_omni());
-      current_statement__ = 33;
-      if (stan::math::logical_gt(n_preds, 1)) {
-        current_statement__ = 31;
-        for (int i = 2; i <= n_preds; ++i) {
-          current_statement__ = 29;
-          stan::model::assign(beta_scaled,
-            stan::math::elt_multiply(
-              stan::math::elt_multiply(
-                stan::model::rvalue(beta, "beta", stan::model::index_uni(i),
-                  stan::model::index_omni()), stan::math::transpose(sigma)),
-              .25), "assigning variable beta_scaled",
-            stan::model::index_uni(i), stan::model::index_omni());
-        }
-      }
-      current_statement__ = 34;
-      stan::model::assign(eta, stan::math::multiply(X, beta_scaled),
-        "assigning variable eta");
+      current_statement__ = 24;
+      stan::model::assign(linear_predictor, stan::math::multiply(X, beta),
+        "assigning variable linear_predictor");
+      current_statement__ = 25;
+      stan::model::assign(effective_sigma,
+        stan::math::rep_matrix(stan::math::transpose(sigma), n_subjs),
+        "assigning variable effective_sigma");
       current_statement__ = 35;
-      stan::model::assign(deltahat,
-        stan::math::transpose(
-          stan::math::multiply(stan::math::diag_pre_multiply(sigma, L_Omega),
-            deltahat_tilde)), "assigning variable deltahat");
-      current_statement__ = 53;
+      if (mean_probability_parameterization) {
+        current_statement__ = 29;
+        stan::model::assign(mean_probability_s,
+          stan::math::Phi(linear_predictor),
+          "assigning variable mean_probability_s");
+        current_statement__ = 32;
+        if (joint_prior) {
+          current_statement__ = 30;
+          stan::model::assign(effective_sigma,
+            stan::math::elt_multiply(stan::model::deep_copy(effective_sigma),
+              stan::math::sqrt(
+                stan::math::elt_multiply(
+                  stan::math::multiply(4, mean_probability_s),
+                  stan::math::subtract(1, mean_probability_s)))),
+            "assigning variable effective_sigma");
+        }
+        current_statement__ = 33;
+        stan::model::assign(latent_location,
+          stan::math::elt_multiply(linear_predictor,
+            stan::math::sqrt(
+              stan::math::add(1, stan::math::square(effective_sigma)))),
+          "assigning variable latent_location");
+      } else {
+        current_statement__ = 26;
+        stan::model::assign(latent_location, linear_predictor,
+          "assigning variable latent_location");
+        current_statement__ = 27;
+        stan::model::assign(mean_probability_s,
+          stan::math::Phi(
+            stan::math::elt_divide(linear_predictor,
+              stan::math::sqrt(
+                stan::math::add(1, stan::math::square(effective_sigma))))),
+          "assigning variable mean_probability_s");
+      }
+      current_statement__ = 36;
+      stan::model::assign(delta,
+        stan::math::elt_multiply(
+          stan::math::transpose(stan::math::multiply(L_Omega, delta_raw)),
+          effective_sigma), "assigning variable delta");
+      current_statement__ = 48;
       for (int p = 1; p <= n_params; ++p) {
-        current_statement__ = 48;
+        current_statement__ = 46;
         if (stan::model::rvalue(is_constant, "is_constant",
               stan::model::index_uni(p))) {
           current_statement__ = 44;
           for (int s = 1; s <= n_subjs; ++s) {
             current_statement__ = 42;
             stan::model::assign(theta,
-              stan::model::rvalue(constants, "constants",
-                stan::model::index_uni(p)), "assigning variable theta",
-              stan::model::index_uni(s), stan::model::index_uni(p));
-          }
-          current_statement__ = 45;
-          stan::model::assign(theta_sd, 1, "assigning variable theta_sd",
-            stan::model::index_uni(p));
-          current_statement__ = 46;
-          stan::model::assign(theta_m,
-            stan::model::rvalue(constants, "constants",
-              stan::model::index_uni(p)), "assigning variable theta_m",
-            stan::model::index_uni(p));
-        } else {
-          current_statement__ = 38;
-          for (int s = 1; s <= n_subjs; ++s) {
-            current_statement__ = 36;
-            stan::model::assign(theta,
-              stan::math::Phi(
-                (stan::model::rvalue(eta, "eta", stan::model::index_uni(s),
-                   stan::model::index_uni(p)) +
-                stan::model::rvalue(deltahat, "deltahat",
-                  stan::model::index_uni(s), stan::model::index_uni(p)))),
+              ((stan::model::rvalue(constants, "constants",
+                  stan::model::index_uni(p)) * theta_shrink) + theta_low),
               "assigning variable theta", stan::model::index_uni(s),
               stan::model::index_uni(p));
           }
-          current_statement__ = 39;
-          stan::model::assign(theta_sd,
-            stan::math::sd(stan::math::col(theta, p)),
-            "assigning variable theta_sd", stan::model::index_uni(p));
+        } else {
+          int q = std::numeric_limits<int>::min();
+          current_statement__ = 37;
+          q = stan::model::rvalue(param_to_free, "param_to_free",
+                stan::model::index_uni(p));
           current_statement__ = 40;
-          stan::model::assign(theta_m,
-            stan::math::mean(stan::math::col(theta, p)),
-            "assigning variable theta_m", stan::model::index_uni(p));
-        }
-        current_statement__ = 51;
-        for (int s = 1; s <= n_subjs; ++s) {
-          current_statement__ = 49;
-          stan::model::assign(theta_c,
-            (stan::model::rvalue(theta, "theta", stan::model::index_uni(s),
-               stan::model::index_uni(p)) -
-            stan::model::rvalue(theta_m, "theta_m", stan::model::index_uni(p))),
-            "assigning variable theta_c", stan::model::index_uni(s),
-            stan::model::index_uni(p));
+          for (int s = 1; s <= n_subjs; ++s) {
+            current_statement__ = 38;
+            stan::model::assign(theta,
+              ((stan::math::Phi(
+                  (stan::model::rvalue(latent_location, "latent_location",
+                     stan::model::index_uni(s), stan::model::index_uni(q)) +
+                  stan::model::rvalue(delta, "delta",
+                    stan::model::index_uni(s), stan::model::index_uni(q)))) *
+              theta_shrink) + theta_low), "assigning variable theta",
+              stan::model::index_uni(s), stan::model::index_uni(p));
+          }
         }
       }
-      current_statement__ = 18;
-      stan::model::assign(lm_alpha,
-        stan::math::elt_multiply(lm_alpha_tilde, lm_alpha_scale),
-        "assigning variable lm_alpha");
-      current_statement__ = 19;
-      stan::model::assign(v_alpha, stan::math::multiply(X, lm_alpha),
-        "assigning variable v_alpha");
       current_statement__ = 54;
-      stan::model::assign(lm_y_z_predicted,
-        stan::math::add(stan::math::multiply(theta_c, lm_beta), v_alpha),
-        "assigning variable lm_y_z_predicted");
-      current_statement__ = 58;
       for (int s = 1; s <= n_subjs; ++s) {
-        current_statement__ = 55;
+        current_statement__ = 49;
+        stan::math::validate_non_negative_index("branch_probabilities",
+          "n_branches", n_branches);
+        Eigen::Matrix<double,-1,1> branch_probabilities =
+          Eigen::Matrix<double,-1,1>::Constant(n_branches,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 51;
         stan::model::assign(branch_probabilities,
-          stan::math::elt_multiply(
-            stan::math::exp(
+          stan::math::exp(
+            stan::math::add(
               stan::math::multiply(theta_to_branch_a,
                 stan::math::log(
-                  stan::math::transpose(
-                    stan::model::rvalue(theta, "theta",
-                      stan::model::index_uni(s)))))),
-            stan::math::exp(
+                  stan::model::rvalue(theta, "theta",
+                    stan::model::index_uni(s)))),
               stan::math::multiply(theta_to_branch_b,
                 stan::math::log1m(
-                  stan::math::transpose(
-                    stan::model::rvalue(theta, "theta",
-                      stan::model::index_uni(s))))))),
+                  stan::model::rvalue(theta, "theta",
+                    stan::model::index_uni(s)))))),
           "assigning variable branch_probabilities");
-        current_statement__ = 56;
+        current_statement__ = 52;
         stan::model::assign(probabilities,
           stan::math::transpose(
             stan::math::multiply(stan::math::transpose(branch_probabilities),
               branches_to_cats)), "assigning variable probabilities",
           stan::model::index_uni(s));
       }
-      current_statement__ = 12;
+      current_statement__ = 9;
       stan::math::check_greater_or_equal(function__, "theta", theta, 0);
-      current_statement__ = 12;
+      current_statement__ = 9;
       stan::math::check_less_or_equal(function__, "theta", theta, 1);
-      current_statement__ = 14;
-      stan::math::check_greater_or_equal(function__, "branch_probabilities",
-        branch_probabilities, 0);
-      current_statement__ = 14;
-      stan::math::check_less_or_equal(function__, "branch_probabilities",
-        branch_probabilities, 1);
-      current_statement__ = 15;
+      current_statement__ = 10;
       stan::math::check_greater_or_equal(function__, "probabilities",
         probabilities, 0);
-      current_statement__ = 15;
+      current_statement__ = 10;
       stan::math::check_less_or_equal(function__, "probabilities",
         probabilities, 1);
       if (emit_transformed_parameters__) {
-        out__.write(beta_scaled);
-        out__.write(eta);
-        out__.write(deltahat);
-        out__.write(lm_y_z_predicted);
-        out__.write(theta);
-        out__.write(theta_c);
-        out__.write(branch_probabilities);
+        out__.write(linear_predictor);
+        out__.write(mean_probability_s);
+        out__.write(effective_sigma);
+        out__.write(latent_location);
+        out__.write(delta);
+        for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+          for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+            out__.write(theta[(sym2__ - 1)][(sym1__ - 1)]);
+          }
+        }
         for (int sym1__ = 1; sym1__ <= n_cats; ++sym1__) {
           for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
             out__.write(probabilities[(sym2__ - 1)][(sym1__ - 1)]);
           }
         }
-        out__.write(theta_sd);
-        out__.write(theta_m);
-        out__.write(lm_alpha);
-        out__.write(v_alpha);
       }
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      Eigen::Matrix<double,-1,-1> mu =
-        Eigen::Matrix<double,-1,-1>::Constant(n_marginal, n_params,
+      Eigen::Matrix<double,-1,-1> marginal_predictor =
+        Eigen::Matrix<double,-1,-1>::Constant(n_marginal, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 20;
-      stan::model::assign(mu, stan::math::multiply(X_marginal, beta_scaled),
-        "assigning variable mu");
-      Eigen::Matrix<double,-1,-1> means =
-        Eigen::Matrix<double,-1,-1>::Constant(n_marginal, n_params,
+      current_statement__ = 11;
+      stan::model::assign(marginal_predictor,
+        stan::math::multiply(X_marginal, beta),
+        "assigning variable marginal_predictor");
+      Eigen::Matrix<double,-1,-1> mean_probability =
+        Eigen::Matrix<double,-1,-1>::Constant(n_marginal, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 21;
-      stan::model::assign(means, stan::math::Phi(mu),
-        "assigning variable means");
+      current_statement__ = 59;
+      if (mean_probability_parameterization) {
+        current_statement__ = 57;
+        stan::model::assign(mean_probability,
+          stan::math::Phi(marginal_predictor),
+          "assigning variable mean_probability");
+      } else {
+        current_statement__ = 55;
+        stan::model::assign(mean_probability,
+          stan::math::Phi(
+            stan::math::elt_divide(marginal_predictor,
+              stan::math::sqrt(
+                stan::math::add(1,
+                  stan::math::rep_matrix(
+                    stan::math::transpose(stan::math::square(sigma)),
+                    n_marginal))))), "assigning variable mean_probability");
+      }
       Eigen::Matrix<double,-1,-1> Sigma =
-        Eigen::Matrix<double,-1,-1>::Constant(n_params, n_params,
+        Eigen::Matrix<double,-1,-1>::Constant(n_free_params, n_free_params,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 22;
+      current_statement__ = 13;
       stan::model::assign(Sigma,
         stan::math::multiply_lower_tri_self_transpose(
           stan::math::diag_pre_multiply(sigma, L_Omega)),
         "assigning variable Sigma");
-      Eigen::Matrix<double,-1,1> residuals =
+      Eigen::Matrix<double,-1,1> rho_lower =
+        Eigen::Matrix<double,-1,1>::Constant(rho_lower_1dim__,
+          std::numeric_limits<double>::quiet_NaN());
+      {
+        current_statement__ = 60;
+        stan::math::validate_non_negative_index("Omega", "n_free_params",
+          n_free_params);
+        current_statement__ = 61;
+        stan::math::validate_non_negative_index("Omega", "n_free_params",
+          n_free_params);
+        Eigen::Matrix<double,-1,-1> Omega =
+          Eigen::Matrix<double,-1,-1>::Constant(n_free_params, n_free_params,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 62;
+        stan::model::assign(Omega,
+          stan::math::multiply_lower_tri_self_transpose(L_Omega),
+          "assigning variable Omega");
+        current_statement__ = 63;
+        stan::model::assign(rho_lower,
+          stan::model::rvalue(stan::math::to_vector(Omega),
+            "to_vector(Omega)", stan::model::index_multi(lower_tri_idx)),
+          "assigning variable rho_lower");
+      }
+      Eigen::Matrix<double,-1,1> lm_alpha =
+        Eigen::Matrix<double,-1,1>::Constant(n_preds,
+          std::numeric_limits<double>::quiet_NaN());
+      current_statement__ = 15;
+      stan::model::assign(lm_alpha,
+        stan::math::elt_multiply(lm_alpha_tilde, lm_alpha_scale),
+        "assigning variable lm_alpha");
+      Eigen::Matrix<double,-1,1> lm_y_predicted =
+        Eigen::Matrix<double,-1,1>::Constant(n_subjs,
+          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> lm_y_rep =
+        Eigen::Matrix<double,-1,1>::Constant(n_subjs,
+          std::numeric_limits<double>::quiet_NaN());
+      current_statement__ = 17;
+      stan::model::assign(lm_y_rep, stan::math::rep_vector(0.0, n_subjs),
+        "assigning variable lm_y_rep");
+      {
+        current_statement__ = 65;
+        stan::math::validate_non_negative_index("theta_c", "n_subjs", n_subjs);
+        current_statement__ = 66;
+        stan::math::validate_non_negative_index("theta_c", "n_free_params",
+          n_free_params);
+        Eigen::Matrix<double,-1,-1> theta_c =
+          Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_free_params,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 76;
+        for (int p = 1; p <= n_params; ++p) {
+          current_statement__ = 74;
+          if (stan::math::logical_negation(
+                stan::model::rvalue(is_constant, "is_constant",
+                  stan::model::index_uni(p)))) {
+            int q = std::numeric_limits<int>::min();
+            current_statement__ = 68;
+            q = stan::model::rvalue(param_to_free, "param_to_free",
+                  stan::model::index_uni(p));
+            current_statement__ = 71;
+            for (int s = 1; s <= n_subjs; ++s) {
+              current_statement__ = 69;
+              stan::model::assign(theta_c,
+                stan::model::rvalue(theta, "theta",
+                  stan::model::index_uni(s), stan::model::index_uni(p)),
+                "assigning variable theta_c", stan::model::index_uni(s),
+                stan::model::index_uni(q));
+            }
+            current_statement__ = 72;
+            stan::model::assign(theta_c,
+              stan::math::subtract(
+                stan::model::deep_copy(
+                  stan::model::rvalue(theta_c, "theta_c",
+                    stan::model::index_omni(), stan::model::index_uni(q))),
+                stan::math::rep_vector(
+                  stan::math::mean(
+                    stan::model::rvalue(theta_c, "theta_c",
+                      stan::model::index_omni(), stan::model::index_uni(q))),
+                  n_subjs)), "assigning variable theta_c",
+              stan::model::index_omni(), stan::model::index_uni(q));
+          }
+        }
+        current_statement__ = 77;
+        stan::model::assign(lm_y_predicted,
+          stan::math::add(
+            stan::math::multiply(
+              stan::math::add(stan::math::multiply(theta_c, lm_beta),
+                stan::math::multiply(X, lm_alpha)), lm_y_sd),
+            stan::math::rep_vector(lm_y_m, n_subjs)),
+          "assigning variable lm_y_predicted");
+        current_statement__ = 82;
+        if (make_predictions) {
+          current_statement__ = 80;
+          for (int s = 1; s <= n_subjs; ++s) {
+            current_statement__ = 78;
+            stan::model::assign(lm_y_rep,
+              stan::math::normal_rng(
+                stan::model::rvalue(lm_y_predicted, "lm_y_predicted",
+                  stan::model::index_uni(s)), (lm_sigma * lm_y_sd),
+                base_rng__), "assigning variable lm_y_rep",
+              stan::model::index_uni(s));
+          }
+        }
+      }
+      double t1_observed = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 18;
+      t1_observed = 0;
+      double t1_rep = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 19;
+      t1_rep = 0;
+      double t2_observed = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 20;
+      t2_observed = 0;
+      double t2_rep = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 21;
+      t2_rep = 0;
+      Eigen::Matrix<double,-1,1> t1_individual_observed =
+        Eigen::Matrix<double,-1,1>::Constant(n_subjs,
+          std::numeric_limits<double>::quiet_NaN());
+      current_statement__ = 22;
+      stan::model::assign(t1_individual_observed,
+        stan::math::rep_vector(0.0, n_subjs),
+        "assigning variable t1_individual_observed");
+      Eigen::Matrix<double,-1,1> t1_individual_rep =
         Eigen::Matrix<double,-1,1>::Constant(n_subjs,
           std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 23;
-      stan::model::assign(residuals,
-        stan::math::multiply(stan::math::subtract(lm_y_z, lm_y_z_predicted),
-          lm_y_sd), "assigning variable residuals");
-      Eigen::Matrix<double,-1,-1> predictions =
-        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
-          std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 24;
-      stan::model::assign(predictions,
-        stan::math::add(
+      stan::model::assign(t1_individual_rep,
+        stan::math::rep_vector(0.0, n_subjs),
+        "assigning variable t1_individual_rep");
+      current_statement__ = 187;
+      if (make_predictions) {
+        current_statement__ = 84;
+        stan::math::validate_non_negative_index("probability_matrix",
+          "n_subjs", n_subjs);
+        current_statement__ = 85;
+        stan::math::validate_non_negative_index("probability_matrix",
+          "n_cats", n_cats);
+        Eigen::Matrix<double,-1,-1> probability_matrix =
+          Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 87;
+        stan::math::validate_non_negative_index("expected_counts", "n_subjs",
+          n_subjs);
+        current_statement__ = 88;
+        stan::math::validate_non_negative_index("expected_counts", "n_cats",
+          n_cats);
+        Eigen::Matrix<double,-1,-1> expected_counts =
+          Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 89;
+        stan::model::assign(expected_counts,
+          stan::math::rep_matrix(0.0, n_subjs, n_cats),
+          "assigning variable expected_counts");
+        current_statement__ = 90;
+        stan::math::validate_non_negative_index("replicated_counts",
+          "n_subjs", n_subjs);
+        current_statement__ = 91;
+        stan::math::validate_non_negative_index("replicated_counts",
+          "n_cats", n_cats);
+        Eigen::Matrix<double,-1,-1> replicated_counts =
+          Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 92;
+        stan::model::assign(replicated_counts,
+          stan::math::rep_matrix(0.0, n_subjs, n_cats),
+          "assigning variable replicated_counts");
+        current_statement__ = 93;
+        stan::math::validate_non_negative_index("mean_expected", "n_cats",
+          n_cats);
+        Eigen::Matrix<double,1,-1> mean_expected =
+          Eigen::Matrix<double,1,-1>::Constant(n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 95;
+        stan::math::validate_non_negative_index("mean_rep", "n_cats", n_cats);
+        Eigen::Matrix<double,1,-1> mean_rep =
+          Eigen::Matrix<double,1,-1>::Constant(n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 97;
+        stan::math::validate_non_negative_index("inverse_mean_expected",
+          "n_cats", n_cats);
+        Eigen::Matrix<double,1,-1> inverse_mean_expected =
+          Eigen::Matrix<double,1,-1>::Constant(n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 99;
+        stan::math::validate_non_negative_index("centered_expected",
+          "n_subjs", n_subjs);
+        current_statement__ = 100;
+        stan::math::validate_non_negative_index("centered_expected",
+          "n_cats", n_cats);
+        Eigen::Matrix<double,-1,-1> centered_expected =
+          Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 102;
+        stan::math::validate_non_negative_index("centered_rep", "n_subjs",
+          n_subjs);
+        current_statement__ = 103;
+        stan::math::validate_non_negative_index("centered_rep", "n_cats",
+          n_cats);
+        Eigen::Matrix<double,-1,-1> centered_rep =
+          Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 105;
+        stan::math::validate_non_negative_index("covariance_expected",
+          "n_cats", n_cats);
+        current_statement__ = 106;
+        stan::math::validate_non_negative_index("covariance_expected",
+          "n_cats", n_cats);
+        Eigen::Matrix<double,-1,-1> covariance_expected =
+          Eigen::Matrix<double,-1,-1>::Constant(n_cats, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 108;
+        stan::math::validate_non_negative_index("covariance_rep", "n_cats",
+          n_cats);
+        current_statement__ = 109;
+        stan::math::validate_non_negative_index("covariance_rep", "n_cats",
+          n_cats);
+        Eigen::Matrix<double,-1,-1> covariance_rep =
+          Eigen::Matrix<double,-1,-1>::Constant(n_cats, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 111;
+        stan::math::validate_non_negative_index("inverse_sd_expected",
+          "n_cats", n_cats);
+        Eigen::Matrix<double,-1,1> inverse_sd_expected =
+          Eigen::Matrix<double,-1,1>::Constant(n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 113;
+        stan::math::validate_non_negative_index("covariance_weights",
+          "n_cats", n_cats);
+        current_statement__ = 114;
+        stan::math::validate_non_negative_index("covariance_weights",
+          "n_cats", n_cats);
+        Eigen::Matrix<double,-1,-1> covariance_weights =
+          Eigen::Matrix<double,-1,-1>::Constant(n_cats, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 116;
+        stan::math::validate_non_negative_index("inverse_expected_counts",
+          "n_subjs", n_subjs);
+        current_statement__ = 117;
+        stan::math::validate_non_negative_index("inverse_expected_counts",
+          "n_cats", n_cats);
+        Eigen::Matrix<double,-1,-1> inverse_expected_counts =
+          Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_cats,
+            std::numeric_limits<double>::quiet_NaN());
+        current_statement__ = 121;
+        for (int s = 1; s <= n_subjs; ++s) {
+          current_statement__ = 119;
+          stan::model::assign(probability_matrix,
+            stan::math::transpose(
+              stan::model::rvalue(probabilities, "probabilities",
+                stan::model::index_uni(s))),
+            "assigning variable probability_matrix",
+            stan::model::index_uni(s));
+        }
+        current_statement__ = 143;
+        for (int t = 1; t <= n_trees; ++t) {
+          int first = std::numeric_limits<int>::min();
+          current_statement__ = 122;
+          first = stan::model::rvalue(first_cat_per_tree,
+                    "first_cat_per_tree", stan::model::index_uni(t));
+          int last = std::numeric_limits<int>::min();
+          current_statement__ = 123;
+          last = ((first +
+            stan::model::rvalue(n_cats_per_tree, "n_cats_per_tree",
+              stan::model::index_uni(t)))
+            - 1);
+          int n_tree_cats = std::numeric_limits<int>::min();
+          current_statement__ = 124;
+          n_tree_cats = stan::model::rvalue(n_cats_per_tree,
+                          "n_cats_per_tree", stan::model::index_uni(t));
+          current_statement__ = 125;
+          stan::math::validate_non_negative_index("p_tree", "n_subjs",
+            n_subjs);
+          current_statement__ = 126;
+          stan::math::validate_non_negative_index("p_tree", "n_tree_cats",
+            n_tree_cats);
+          Eigen::Matrix<double,-1,-1> p_tree =
+            Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_tree_cats,
+              std::numeric_limits<double>::quiet_NaN());
+          current_statement__ = 127;
+          stan::model::assign(p_tree,
+            stan::model::rvalue(probability_matrix, "probability_matrix",
+              stan::model::index_omni(),
+              stan::model::index_min_max(first, last)),
+            "assigning variable p_tree");
+          current_statement__ = 128;
+          stan::math::validate_non_negative_index("p_tree_sums", "n_subjs",
+            n_subjs);
+          Eigen::Matrix<double,-1,1> p_tree_sums =
+            Eigen::Matrix<double,-1,1>::Constant(n_subjs,
+              std::numeric_limits<double>::quiet_NaN());
+          current_statement__ = 129;
+          stan::model::assign(p_tree_sums,
+            stan::math::multiply(p_tree,
+              stan::math::rep_vector(1.0, n_tree_cats)),
+            "assigning variable p_tree_sums");
+          current_statement__ = 130;
+          stan::math::validate_non_negative_index("expected_tree", "n_subjs",
+            n_subjs);
+          current_statement__ = 131;
+          stan::math::validate_non_negative_index("expected_tree",
+            "n_tree_cats", n_tree_cats);
+          Eigen::Matrix<double,-1,-1> expected_tree =
+            Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_tree_cats,
+              std::numeric_limits<double>::quiet_NaN());
+          current_statement__ = 133;
+          stan::model::assign(p_tree,
+            stan::math::diag_pre_multiply(
+              stan::math::elt_divide(1.0, p_tree_sums),
+              stan::model::deep_copy(p_tree)), "assigning variable p_tree");
+          current_statement__ = 134;
+          stan::model::assign(probability_matrix, p_tree,
+            "assigning variable probability_matrix",
+            stan::model::index_omni(),
+            stan::model::index_min_max(first, last));
+          current_statement__ = 135;
+          stan::model::assign(expected_tree,
+            stan::math::diag_pre_multiply(
+              stan::math::to_vector(
+                stan::model::rvalue(n_trials, "n_trials",
+                  stan::model::index_omni(), stan::model::index_uni(t))),
+              p_tree), "assigning variable expected_tree");
+          current_statement__ = 136;
+          stan::model::assign(expected_counts, expected_tree,
+            "assigning variable expected_counts", stan::model::index_omni(),
+            stan::model::index_min_max(first, last));
+          current_statement__ = 141;
+          for (int s = 1; s <= n_subjs; ++s) {
+            current_statement__ = 139;
+            if (stan::math::logical_gt(
+                  stan::model::rvalue(n_trials, "n_trials",
+                    stan::model::index_uni(s), stan::model::index_uni(t)), 0)) {
+              current_statement__ = 137;
+              stan::model::assign(replicated_counts,
+                stan::math::to_row_vector(
+                  stan::math::multinomial_rng(
+                    stan::math::to_vector(
+                      stan::model::rvalue(p_tree, "p_tree",
+                        stan::model::index_uni(s))),
+                    stan::model::rvalue(n_trials, "n_trials",
+                      stan::model::index_uni(s), stan::model::index_uni(t)),
+                    base_rng__)), "assigning variable replicated_counts",
+                stan::model::index_uni(s),
+                stan::model::index_min_max(first, last));
+            }
+          }
+        }
+        current_statement__ = 144;
+        stan::model::assign(inverse_expected_counts,
+          stan::math::elt_divide(
+            stan::math::rep_matrix(1.0, n_subjs, n_cats),
+            stan::math::add(expected_counts,
+              stan::math::rep_matrix(1e-12, n_subjs, n_cats))),
+          "assigning variable inverse_expected_counts");
+        current_statement__ = 145;
+        stan::model::assign(t1_individual_observed,
           stan::math::multiply(
-            stan::math::diag_post_multiply(theta_c, lm_beta), lm_y_sd),
-          lm_y_m), "assigning variable predictions");
-      Eigen::Matrix<double,-1,-1> y_marginalized =
-        Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_params,
-          std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 25;
-      stan::model::assign(y_marginalized,
-        stan::math::add(predictions,
-          stan::math::rep_matrix(residuals, n_params)),
-        "assigning variable y_marginalized");
-      Eigen::Matrix<double,-1,-1> ab =
-        Eigen::Matrix<double,-1,-1>::Constant(n_preds, n_params,
-          std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 26;
-      stan::model::assign(ab,
-        stan::math::elt_multiply(beta,
-          stan::math::rep_matrix(stan::math::transpose(lm_beta), n_preds)),
-        "assigning variable ab");
-      Eigen::Matrix<double,-1,1> lm_beta_star =
-        Eigen::Matrix<double,-1,1>::Constant(n_params,
-          std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 27;
-      stan::model::assign(lm_beta_star,
-        stan::math::elt_multiply(lm_beta, theta_sd),
-        "assigning variable lm_beta_star");
+            stan::math::elt_multiply(
+              stan::math::square(
+                stan::math::subtract(observed_counts, expected_counts)),
+              inverse_expected_counts), stan::math::rep_vector(1.0, n_cats)),
+          "assigning variable t1_individual_observed");
+        current_statement__ = 146;
+        stan::model::assign(t1_individual_rep,
+          stan::math::multiply(
+            stan::math::elt_multiply(
+              stan::math::square(
+                stan::math::subtract(replicated_counts, expected_counts)),
+              inverse_expected_counts), stan::math::rep_vector(1.0, n_cats)),
+          "assigning variable t1_individual_rep");
+        current_statement__ = 147;
+        stan::model::assign(mean_expected,
+          stan::math::divide(
+            stan::math::multiply(stan::math::rep_row_vector(1.0, n_subjs),
+              expected_counts), n_subjs), "assigning variable mean_expected");
+        current_statement__ = 148;
+        stan::model::assign(mean_rep,
+          stan::math::divide(
+            stan::math::multiply(stan::math::rep_row_vector(1.0, n_subjs),
+              replicated_counts), n_subjs), "assigning variable mean_rep");
+        current_statement__ = 151;
+        for (int c = 1; c <= n_cats; ++c) {
+          current_statement__ = 149;
+          stan::model::assign(inverse_mean_expected, (1.0 /
+            stan::math::fmax(
+              stan::model::rvalue(mean_expected, "mean_expected",
+                stan::model::index_uni(c)), 1e-12)),
+            "assigning variable inverse_mean_expected",
+            stan::model::index_uni(c));
+        }
+        current_statement__ = 152;
+        t1_observed = stan::math::sum(
+                        stan::math::elt_multiply(
+                          stan::math::square(
+                            stan::math::subtract(mean_observed, mean_expected)),
+                          inverse_mean_expected));
+        current_statement__ = 153;
+        t1_rep = stan::math::sum(
+                   stan::math::elt_multiply(
+                     stan::math::square(
+                       stan::math::subtract(mean_rep, mean_expected)),
+                     inverse_mean_expected));
+        current_statement__ = 185;
+        if (stan::math::logical_gt(n_subjs, 1)) {
+          current_statement__ = 154;
+          stan::model::assign(centered_expected,
+            stan::math::subtract(expected_counts,
+              stan::math::rep_matrix(mean_expected, n_subjs)),
+            "assigning variable centered_expected");
+          current_statement__ = 155;
+          stan::model::assign(centered_rep,
+            stan::math::subtract(replicated_counts,
+              stan::math::rep_matrix(mean_rep, n_subjs)),
+            "assigning variable centered_rep");
+          current_statement__ = 156;
+          stan::model::assign(covariance_expected,
+            stan::math::divide(stan::math::crossprod(centered_expected),
+              n_subjs), "assigning variable covariance_expected");
+          current_statement__ = 157;
+          stan::model::assign(covariance_rep,
+            stan::math::divide(stan::math::crossprod(centered_rep), n_subjs),
+            "assigning variable covariance_rep");
+          current_statement__ = 173;
+          for (int t = 1; t <= n_trees; ++t) {
+            int first = std::numeric_limits<int>::min();
+            current_statement__ = 158;
+            first = stan::model::rvalue(first_cat_per_tree,
+                      "first_cat_per_tree", stan::model::index_uni(t));
+            int last = std::numeric_limits<int>::min();
+            current_statement__ = 159;
+            last = ((first +
+              stan::model::rvalue(n_cats_per_tree, "n_cats_per_tree",
+                stan::model::index_uni(t)))
+              - 1);
+            int n_tree_cats = std::numeric_limits<int>::min();
+            current_statement__ = 160;
+            n_tree_cats = stan::model::rvalue(n_cats_per_tree,
+                            "n_cats_per_tree", stan::model::index_uni(t));
+            current_statement__ = 161;
+            stan::math::validate_non_negative_index("p_tree", "n_subjs",
+              n_subjs);
+            current_statement__ = 162;
+            stan::math::validate_non_negative_index("p_tree", "n_tree_cats",
+              n_tree_cats);
+            Eigen::Matrix<double,-1,-1> p_tree =
+              Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_tree_cats,
+                std::numeric_limits<double>::quiet_NaN());
+            current_statement__ = 163;
+            stan::model::assign(p_tree,
+              stan::model::rvalue(probability_matrix, "probability_matrix",
+                stan::model::index_omni(),
+                stan::model::index_min_max(first, last)),
+              "assigning variable p_tree");
+            current_statement__ = 164;
+            stan::math::validate_non_negative_index("expected_tree",
+              "n_subjs", n_subjs);
+            current_statement__ = 165;
+            stan::math::validate_non_negative_index("expected_tree",
+              "n_tree_cats", n_tree_cats);
+            Eigen::Matrix<double,-1,-1> expected_tree =
+              Eigen::Matrix<double,-1,-1>::Constant(n_subjs, n_tree_cats,
+                std::numeric_limits<double>::quiet_NaN());
+            current_statement__ = 166;
+            stan::model::assign(expected_tree,
+              stan::model::rvalue(expected_counts, "expected_counts",
+                stan::model::index_omni(),
+                stan::model::index_min_max(first, last)),
+              "assigning variable expected_tree");
+            current_statement__ = 167;
+            stan::math::validate_non_negative_index("mean_within_covariance",
+              "n_tree_cats", n_tree_cats);
+            current_statement__ = 168;
+            stan::math::validate_non_negative_index("mean_within_covariance",
+              "n_tree_cats", n_tree_cats);
+            Eigen::Matrix<double,-1,-1> mean_within_covariance =
+              Eigen::Matrix<double,-1,-1>::Constant(n_tree_cats, n_tree_cats,
+                std::numeric_limits<double>::quiet_NaN());
+            current_statement__ = 170;
+            stan::model::assign(mean_within_covariance,
+              stan::math::subtract(
+                stan::math::diag_matrix(
+                  stan::math::to_vector(
+                    stan::model::rvalue(mean_expected, "mean_expected",
+                      stan::model::index_min_max(first, last)))),
+                stan::math::divide(
+                  stan::math::multiply(stan::math::transpose(p_tree),
+                    expected_tree), n_subjs)),
+              "assigning variable mean_within_covariance");
+            current_statement__ = 171;
+            stan::model::assign(covariance_expected,
+              stan::math::add(
+                stan::model::deep_copy(
+                  stan::model::rvalue(covariance_expected,
+                    "covariance_expected",
+                    stan::model::index_min_max(first, last),
+                    stan::model::index_min_max(first, last))),
+                stan::math::multiply(((n_subjs - 1.0) / n_subjs),
+                  mean_within_covariance)),
+              "assigning variable covariance_expected",
+              stan::model::index_min_max(first, last),
+              stan::model::index_min_max(first, last));
+          }
+          current_statement__ = 180;
+          for (int c = 1; c <= n_cats; ++c) {
+            current_statement__ = 178;
+            if (stan::math::logical_gt(
+                  stan::model::rvalue(covariance_expected,
+                    "covariance_expected", stan::model::index_uni(c),
+                    stan::model::index_uni(c)), 0)) {
+              current_statement__ = 176;
+              stan::model::assign(inverse_sd_expected, (1.0 /
+                stan::math::sqrt(
+                  stan::model::rvalue(covariance_expected,
+                    "covariance_expected", stan::model::index_uni(c),
+                    stan::model::index_uni(c)))),
+                "assigning variable inverse_sd_expected",
+                stan::model::index_uni(c));
+            } else {
+              current_statement__ = 174;
+              stan::model::assign(inverse_sd_expected, 0,
+                "assigning variable inverse_sd_expected",
+                stan::model::index_uni(c));
+            }
+          }
+          current_statement__ = 181;
+          stan::model::assign(covariance_weights,
+            stan::math::multiply(inverse_sd_expected,
+              stan::math::transpose(inverse_sd_expected)),
+            "assigning variable covariance_weights");
+          current_statement__ = 182;
+          t2_observed = stan::math::sum(
+                          stan::math::elt_multiply(
+                            stan::math::square(
+                              stan::math::subtract(covariance_observed,
+                                covariance_expected)), covariance_weights));
+          current_statement__ = 183;
+          t2_rep = stan::math::sum(
+                     stan::math::elt_multiply(
+                       stan::math::square(
+                         stan::math::subtract(covariance_rep,
+                           covariance_expected)), covariance_weights));
+        }
+      }
+      current_statement__ = 18;
+      stan::math::check_greater_or_equal(function__, "t1_observed",
+        t1_observed, 0);
+      current_statement__ = 19;
+      stan::math::check_greater_or_equal(function__, "t1_rep", t1_rep, 0);
+      current_statement__ = 20;
+      stan::math::check_greater_or_equal(function__, "t2_observed",
+        t2_observed, 0);
+      current_statement__ = 21;
+      stan::math::check_greater_or_equal(function__, "t2_rep", t2_rep, 0);
       current_statement__ = 22;
-      stan::math::check_cov_matrix(function__, "Sigma", Sigma);
-      out__.write(mu);
-      out__.write(means);
+      stan::math::check_greater_or_equal(function__,
+        "t1_individual_observed", t1_individual_observed, 0);
+      current_statement__ = 23;
+      stan::math::check_greater_or_equal(function__, "t1_individual_rep",
+        t1_individual_rep, 0);
+      out__.write(marginal_predictor);
+      out__.write(mean_probability);
       out__.write(Sigma);
-      out__.write(residuals);
-      out__.write(predictions);
-      out__.write(y_marginalized);
-      out__.write(ab);
-      out__.write(lm_beta_star);
+      out__.write(rho_lower);
+      out__.write(lm_alpha);
+      out__.write(lm_y_predicted);
+      out__.write(lm_y_rep);
+      out__.write(t1_observed);
+      out__.write(t1_rep);
+      out__.write(t2_observed);
+      out__.write(t2_rep);
+      out__.write(t1_individual_observed);
+      out__.write(t1_individual_rep);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -1460,36 +2449,37 @@ public:
     try {
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,-1> deltahat_tilde =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_subjs,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> delta_raw =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_free_params,
+          n_subjs, DUMMY_VAR__);
       current_statement__ = 1;
-      stan::model::assign(deltahat_tilde,
-        in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params, n_subjs),
-        "assigning variable deltahat_tilde");
-      out__.write(deltahat_tilde);
+      stan::model::assign(delta_raw,
+        in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(n_free_params,
+          n_subjs), "assigning variable delta_raw");
+      out__.write(delta_raw);
       Eigen::Matrix<local_scalar_t__,-1,-1> L_Omega =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_params,
-          DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_free_params,
+          n_free_params, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(L_Omega,
-        in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(n_params, n_params),
-        "assigning variable L_Omega");
+        in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(n_free_params,
+          n_free_params), "assigning variable L_Omega");
       out__.write_free_cholesky_factor_corr(L_Omega);
       Eigen::Matrix<local_scalar_t__,-1,1> sigma =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_free_params,
+          DUMMY_VAR__);
       current_statement__ = 3;
       stan::model::assign(sigma,
-        in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_params),
+        in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_free_params),
         "assigning variable sigma");
       out__.write_free_lb(0, sigma);
       Eigen::Matrix<local_scalar_t__,-1,-1> beta =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_preds, n_params,
-          DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_preds,
+          n_free_params, DUMMY_VAR__);
       current_statement__ = 4;
       stan::model::assign(beta,
-        in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(n_preds, n_params),
-        "assigning variable beta");
+        in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(n_preds,
+          n_free_params), "assigning variable beta");
       out__.write(beta);
       Eigen::Matrix<local_scalar_t__,-1,1> lm_alpha_tilde =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_preds, DUMMY_VAR__);
@@ -1499,10 +2489,11 @@ public:
         "assigning variable lm_alpha_tilde");
       out__.write(lm_alpha_tilde);
       Eigen::Matrix<local_scalar_t__,-1,1> lm_beta =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_free_params,
+          DUMMY_VAR__);
       current_statement__ = 6;
       stan::model::assign(lm_beta,
-        in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_params),
+        in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_free_params),
         "assigning variable lm_beta");
       out__.write(lm_beta);
       local_scalar_t__ lm_sigma = DUMMY_VAR__;
@@ -1525,59 +2516,59 @@ public:
     (void) DUMMY_VAR__;
     try {
       current_statement__ = 1;
-      context__.validate_dims("parameter initialization", "deltahat_tilde",
+      context__.validate_dims("parameter initialization", "delta_raw",
         "double",
-        std::vector<size_t>{static_cast<size_t>(n_params),
+        std::vector<size_t>{static_cast<size_t>(n_free_params),
           static_cast<size_t>(n_subjs)});
       current_statement__ = 2;
       context__.validate_dims("parameter initialization", "L_Omega",
         "double",
-        std::vector<size_t>{static_cast<size_t>(n_params),
-          static_cast<size_t>(n_params)});
+        std::vector<size_t>{static_cast<size_t>(n_free_params),
+          static_cast<size_t>(n_free_params)});
       current_statement__ = 3;
       context__.validate_dims("parameter initialization", "sigma", "double",
-        std::vector<size_t>{static_cast<size_t>(n_params)});
+        std::vector<size_t>{static_cast<size_t>(n_free_params)});
       current_statement__ = 4;
       context__.validate_dims("parameter initialization", "beta", "double",
         std::vector<size_t>{static_cast<size_t>(n_preds),
-          static_cast<size_t>(n_params)});
+          static_cast<size_t>(n_free_params)});
       current_statement__ = 5;
       context__.validate_dims("parameter initialization", "lm_alpha_tilde",
         "double", std::vector<size_t>{static_cast<size_t>(n_preds)});
       current_statement__ = 6;
       context__.validate_dims("parameter initialization", "lm_beta",
-        "double", std::vector<size_t>{static_cast<size_t>(n_params)});
+        "double", std::vector<size_t>{static_cast<size_t>(n_free_params)});
       current_statement__ = 7;
       context__.validate_dims("parameter initialization", "lm_sigma",
         "double", std::vector<size_t>{});
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,-1> deltahat_tilde =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_subjs,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> delta_raw =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_free_params,
+          n_subjs, DUMMY_VAR__);
       {
-        std::vector<local_scalar_t__> deltahat_tilde_flat__;
+        std::vector<local_scalar_t__> delta_raw_flat__;
         current_statement__ = 1;
-        deltahat_tilde_flat__ = context__.vals_r("deltahat_tilde");
+        delta_raw_flat__ = context__.vals_r("delta_raw");
         current_statement__ = 1;
         pos__ = 1;
         current_statement__ = 1;
         for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
           current_statement__ = 1;
-          for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
+          for (int sym2__ = 1; sym2__ <= n_free_params; ++sym2__) {
             current_statement__ = 1;
-            stan::model::assign(deltahat_tilde, deltahat_tilde_flat__[(pos__
-              - 1)], "assigning variable deltahat_tilde",
-              stan::model::index_uni(sym2__), stan::model::index_uni(sym1__));
+            stan::model::assign(delta_raw, delta_raw_flat__[(pos__ - 1)],
+              "assigning variable delta_raw", stan::model::index_uni(sym2__),
+              stan::model::index_uni(sym1__));
             current_statement__ = 1;
             pos__ = (pos__ + 1);
           }
         }
       }
-      out__.write(deltahat_tilde);
+      out__.write(delta_raw);
       Eigen::Matrix<local_scalar_t__,-1,-1> L_Omega =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_params, n_params,
-          DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_free_params,
+          n_free_params, DUMMY_VAR__);
       {
         std::vector<local_scalar_t__> L_Omega_flat__;
         current_statement__ = 2;
@@ -1585,9 +2576,9 @@ public:
         current_statement__ = 2;
         pos__ = 1;
         current_statement__ = 2;
-        for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
           current_statement__ = 2;
-          for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
+          for (int sym2__ = 1; sym2__ <= n_free_params; ++sym2__) {
             current_statement__ = 2;
             stan::model::assign(L_Omega, L_Omega_flat__[(pos__ - 1)],
               "assigning variable L_Omega", stan::model::index_uni(sym2__),
@@ -1599,7 +2590,8 @@ public:
       }
       out__.write_free_cholesky_factor_corr(L_Omega);
       Eigen::Matrix<local_scalar_t__,-1,1> sigma =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_free_params,
+          DUMMY_VAR__);
       {
         std::vector<local_scalar_t__> sigma_flat__;
         current_statement__ = 3;
@@ -1607,7 +2599,7 @@ public:
         current_statement__ = 3;
         pos__ = 1;
         current_statement__ = 3;
-        for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
           current_statement__ = 3;
           stan::model::assign(sigma, sigma_flat__[(pos__ - 1)],
             "assigning variable sigma", stan::model::index_uni(sym1__));
@@ -1617,8 +2609,8 @@ public:
       }
       out__.write_free_lb(0, sigma);
       Eigen::Matrix<local_scalar_t__,-1,-1> beta =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_preds, n_params,
-          DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_preds,
+          n_free_params, DUMMY_VAR__);
       {
         std::vector<local_scalar_t__> beta_flat__;
         current_statement__ = 4;
@@ -1626,7 +2618,7 @@ public:
         current_statement__ = 4;
         pos__ = 1;
         current_statement__ = 4;
-        for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
           current_statement__ = 4;
           for (int sym2__ = 1; sym2__ <= n_preds; ++sym2__) {
             current_statement__ = 4;
@@ -1659,7 +2651,8 @@ public:
       }
       out__.write(lm_alpha_tilde);
       Eigen::Matrix<local_scalar_t__,-1,1> lm_beta =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_params, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_free_params,
+          DUMMY_VAR__);
       {
         std::vector<local_scalar_t__> lm_beta_flat__;
         current_statement__ = 6;
@@ -1667,7 +2660,7 @@ public:
         current_statement__ = 6;
         pos__ = 1;
         current_statement__ = 6;
-        for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+        for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
           current_statement__ = 6;
           stan::model::assign(lm_beta, lm_beta_flat__[(pos__ - 1)],
             "assigning variable lm_beta", stan::model::index_uni(sym1__));
@@ -1688,20 +2681,21 @@ public:
   get_param_names(std::vector<std::string>& names__, const bool
                   emit_transformed_parameters__ = true, const bool
                   emit_generated_quantities__ = true) const {
-    names__ = std::vector<std::string>{"deltahat_tilde", "L_Omega", "sigma",
+    names__ = std::vector<std::string>{"delta_raw", "L_Omega", "sigma",
                 "beta", "lm_alpha_tilde", "lm_beta", "lm_sigma"};
     if (emit_transformed_parameters__) {
       std::vector<std::string>
-        temp{"beta_scaled", "eta", "deltahat", "lm_y_z_predicted", "theta",
-             "theta_c", "branch_probabilities", "probabilities", "theta_sd",
-             "theta_m", "lm_alpha", "v_alpha"};
+        temp{"linear_predictor", "mean_probability_s", "effective_sigma",
+             "latent_location", "delta", "theta", "probabilities"};
       names__.reserve(names__.size() + temp.size());
       names__.insert(names__.end(), temp.begin(), temp.end());
     }
     if (emit_generated_quantities__) {
       std::vector<std::string>
-        temp{"mu", "means", "Sigma", "residuals", "predictions",
-             "y_marginalized", "ab", "lm_beta_star"};
+        temp{"marginal_predictor", "mean_probability", "Sigma", "rho_lower",
+             "lm_alpha", "lm_y_predicted", "lm_y_rep", "t1_observed",
+             "t1_rep", "t2_observed", "t2_rep", "t1_individual_observed",
+             "t1_individual_rep"};
       names__.reserve(names__.size() + temp.size());
       names__.insert(names__.end(), temp.begin(), temp.end());
     }
@@ -1712,55 +2706,51 @@ public:
            emit_generated_quantities__ = true) const {
     dimss__ = std::vector<std::vector<size_t>>{std::vector<size_t>{static_cast<
                                                                     size_t>(
-                                                                    n_params),
+                                                                    n_free_params),
                                                  static_cast<size_t>(n_subjs)},
-                std::vector<size_t>{static_cast<size_t>(n_params),
-                  static_cast<size_t>(n_params)},
-                std::vector<size_t>{static_cast<size_t>(n_params)},
+                std::vector<size_t>{static_cast<size_t>(n_free_params),
+                  static_cast<size_t>(n_free_params)},
+                std::vector<size_t>{static_cast<size_t>(n_free_params)},
                 std::vector<size_t>{static_cast<size_t>(n_preds),
-                  static_cast<size_t>(n_params)},
+                  static_cast<size_t>(n_free_params)},
                 std::vector<size_t>{static_cast<size_t>(n_preds)},
-                std::vector<size_t>{static_cast<size_t>(n_params)},
+                std::vector<size_t>{static_cast<size_t>(n_free_params)},
                 std::vector<size_t>{}};
     if (emit_transformed_parameters__) {
       std::vector<std::vector<size_t>>
-        temp{std::vector<size_t>{static_cast<size_t>(n_preds),
-               static_cast<size_t>(n_params)},
+        temp{std::vector<size_t>{static_cast<size_t>(n_subjs),
+               static_cast<size_t>(n_free_params)},
+             std::vector<size_t>{static_cast<size_t>(n_subjs),
+               static_cast<size_t>(n_free_params)},
+             std::vector<size_t>{static_cast<size_t>(n_subjs),
+               static_cast<size_t>(n_free_params)},
+             std::vector<size_t>{static_cast<size_t>(n_subjs),
+               static_cast<size_t>(n_free_params)},
+             std::vector<size_t>{static_cast<size_t>(n_subjs),
+               static_cast<size_t>(n_free_params)},
              std::vector<size_t>{static_cast<size_t>(n_subjs),
                static_cast<size_t>(n_params)},
              std::vector<size_t>{static_cast<size_t>(n_subjs),
-               static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_subjs)},
-             std::vector<size_t>{static_cast<size_t>(n_subjs),
-               static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_subjs),
-               static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_branches)},
-             std::vector<size_t>{static_cast<size_t>(n_subjs),
-               static_cast<size_t>(n_cats)},
-             std::vector<size_t>{static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_preds)},
-             std::vector<size_t>{static_cast<size_t>(n_subjs)}};
+               static_cast<size_t>(n_cats)}};
       dimss__.reserve(dimss__.size() + temp.size());
       dimss__.insert(dimss__.end(), temp.begin(), temp.end());
     }
     if (emit_generated_quantities__) {
       std::vector<std::vector<size_t>>
         temp{std::vector<size_t>{static_cast<size_t>(n_marginal),
-               static_cast<size_t>(n_params)},
+               static_cast<size_t>(n_free_params)},
              std::vector<size_t>{static_cast<size_t>(n_marginal),
-               static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_params),
-               static_cast<size_t>(n_params)},
+               static_cast<size_t>(n_free_params)},
+             std::vector<size_t>{static_cast<size_t>(n_free_params),
+               static_cast<size_t>(n_free_params)},
+             std::vector<size_t>{static_cast<size_t>(rho_lower_1dim__)},
+             std::vector<size_t>{static_cast<size_t>(n_preds)},
              std::vector<size_t>{static_cast<size_t>(n_subjs)},
-             std::vector<size_t>{static_cast<size_t>(n_subjs),
-               static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_subjs),
-               static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_preds),
-               static_cast<size_t>(n_params)},
-             std::vector<size_t>{static_cast<size_t>(n_params)}};
+             std::vector<size_t>{static_cast<size_t>(n_subjs)},
+             std::vector<size_t>{}, std::vector<size_t>{},
+             std::vector<size_t>{}, std::vector<size_t>{},
+             std::vector<size_t>{static_cast<size_t>(n_subjs)},
+             std::vector<size_t>{static_cast<size_t>(n_subjs)}};
       dimss__.reserve(dimss__.size() + temp.size());
       dimss__.insert(dimss__.end(), temp.begin(), temp.end());
     }
@@ -1770,22 +2760,22 @@ public:
                           emit_transformed_parameters__ = true, bool
                           emit_generated_quantities__ = true) const final {
     for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-      for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
-        param_names__.emplace_back(std::string() + "deltahat_tilde" + '.' +
+      for (int sym2__ = 1; sym2__ <= n_free_params; ++sym2__) {
+        param_names__.emplace_back(std::string() + "delta_raw" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
       }
     }
-    for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-      for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
+    for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+      for (int sym2__ = 1; sym2__ <= n_free_params; ++sym2__) {
         param_names__.emplace_back(std::string() + "L_Omega" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
       }
     }
-    for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+    for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
       param_names__.emplace_back(std::string() + "sigma" + '.' +
         std::to_string(sym1__));
     }
-    for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+    for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
       for (int sym2__ = 1; sym2__ <= n_preds; ++sym2__) {
         param_names__.emplace_back(std::string() + "beta" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
@@ -1795,33 +2785,41 @@ public:
       param_names__.emplace_back(std::string() + "lm_alpha_tilde" + '.' +
         std::to_string(sym1__));
     }
-    for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+    for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
       param_names__.emplace_back(std::string() + "lm_beta" + '.' +
         std::to_string(sym1__));
     }
     param_names__.emplace_back(std::string() + "lm_sigma");
     if (emit_transformed_parameters__) {
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_preds; ++sym2__) {
-          param_names__.emplace_back(std::string() + "beta_scaled" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "eta" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+          param_names__.emplace_back(std::string() + "linear_predictor" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "deltahat" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+          param_names__.emplace_back(std::string() + "mean_probability_s" +
+            '.' + std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-        param_names__.emplace_back(std::string() + "lm_y_z_predicted" + '.' +
-          std::to_string(sym1__));
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "effective_sigma" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "latent_location" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "delta" + '.' +
+            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
       }
       for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
@@ -1829,28 +2827,34 @@ public:
             std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "theta_c" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_branches; ++sym1__) {
-        param_names__.emplace_back(std::string() + "branch_probabilities" +
-          '.' + std::to_string(sym1__));
-      }
       for (int sym1__ = 1; sym1__ <= n_cats; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
           param_names__.emplace_back(std::string() + "probabilities" + '.' +
             std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        param_names__.emplace_back(std::string() + "theta_sd" + '.' +
-          std::to_string(sym1__));
+    }
+    if (emit_generated_quantities__) {
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
+          param_names__.emplace_back(std::string() + "marginal_predictor" +
+            '.' + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        param_names__.emplace_back(std::string() + "theta_m" + '.' +
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
+          param_names__.emplace_back(std::string() + "mean_probability" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_free_params; ++sym2__) {
+          param_names__.emplace_back(std::string() + "Sigma" + '.' +
+            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= rho_lower_1dim__; ++sym1__) {
+        param_names__.emplace_back(std::string() + "rho_lower" + '.' +
           std::to_string(sym1__));
       }
       for (int sym1__ = 1; sym1__ <= n_preds; ++sym1__) {
@@ -1858,54 +2862,24 @@ public:
           std::to_string(sym1__));
       }
       for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-        param_names__.emplace_back(std::string() + "v_alpha" + '.' +
+        param_names__.emplace_back(std::string() + "lm_y_predicted" + '.' +
           std::to_string(sym1__));
-      }
-    }
-    if (emit_generated_quantities__) {
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
-          param_names__.emplace_back(std::string() + "mu" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
-          param_names__.emplace_back(std::string() + "means" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
-          param_names__.emplace_back(std::string() + "Sigma" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
       }
       for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-        param_names__.emplace_back(std::string() + "residuals" + '.' +
+        param_names__.emplace_back(std::string() + "lm_y_rep" + '.' +
           std::to_string(sym1__));
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "predictions" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
+      param_names__.emplace_back(std::string() + "t1_observed");
+      param_names__.emplace_back(std::string() + "t1_rep");
+      param_names__.emplace_back(std::string() + "t2_observed");
+      param_names__.emplace_back(std::string() + "t2_rep");
+      for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
+        param_names__.emplace_back(std::string() + "t1_individual_observed" +
+          '.' + std::to_string(sym1__));
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "y_marginalized" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_preds; ++sym2__) {
-          param_names__.emplace_back(std::string() + "ab" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        param_names__.emplace_back(std::string() + "lm_beta_star" + '.' +
-          std::to_string(sym1__));
+      for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
+        param_names__.emplace_back(std::string() + "t1_individual_rep" + '.'
+          + std::to_string(sym1__));
       }
     }
   }
@@ -1914,21 +2888,21 @@ public:
                             emit_transformed_parameters__ = true, bool
                             emit_generated_quantities__ = true) const final {
     for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-      for (int sym2__ = 1; sym2__ <= n_params; ++sym2__) {
-        param_names__.emplace_back(std::string() + "deltahat_tilde" + '.' +
+      for (int sym2__ = 1; sym2__ <= n_free_params; ++sym2__) {
+        param_names__.emplace_back(std::string() + "delta_raw" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
       }
     }
-    for (int sym1__ = 1; sym1__ <= ((n_params * (n_params - 1)) /
+    for (int sym1__ = 1; sym1__ <= ((n_free_params * (n_free_params - 1)) /
          2); ++sym1__) {
       param_names__.emplace_back(std::string() + "L_Omega" + '.' +
         std::to_string(sym1__));
     }
-    for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+    for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
       param_names__.emplace_back(std::string() + "sigma" + '.' +
         std::to_string(sym1__));
     }
-    for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+    for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
       for (int sym2__ = 1; sym2__ <= n_preds; ++sym2__) {
         param_names__.emplace_back(std::string() + "beta" + '.' +
           std::to_string(sym2__) + '.' + std::to_string(sym1__));
@@ -1938,33 +2912,41 @@ public:
       param_names__.emplace_back(std::string() + "lm_alpha_tilde" + '.' +
         std::to_string(sym1__));
     }
-    for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+    for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
       param_names__.emplace_back(std::string() + "lm_beta" + '.' +
         std::to_string(sym1__));
     }
     param_names__.emplace_back(std::string() + "lm_sigma");
     if (emit_transformed_parameters__) {
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_preds; ++sym2__) {
-          param_names__.emplace_back(std::string() + "beta_scaled" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "eta" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+          param_names__.emplace_back(std::string() + "linear_predictor" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "deltahat" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+          param_names__.emplace_back(std::string() + "mean_probability_s" +
+            '.' + std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-        param_names__.emplace_back(std::string() + "lm_y_z_predicted" + '.' +
-          std::to_string(sym1__));
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "effective_sigma" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "latent_location" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
+          param_names__.emplace_back(std::string() + "delta" + '.' +
+            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
       }
       for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
@@ -1972,28 +2954,34 @@ public:
             std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "theta_c" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_branches; ++sym1__) {
-        param_names__.emplace_back(std::string() + "branch_probabilities" +
-          '.' + std::to_string(sym1__));
-      }
       for (int sym1__ = 1; sym1__ <= n_cats; ++sym1__) {
         for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
           param_names__.emplace_back(std::string() + "probabilities" + '.' +
             std::to_string(sym2__) + '.' + std::to_string(sym1__));
         }
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        param_names__.emplace_back(std::string() + "theta_sd" + '.' +
-          std::to_string(sym1__));
+    }
+    if (emit_generated_quantities__) {
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
+          param_names__.emplace_back(std::string() + "marginal_predictor" +
+            '.' + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        param_names__.emplace_back(std::string() + "theta_m" + '.' +
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
+          param_names__.emplace_back(std::string() + "mean_probability" + '.'
+            + std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= n_free_params; ++sym1__) {
+        for (int sym2__ = 1; sym2__ <= n_free_params; ++sym2__) {
+          param_names__.emplace_back(std::string() + "Sigma" + '.' +
+            std::to_string(sym2__) + '.' + std::to_string(sym1__));
+        }
+      }
+      for (int sym1__ = 1; sym1__ <= rho_lower_1dim__; ++sym1__) {
+        param_names__.emplace_back(std::string() + "rho_lower" + '.' +
           std::to_string(sym1__));
       }
       for (int sym1__ = 1; sym1__ <= n_preds; ++sym1__) {
@@ -2001,61 +2989,32 @@ public:
           std::to_string(sym1__));
       }
       for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-        param_names__.emplace_back(std::string() + "v_alpha" + '.' +
-          std::to_string(sym1__));
-      }
-    }
-    if (emit_generated_quantities__) {
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
-          param_names__.emplace_back(std::string() + "mu" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_marginal; ++sym2__) {
-          param_names__.emplace_back(std::string() + "means" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= (n_params + ((n_params * (n_params - 1))
-           / 2)); ++sym1__) {
-        param_names__.emplace_back(std::string() + "Sigma" + '.' +
+        param_names__.emplace_back(std::string() + "lm_y_predicted" + '.' +
           std::to_string(sym1__));
       }
       for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
-        param_names__.emplace_back(std::string() + "residuals" + '.' +
+        param_names__.emplace_back(std::string() + "lm_y_rep" + '.' +
           std::to_string(sym1__));
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "predictions" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
+      param_names__.emplace_back(std::string() + "t1_observed");
+      param_names__.emplace_back(std::string() + "t1_rep");
+      param_names__.emplace_back(std::string() + "t2_observed");
+      param_names__.emplace_back(std::string() + "t2_rep");
+      for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
+        param_names__.emplace_back(std::string() + "t1_individual_observed" +
+          '.' + std::to_string(sym1__));
       }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_subjs; ++sym2__) {
-          param_names__.emplace_back(std::string() + "y_marginalized" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        for (int sym2__ = 1; sym2__ <= n_preds; ++sym2__) {
-          param_names__.emplace_back(std::string() + "ab" + '.' +
-            std::to_string(sym2__) + '.' + std::to_string(sym1__));
-        }
-      }
-      for (int sym1__ = 1; sym1__ <= n_params; ++sym1__) {
-        param_names__.emplace_back(std::string() + "lm_beta_star" + '.' +
-          std::to_string(sym1__));
+      for (int sym1__ = 1; sym1__ <= n_subjs; ++sym1__) {
+        param_names__.emplace_back(std::string() + "t1_individual_rep" + '.'
+          + std::to_string(sym1__));
       }
     }
   }
   inline std::string get_constrained_sizedtypes() const {
-    return std::string("[{\"name\":\"deltahat_tilde\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_subjs) + "},\"block\":\"parameters\"},{\"name\":\"L_Omega\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"beta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"lm_alpha_tilde\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_preds) + "},\"block\":\"parameters\"},{\"name\":\"lm_beta\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"lm_sigma\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"beta_scaled\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"eta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"deltahat\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"lm_y_z_predicted\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta_c\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"branch_probabilities\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_branches) + "},\"block\":\"transformed_parameters\"},{\"name\":\"probabilities\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_cats) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"theta_sd\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta_m\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"lm_alpha\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_preds) + "},\"block\":\"transformed_parameters\"},{\"name\":\"v_alpha\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"transformed_parameters\"},{\"name\":\"mu\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"means\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"Sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"residuals\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"predictions\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"y_marginalized\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"ab\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"lm_beta_star\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"delta_raw\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_free_params) + ",\"cols\":" + std::to_string(n_subjs) + "},\"block\":\"parameters\"},{\"name\":\"L_Omega\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_free_params) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"parameters\"},{\"name\":\"sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_free_params) + "},\"block\":\"parameters\"},{\"name\":\"beta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"parameters\"},{\"name\":\"lm_alpha_tilde\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_preds) + "},\"block\":\"parameters\"},{\"name\":\"lm_beta\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_free_params) + "},\"block\":\"parameters\"},{\"name\":\"lm_sigma\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"linear_predictor\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"mean_probability_s\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"effective_sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"latent_location\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"delta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"probabilities\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_cats) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"marginal_predictor\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"mean_probability\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"Sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_free_params) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"rho_lower\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(rho_lower_1dim__) + "},\"block\":\"generated_quantities\"},{\"name\":\"lm_alpha\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_preds) + "},\"block\":\"generated_quantities\"},{\"name\":\"lm_y_predicted\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"lm_y_rep\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_observed\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_rep\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"}]");
   }
   inline std::string get_unconstrained_sizedtypes() const {
-    return std::string("[{\"name\":\"deltahat_tilde\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_params) + ",\"cols\":" + std::to_string(n_subjs) + "},\"block\":\"parameters\"},{\"name\":\"L_Omega\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(((n_params * (n_params - 1)) /2)) + "},\"block\":\"parameters\"},{\"name\":\"sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"beta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"lm_alpha_tilde\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_preds) + "},\"block\":\"parameters\"},{\"name\":\"lm_beta\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"parameters\"},{\"name\":\"lm_sigma\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"beta_scaled\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"eta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"deltahat\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"lm_y_z_predicted\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta_c\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"branch_probabilities\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_branches) + "},\"block\":\"transformed_parameters\"},{\"name\":\"probabilities\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_cats) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"theta_sd\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta_m\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"lm_alpha\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_preds) + "},\"block\":\"transformed_parameters\"},{\"name\":\"v_alpha\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"transformed_parameters\"},{\"name\":\"mu\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"means\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"Sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string((n_params + ((n_params * (n_params - 1)) /2))) + "},\"block\":\"generated_quantities\"},{\"name\":\"residuals\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"predictions\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"y_marginalized\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"ab\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"lm_beta_star\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"delta_raw\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_free_params) + ",\"cols\":" + std::to_string(n_subjs) + "},\"block\":\"parameters\"},{\"name\":\"L_Omega\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(((n_free_params * (n_free_params - 1)) /2)) + "},\"block\":\"parameters\"},{\"name\":\"sigma\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_free_params) + "},\"block\":\"parameters\"},{\"name\":\"beta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_preds) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"parameters\"},{\"name\":\"lm_alpha_tilde\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_preds) + "},\"block\":\"parameters\"},{\"name\":\"lm_beta\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_free_params) + "},\"block\":\"parameters\"},{\"name\":\"lm_sigma\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"linear_predictor\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"mean_probability_s\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"effective_sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"latent_location\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"delta\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_subjs) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"transformed_parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_params) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"probabilities\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(n_subjs) + ",\"element_type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_cats) + "}},\"block\":\"transformed_parameters\"},{\"name\":\"marginal_predictor\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"mean_probability\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_marginal) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"Sigma\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(n_free_params) + ",\"cols\":" + std::to_string(n_free_params) + "},\"block\":\"generated_quantities\"},{\"name\":\"rho_lower\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(rho_lower_1dim__) + "},\"block\":\"generated_quantities\"},{\"name\":\"lm_alpha\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_preds) + "},\"block\":\"generated_quantities\"},{\"name\":\"lm_y_predicted\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"lm_y_rep\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_observed\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t2_rep\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_observed\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"},{\"name\":\"t1_individual_rep\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(n_subjs) + "},\"block\":\"generated_quantities\"}]");
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void
@@ -2064,18 +3023,18 @@ public:
               emit_transformed_parameters = true, const bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = (((((((n_params * n_subjs) + (n_params *
-      n_params)) + n_params) + (n_preds * n_params)) + n_preds) + n_params) +
-      1);
+    const size_t num_params__ = (((((((n_free_params * n_subjs) +
+      (n_free_params * n_free_params)) + n_free_params) + (n_preds *
+      n_free_params)) + n_preds) + n_free_params) + 1);
     const size_t num_transformed = emit_transformed_parameters *
-      (((((((((((((n_preds * n_params) + (n_subjs * n_params)) + (n_subjs *
-      n_params)) + n_subjs) + (n_subjs * n_params)) + (n_subjs * n_params)) +
-      n_branches) + (n_subjs * n_cats)) + n_params) + n_params) + n_preds) +
-      n_subjs));
+      ((((((((n_subjs * n_free_params) + (n_subjs * n_free_params)) +
+      (n_subjs * n_free_params)) + (n_subjs * n_free_params)) + (n_subjs *
+      n_free_params)) + (n_subjs * n_params)) + (n_subjs * n_cats)));
     const size_t num_gen_quantities = emit_generated_quantities *
-      (((((((((n_marginal * n_params) + (n_marginal * n_params)) + (n_params
-      * n_params)) + n_subjs) + (n_subjs * n_params)) + (n_subjs * n_params))
-      + (n_preds * n_params)) + n_params));
+      ((((((((((((((n_marginal * n_free_params) + (n_marginal *
+      n_free_params)) + (n_free_params * n_free_params)) + rho_lower_1dim__)
+      + n_preds) + n_subjs) + n_subjs) + 1) + 1) + 1) + 1) + n_subjs) +
+      n_subjs));
     const size_t num_to_write = num_params__ + num_transformed +
       num_gen_quantities;
     std::vector<int> params_i;
@@ -2090,18 +3049,18 @@ public:
               emit_transformed_parameters = true, bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = (((((((n_params * n_subjs) + (n_params *
-      n_params)) + n_params) + (n_preds * n_params)) + n_preds) + n_params) +
-      1);
+    const size_t num_params__ = (((((((n_free_params * n_subjs) +
+      (n_free_params * n_free_params)) + n_free_params) + (n_preds *
+      n_free_params)) + n_preds) + n_free_params) + 1);
     const size_t num_transformed = emit_transformed_parameters *
-      (((((((((((((n_preds * n_params) + (n_subjs * n_params)) + (n_subjs *
-      n_params)) + n_subjs) + (n_subjs * n_params)) + (n_subjs * n_params)) +
-      n_branches) + (n_subjs * n_cats)) + n_params) + n_params) + n_preds) +
-      n_subjs));
+      ((((((((n_subjs * n_free_params) + (n_subjs * n_free_params)) +
+      (n_subjs * n_free_params)) + (n_subjs * n_free_params)) + (n_subjs *
+      n_free_params)) + (n_subjs * n_params)) + (n_subjs * n_cats)));
     const size_t num_gen_quantities = emit_generated_quantities *
-      (((((((((n_marginal * n_params) + (n_marginal * n_params)) + (n_params
-      * n_params)) + n_subjs) + (n_subjs * n_params)) + (n_subjs * n_params))
-      + (n_preds * n_params)) + n_params));
+      ((((((((((((((n_marginal * n_free_params) + (n_marginal *
+      n_free_params)) + (n_free_params * n_free_params)) + rho_lower_1dim__)
+      + n_preds) + n_subjs) + n_subjs) + 1) + 1) + 1) + 1) + n_subjs) +
+      n_subjs));
     const size_t num_to_write = num_params__ + num_transformed +
       num_gen_quantities;
     vars = std::vector<double>(num_to_write,
