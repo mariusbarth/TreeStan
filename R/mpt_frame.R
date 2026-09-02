@@ -1,112 +1,131 @@
-# ------------------------------------------------------------------------------
-# Build model matrices from eqn file and data
 
-mpt_frame <-function(
-  eqn_file
-  , restrictions = NULL
-) {
-  df <- read.table(file = eqn_file, skip = 1, stringsAsFactors = FALSE, row.names = NULL, header = FALSE)
 
-  df <- lapply(df, FUN = as.character)
-  df <- lapply(df, FUN = gsub, pattern = " ", replacement = "")
+#' @keywords internal
 
-  terms <- strsplit(df$V3, split = "*", fixed = TRUE)
+parse_eqn <- function(eqn_file) {
 
-  n_cat <- length(unique(df$V2))
-  n_branch <-length(df$V2)
+  df <- read.table(
+    file = eqn_file
+    , skip = 1L
+    , stringsAsFactors = FALSE
+    , row.names = NULL
+    , col.names = c("tree", "category", "equation")
+    , header = FALSE
+  ) |>
+    lapply(FUN = as.character) |>
+    lapply(FUN = gsub, pattern = "[ \t\r\n]", replacement = "") |>
+    list2DF()
 
-  # pars <- list()
-  #
-  # for(i in seq_along(terms)) {
-  #   # Is it an A or B term?
-  #   pars[[i]] <- grepl(terms[[i]], pattern = "1-", fixed = TRUE)
-  #   names(pars[[i]]) <-
-  # }
+  df$tree_idx <- as.integer(factor(df$tree, levels = unique(df$tree)))
+  df$category_idx <- as.integer(factor(df$category, levels = unique(df$category)))
+
+
+  # Sort by tree and category
+  df <- df[order(df$tree_idx, df$category_idx), , drop = FALSE]
+  rownames(df) <- NULL
+
+  terms <- strsplit(df$equation, split = "*", fixed = TRUE)
 
   abstract_tree <- lapply(
     X = terms
     , FUN = function(x) {
-      b <- grepl(x, pattern = "1-", fixed = TRUE)
-      theta <- gsub(gsub(x, pattern = "(1-", replacement = "", fixed = TRUE), pattern =")", replacement ="")
+      is_complement <- grepl(pattern = "^\\(1-(.+)\\)$", fixed = F, x)
+
+      x[is_complement] <- sub(
+        pattern = "^\\(1-(.+)\\)$"
+        , replacement = "\\1"
+        , x = x[is_complement]
+      )
+
       list(
-        a = theta[!b]
-        , b = theta[b]
+        a = x[!is_complement]
+        , b = x[is_complement]
       )
     }
   )
 
-  # equality constraints
-  if(!is.null(restrictions)) {
-    for (i in seq_along(restrictions)) {
-      abstract_tree <- lapply(
-        X = abstract_tree
-        , FUN = function(x) {
-          lapply(
-            X = x, FUN = function(x) {
-              x[x %in% restrictions[[i]]] <- names(restrictions)[i]
-              x
-            }
-          )
-        }
-      )
-    }
-  }
-  # print(abstract_tree)
-
-
-  #
-  parameter_names <- unique(unlist(abstract_tree))
-  n_theta <- length(parameter_names)
-
-  a <- array(0, dim = c(n_branch, n_cat, n_theta))
-  dimnames(a) <- list(branch = NULL, cat = unique(df$V2), theta = parameter_names)
-  b <- a
-
-  c <- array(0, dim = c(n_branch, n_cat))
-  dimnames(c) <- list(branch = NULL, cat = unique(df$V2))
-  # print(df)
-  for (i in seq_len(n_branch)) {
-    for (j in parameter_names) {
-      a[i, df$V2[i], j] <- sum(abstract_tree[[i]]$a == j)
-      b[i, df$V2[i], j] <- sum(abstract_tree[[i]]$b == j)
-      # print(j)
-    }
-    c[i, df$V2[i]] <- 1
-  }
-
-  constants <- rep(NA_real_, length(parameter_names))
-  names(constants) <- parameter_names
-
-  # Check for numerical constants hidden in eqn file
-  numerical_values <- suppressWarnings(as.numeric(parameter_names))
-  for (i in seq_along(numerical_values)) {
-    if(!is.na(numerical_values[i])) {
-      constants[i] <- pmin(pmax(numerical_values[[i]], sqrt(.Machine$double.eps)), 1 - sqrt(.Machine$double.eps))
-    }
-  }
-
-
-
-  list(a = a, b = b, c = c, constants = constants, trees = tapply(X = df$V2, list(df$V1), FUN = unique))
+  structure(
+    list(
+      df = df
+      , a = lapply(abstract_tree, FUN = `[[`, "a")
+      , b = lapply(abstract_tree, FUN = `[[`, "b")
+      , constants = numeric(0L)
+    )
+    , class = "parsed_eqn"
+  )
 }
 
 
-add_restrictions <- function(
-    model_frame
-    , restrictions = NULL
-    , verbose = FALSE
-) {
-  if(is.null(restrictions)) return(model_frame)
+
+
+#' @keywords internal
+
+add_restrictions <- function(x, restrictions = NULL, ...) {
+  UseMethod("add_restrictions", x)
+}
+
+
+
+
+# Apply parameter restrictions to abstract MPT
+#
+# Equality restrictions are applied by renaming terms.
+# Numerical constants are simply recorded.
+
+#' @keywords internal
+
+add_restrictions.parsed_eqn <- function(x, restrictions = NULL, verbose = FALSE) {
+
+  if(!length(restrictions)) return(x)
+  verbose <- isTRUE(verbose)
 
   for (i in seq_along(restrictions)) {
-    if(is.character(restrictions[[i]])) {       # equality constraints
 
-      p_new <- names(restrictions[i])
+    current_parameter_names <- unique(unlist(x[c("a", "b")], recursive = TRUE, use.names = FALSE))
+    p_new <- names(restrictions[i])
+
+
+    if(is.character(restrictions[[i]])) { # equality constraints
+
       p_old <- trimws(unlist(strsplit(unname(restrictions[[i]]), split = "=", fixed = TRUE)))
 
-      not_in_eqn <- setdiff(p_old, names(model_frame$constants))
+      if(is.null(p_new) || !nzchar(p_new)) p_new <- p_old[[1L]] # default to first parameter's name if no new name is specified
 
-      if(length(not_in_eqn) > 0L) {
+      not_in_eqn <- setdiff(p_old, current_parameter_names)
+
+      if(length(not_in_eqn)) {
+        stop(
+          "Parameter"
+          , if(length(not_in_eqn) > 1L) "s " else " "
+          , paste(encodeString(not_in_eqn, quote = "'"), collapse = ", ")
+          , " (used in restrictions) not found in model equations (i.e., .eqn file)."
+          , call. = FALSE
+        )
+      }
+
+      # Rename parameters directly in abstract tree representation
+      x$a <- lapply(
+        x$a
+        , FUN = function(y) {
+          y[y %in% p_old] <- p_new
+          y
+        }
+      )
+
+      x$b <- lapply(
+        x$b
+        , FUN = function(y) {
+          y[y %in% p_old] <- p_new
+          y
+        }
+      )
+
+    } else { # Fixations
+      if(is.null(p_new) || !nzchar(p_new)) stop("No parameter name specified for constant parameter.")
+
+      not_in_eqn <- setdiff(p_new, current_parameter_names)
+
+      if(length(not_in_eqn)) {
         stop(
           "Parameter "
           , paste(encodeString(not_in_eqn, quote = "'"), collapse = ", ")
@@ -115,36 +134,203 @@ add_restrictions <- function(
         )
       }
 
-      if(length(p_new) < 1L) p_new <- p_old[[1L]] # default to first parameter's name if no new name is specified
-
-      for (i in seq_len(nrow(model_frame$a))) {
-        for (j in seq_len(ncol(model_frame$a))) {
-          model_frame$a[i, j, p_old[[1]]] <- sum(model_frame$a[i, j, p_old])
-          model_frame$b[i, j, p_old[[1]]] <- sum(model_frame$b[i, j, p_old])
-        }
+      value <- as.numeric(restrictions[[i]])
+      if(length(value) != 1L || is.na(value) || value < 0 || value > 1) {
+        stop("Constant parameter values must be a single numeric between 0 and 1.")
       }
-      idx_p_old <- which(names(model_frame$constants) == p_old[[1]])
-      names(model_frame$constants)[[idx_p_old]] <- p_new
-      idx_p_old <- which(dimnames(model_frame$a)$theta == p_old[[1]])
-      dimnames(model_frame$a)$theta[idx_p_old] <- p_new
-      dimnames(model_frame$b)$theta[idx_p_old] <- p_new
 
-      for (j in p_old[-1]) {
-        idx_p_old <- which(names(model_frame$constants) == j)
-        model_frame$constants <- model_frame$constants[-idx_p_old]
-        idx_p_old <- which(dimnames(model_frame$a)$theta == j)
-        model_frame$a <- model_frame$a[, , -idx_p_old, drop = FALSE]
-        model_frame$b <- model_frame$b[, , -idx_p_old, drop = FALSE]
-      }
-    } else { # constant values
-      p <- names(restrictions[i])
-      if(verbose) message("Setting parameter ", encodeString(p, quote = "'"), " to a constant value of ", restrictions[[i]], ".")
-      stopifnot(length(restrictions[[i]]) == 1L)
-      model_frame$constants[p] <- restrictions[[i]] |> pmax(sqrt(.Machine$double.eps)) |> pmin(1 - sqrt(.Machine$double.eps))
-      # model_frame$c <- model_frame$c *
-      #   restrictions[[i]]^model_frame$a[, , p] *
-      #   (1 - restrictions[[i]])^model_frame$b[, , p]
+      if(verbose) message("Setting parameter ", encodeString(p_new, quote = "'"), " to a constant value of ", value, ".")
+      x$constants[p_new] <- value
     }
   }
-  model_frame
+  x
 }
+
+
+compile_mpt <- function(x) {
+
+  parameter_names <- unique(unlist(x[c("a", "b")], recursive = TRUE, use.names = FALSE))
+  n_params <- length(parameter_names)
+
+  tree_names <- unique(x$df$tree)
+  n_trees <- length(tree_names)
+
+  category_names <- unique(x$df$category)
+  n_cats <- length(category_names)
+  n_branches <- nrow(x$df)
+
+
+  # branch x parameter exponent matrices ----
+  a <- lapply(
+    parameter_names
+    , FUN = function(p){
+      vapply(x$a, FUN = function(a, p) {sum(a == p)}, FUN.VALUE = integer(1L), p = p)
+    }
+  ) |>
+    unlist(use.names = FALSE) |>
+    matrix(nrow = n_branches, ncol = n_params, dimnames = list(branch = NULL, theta = parameter_names))
+
+  b <-lapply(parameter_names, function(p){
+    vapply(x$b, FUN = function(b, p) {sum(b == p)}, FUN.VALUE = integer(1L), p = p)
+  }) |>
+    unlist(use.names = FALSE) |>
+    matrix(nrow = n_branches, ncol = n_params, dimnames = list(branch = NULL, theta = parameter_names))
+
+  # Constants ----
+  constants <- rep(NA_real_, n_params)
+  names(constants) <- parameter_names
+
+  if(length(x$constants)) {
+    constants[names(x$constants)] <- x$constants
+  }
+
+  is_constant <- !is.na(constants)
+  free_param_idx <- which(!is_constant)
+
+
+  # Branch structure ----
+  #
+  # parse_eqn() guarantees that branches are already ordered by
+  #
+  # tree -> category -> branch
+
+  branch_tree     <- x$df$tree_idx
+  branch_category <- x$df$category_idx
+
+  n_branches_per_cat <- tabulate(branch_category, nbins = n_cats)
+
+  first_branch_per_cat <- cumsum(
+    c(1L, n_branches_per_cat[-length(n_branches_per_cat)])
+  )
+
+  mc <- matrix(
+    as.integer(branch_category == rep(seq_len(n_cats), each = n_branches))
+    , nrow = n_branches
+    , ncol = n_cats
+    , dimnames = list(
+      branch = NULL
+      , category = category_names
+    )
+  )
+
+
+
+  # Category -> tree --------------------------------------------------------
+  #
+  # Because every category occupies one contiguous block, the first occurrence
+  # gives its tree.
+
+  first_category_row <- match(
+    seq_len(n_cats)
+    , branch_category
+  )
+
+  category_tree <- branch_tree[
+    first_category_row
+  ]
+
+
+  # Tree -> category ranges -------------------------------------------------
+
+  n_cats_per_tree <- tabulate(category_tree, nbins = n_trees)
+
+  first_cat_per_tree <- cumsum(
+    c(1L, n_cats_per_tree[-length(n_cats_per_tree)])
+  )
+
+
+  # Trees as human-readable category lists ---------------------------------
+
+  trees <- lapply(
+    seq_len(n_trees)
+    , FUN = function(tree_idx) {
+
+      category_names[
+        category_tree == tree_idx
+      ]
+    }
+  )
+
+  names(trees) <- tree_names
+
+
+  # Sanity checks -----------------------------------------------------------
+
+  stopifnot(
+    all(diff(branch_tree) >= 0L)
+    , all(diff(branch_category) >= 0L)
+    , sum(n_branches_per_cat) == n_branches
+    , sum(n_cats_per_tree) == n_cats
+    , length(first_branch_per_cat) == n_cats
+    , length(first_cat_per_tree) == n_trees
+  )
+
+
+  # Canonical compiled MPT --------------------------------------------------
+
+  structure(
+    list(
+      # Dimensions
+      n_trees      = n_trees
+      , n_cats     = n_cats
+      , n_branches = n_branches
+      , n_params   = n_params
+
+      # Names
+      , tree_names      = tree_names
+      , category_names  = category_names
+      , parameter_names = parameter_names
+
+      # Human-readable tree structure
+      , trees = trees
+
+      # Branch equations
+      , a = a
+      , b = b
+      , c = mc
+
+      # Parameters
+      , constants      = constants
+      , is_constant    = is_constant
+      , free_param_idx = as.integer(free_param_idx)
+
+      # Branch membership
+      , branch_tree     = branch_tree
+      , branch_category = branch_category
+
+      # Category membership
+      , category_tree = category_tree
+
+      # Contiguous category -> branch ranges
+      , first_branch_per_cat = first_branch_per_cat
+      , n_branches_per_cat   = n_branches_per_cat
+
+      # Contiguous tree -> category ranges
+      , first_cat_per_tree = first_cat_per_tree
+      , n_cats_per_tree    = n_cats_per_tree
+    )
+    , class = "compiled_mpt"
+  )
+}
+
+
+
+
+
+# ------------------------------------------------------------------------------
+# Build model matrices from eqn file and data
+
+mpt_frame <-function(
+  eqn_file
+  , restrictions = NULL
+  , verbose = FALSE
+) {
+
+  parse_eqn(eqn_file) |>
+    add_restrictions(restrictions = restrictions, verbose = verbose) |>
+    compile_mpt()
+}
+
+
+
+

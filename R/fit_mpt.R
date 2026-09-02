@@ -27,7 +27,7 @@ fit_mpt <- function(
   , chains = 4L
   , cores  = 4L
   , refresh = 0L
-  , verbose = FALSE
+  , verbose = interactive()
   , parameterization = c("marginal_mean", "latent_location")
   , joint_prior = TRUE
   , ...
@@ -43,8 +43,6 @@ fit_mpt <- function(
 
   data <- as.data.frame(data, make.names = FALSE)
 
-
-
   if(missing(restrictions)) restrictions <- NULL
 
 
@@ -53,32 +51,23 @@ fit_mpt <- function(
 
   do_lm <- isFALSE(is.null(lm_y))
 
+  # Formula processing
+  re_terms <- reformulas::findbars(formula)
+  random_terms <- if(length(re_terms)) TRUE else FALSE
 
+  if(random_terms) formula <- reformulas::nobars(formula)
 
   # process eqn file ----
   model_frame <- mpt_frame(
     eqn_file = model
-  ) |>
-    add_restrictions(restrictions = restrictions, verbose = verbose)
+    , restrictions = restrictions
+    , verbose = verbose
+  )
 
-  which_column <- function(x, data) {
-    y <- rep(NA, length(x))
-    for (i in seq_along(x)) {
-      y[i] <- which(colnames(data) == x[i])
-    }
-    y
-  }
 
   # process data ----
-
   if(TRUE) {
-    agg_data <- data[, colnames(model_frame$a), drop = FALSE]
-
-    tree_indices <- lapply(
-      X = model_frame$trees
-      , FUN = which_column
-      , data = agg_data
-    )
+    cat_data <- data[, model_frame$category_names, drop = FALSE]
 
     X <- model.matrix(object = formula, data = data)
     mf <- model.frame(formula = formula, data = data)
@@ -100,28 +89,28 @@ fit_mpt <- function(
     fake_constants[is.na(fake_constants)] <- 0
 
     standata <- list(
-      n_subjs = nrow(agg_data)
+      n_subjs = nrow(mf)
       , n_preds = ncol(X)
-      , n_params      = length(model_frame$constants)
-      , n_free_params = sum(is.na(model_frame$constants))
-      , n_branches = nrow(model_frame$a)
-      , n_cats = length(unlist(tree_indices))
-      , n_trees = length(tree_indices)
-      , y = agg_data
+      , n_params      = model_frame$n_params
+      , n_free_params = length(model_frame$free_param_idx)
+      , n_branches = model_frame$n_branches
+      , n_cats     = model_frame$n_cats
+      , n_trees    = model_frame$n_trees
+      , first_cat_per_tree = model_frame$first_cat_per_tree
+      , n_cats_per_tree = model_frame$n_cats_per_tree
+      , y = cat_data
       , X = X
       , X_marginal = X_marginal
       , n_marginal = nrow(X_marginal)
-      # , matrix_a = model_frame$a
-      # , matrix_b = model_frame$b
-      , theta_to_branch_a = apply(X = model_frame$a, c(1, 3), FUN = sum)
-      , theta_to_branch_b = apply(X = model_frame$b, c(1, 3), FUN = sum)
-      , branches_to_cats = model_frame$c
-      , show_data = 1
-      , make_predictions = 1
-      , set_priors = 1
+      , theta_to_branch_a = model_frame$a
+      , theta_to_branch_b = model_frame$b
+      , branches_to_cats  = model_frame$c
+      , show_data = 1L
+      , make_predictions = 1L
+      , set_priors = 1L
       , joint_prior = joint_prior
-      , is_constant = as.integer(!is.na(model_frame$constants))
-      , constants = fake_constants
+      , is_constant = as.integer(model_frame$is_constant)
+      , constants = unname(fake_constants)
       , theta_clamp = 1e-12
       , mean_probability_parameterization = as.integer(parameterization == "marginal_mean")
     )
@@ -136,16 +125,8 @@ fit_mpt <- function(
       ))
     }
 
-    # create empty indices
-    # for(i in 1:9) {
-    #   standata[[paste0("n_cats", i)]] <- 2
-    #   standata[[paste0("idx", i)]] <- 1:2
-    # }
-
-    standata$n_cats_per_tree <- vector(mode = "integer", length = length(tree_indices))
-    for(i in seq_along(tree_indices)) {
-      standata$n_cats_per_tree[i] <- length(tree_indices[[i]])
-      standata$first_cat_per_tree[i] <- as.integer(min(tree_indices[[i]]))
+    if(random_terms) {
+      # todo
     }
   }
   # print(tree_indices)
@@ -190,8 +171,8 @@ fit_mpt <- function(
   )
 
   # Post-processing ----
-  parameter_index <- seq_along(colnames(apply(X = model_frame$a, c(1, 3), FUN = sum)))
-  names(parameter_index) <- colnames(apply(X = model_frame$a, c(1, 3), FUN = sum))
+  parameter_index <- seq_along(model_frame$parameter_names)
+  names(parameter_index) <- model_frame$parameter_names
 
 
   # return object ----
@@ -199,7 +180,6 @@ fit_mpt <- function(
     "treestanfit"
     , out
     , parameter_index = parameter_index
-    # , X_marginal = X_marginal
     , marginal_means = marginal_means
     , standata = standata
     , model_frame = mf
