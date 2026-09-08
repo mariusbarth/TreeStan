@@ -73,13 +73,13 @@ data {
   int<lower=1> n_cats;    // categories
   int<lower=1> n_trees;
   int<lower=1> n_crit;
-  int<lower=0> y[n_subjs, n_cats];
+  array[n_subjs, n_cats] int<lower=0> y;
   int<lower=1> n_marginal;
   matrix[n_subjs, n_preds] X;
   matrix[n_marginal, n_preds] X_marginal;
 
-  int n_cats_per_tree[n_trees];
-  int first_cat_per_tree[n_trees];
+  array[n_trees] int n_cats_per_tree;
+  array[n_trees] int first_cat_per_tree;
 
 
   matrix[n_branches, n_params] theta_to_branch_a;
@@ -129,10 +129,10 @@ transformed parameters {
   real<lower=0> sigma_d_prime_vis; // = c_d_prime_vis * mu_d_prime_vis;
 
   // Level 1 parameter estimates
-  vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
+  array[n_subjs] vector<lower = 0, upper = 1>[n_params] theta;
 
   // Probability of category
-  vector<lower=0, upper=1>[n_cats] probabilities[n_subjs];
+  array[n_subjs] vector<lower=0, upper=1>[n_cats] probabilities;
 
   vector[n_subjs] d_prime_con = d_prime_con_s * .1;
 
@@ -251,6 +251,5 @@ generated quantities{
 
 
 }
-
 
 

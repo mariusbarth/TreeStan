@@ -8,14 +8,14 @@ data {
   int<lower=1> n_branches;// branches
   int<lower=1> n_cats;    // categories
   int<lower=1> n_trees;
-  int<lower=0> y[n_subjs, n_cats];
+  array[n_subjs, n_cats] int<lower=0> y;
   // int<lower=1> n_eta;
   int<lower=1> n_marginal;
   matrix[n_subjs, n_preds] X;
   matrix[n_marginal, n_preds] X_marginal;
 
-  int n_cats_per_tree[n_trees];
-  int first_cat_per_tree[n_trees];
+  array[n_trees] int n_cats_per_tree;
+  array[n_trees] int first_cat_per_tree;
 
   // real matrix_a[n_branches, n_cats, n_params];
   // real matrix_b[n_branches, n_cats, n_params];
@@ -24,8 +24,8 @@ data {
   matrix<lower=0>[n_branches, n_params] theta_to_branch_b;
   matrix<lower=0>[n_branches, n_cats] branches_to_cats;
 
-  int<lower=0, upper=1> is_constant[n_params];
-  real<lower=0, upper=1> constants[n_params];
+  array[n_params] int<lower=0, upper=1> is_constant;
+  array[n_params] real<lower=0, upper=1> constants;
 
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
@@ -38,7 +38,7 @@ data {
 
 transformed data {
   matrix[n_subjs, n_cats] observed_counts;
-  int<lower=0> n_trials[n_subjs, n_trees];
+  array[n_subjs, n_trees] int<lower=0> n_trials;
   row_vector[n_cats] mean_observed;
   matrix[n_subjs, n_cats] centered_observed;
   matrix[n_cats, n_cats] covariance_observed;
@@ -121,10 +121,10 @@ transformed parameters {
     , delta;
 
   // Level 1 parameter estimates
-  vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
+  array[n_subjs] vector<lower = 0, upper = 1>[n_params] theta;
 
   // Probability of category
-  vector<lower=0, upper=1>[n_cats] probabilities[n_subjs];
+  array[n_subjs] vector<lower=0, upper=1>[n_cats] probabilities;
 
 
   // Rescale parameters --------------------------------------------------------

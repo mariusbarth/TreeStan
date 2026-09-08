@@ -13,7 +13,7 @@ fit_mpt(
   chains = 4L,
   cores = 4L,
   refresh = 0L,
-  verbose = FALSE,
+  verbose = interactive(),
   parameterization = c("marginal_mean", "latent_location"),
   joint_prior = TRUE,
   ...
