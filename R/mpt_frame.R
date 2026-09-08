@@ -16,6 +16,8 @@ parse_eqn <- function(eqn_file) {
     lapply(FUN = gsub, pattern = "[ \t\r\n]", replacement = "") |>
     list2DF()
 
+  # Sorting and indexing of categories and trees ----
+
   df$tree_idx <- as.integer(factor(df$tree, levels = unique(df$tree)))
   df$category_idx <- as.integer(factor(df$category, levels = unique(df$category)))
 
@@ -24,6 +26,11 @@ parse_eqn <- function(eqn_file) {
   df <- df[order(df$tree_idx, df$category_idx), , drop = FALSE]
   rownames(df) <- NULL
 
+  # Re-create category_idx
+  df$category_idx <- as.integer(factor(df$category, levels = unique(df$category)))
+
+
+  # Create abstract tree representation of equations ----
   terms <- strsplit(df$equation, split = "*", fixed = TRUE)
 
   abstract_tree <- lapply(
@@ -44,12 +51,24 @@ parse_eqn <- function(eqn_file) {
     }
   )
 
+  # Detect numerical constants ----
+  numerical_values <- suppressWarnings(as.numeric(parameter_names))
+  is_numerical <- !is.na(numerical_values)
+
+  if(any(numerical_values[is_numerical] > 1 | numerical_values[is_numerical] < 0)) {
+    stop("Found numerical constants in model equations that exceed the unit interval.", call. = FALSE)
+  }
+
+  constants <- numerical_values[is_numerical]
+  names(constants) <- parameter_names(is_numerical)
+
+  # Return ----
   structure(
     list(
       df = df
       , a = lapply(abstract_tree, FUN = `[[`, "a")
       , b = lapply(abstract_tree, FUN = `[[`, "b")
-      , constants = numeric(0L)
+      , constants = constants
     )
     , class = "parsed_eqn"
   )
