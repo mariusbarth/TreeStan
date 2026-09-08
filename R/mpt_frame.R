@@ -51,6 +51,18 @@ parse_eqn <- function(eqn_file) {
     }
   )
 
+  # This somewhat complex code preserves ordering of parameters
+  parameter_names <- unique(
+    unlist(
+      Map(
+        f = c
+        , lapply(abstract_tree, FUN = `[[`, "a")
+        , lapply(abstract_tree, FUN = `[[`, "b")
+      )
+      , use.names = FALSE
+    )
+  )
+
   # Detect numerical constants ----
   numerical_values <- suppressWarnings(as.numeric(parameter_names))
   is_numerical <- !is.na(numerical_values)
@@ -60,7 +72,7 @@ parse_eqn <- function(eqn_file) {
   }
 
   constants <- numerical_values[is_numerical]
-  names(constants) <- parameter_names(is_numerical)
+  names(constants) <- parameter_names[is_numerical]
 
   # Return ----
   structure(
