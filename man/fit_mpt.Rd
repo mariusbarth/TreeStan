@@ -9,7 +9,7 @@ fit_mpt(
   data,
   restrictions,
   formula = ~1,
-  lm_y = NULL,
+  lm_formula = NULL,
   chains = 4L,
   cores = 4L,
   refresh = 0L,
@@ -28,8 +28,6 @@ fit_mpt(
 
 \item{formula}{An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).}
 
-\item{lm_y}{An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).}
-
 \item{chains}{Integer. Number of Markov chains to run. Default is 4.}
 
 \item{cores}{Integer. Number of CPU cores to use for parallel processing. Default is 4.}
@@ -37,6 +35,8 @@ fit_mpt(
 \item{verbose}{Logical. If TRUE, prints additional information during processing. Default is FALSE.}
 
 \item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
+
+\item{lm_y}{An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).}
 }
 \description{
 This function fits a latent-trait MPT model to the provided data using Stan.

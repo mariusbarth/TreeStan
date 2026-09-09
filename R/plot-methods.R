@@ -149,35 +149,66 @@ plot.p_spike <- function(x, ylim = c(0, 1), tolerance = 1e-2, ...) {
 #' @method plot treestanfit
 #' @export
 
+#' @method plot treestanfit
+#' @export
+
 plot.treestanfit <- function(
-  x
-  , pars
-  , component = c("mpt", "lm")
-  , conf.int = .95
-  , pt.col = "black"
-  , xlim = NULL
-  , ylim = NULL
-  , xlab = NULL
-  , ylab = NULL
-  , main = NULL
-  , ...
+    x
+    , pars
+    , component = c("mpt", "lm")
+    , type = c("conditional", "bivariate")
+    , at = NULL
+    , theta_at = NULL
+    , residuals = c("partial", "predictive", "none")
+    , conf.int = .95
+    , pt.col = "black"
+    , xlim = NULL
+    , ylim = NULL
+    , xlab = NULL
+    , ylab = NULL
+    , main = NULL
+    , ...
 ) {
 
-  # Input validation ----
-  if (length(conf.int) != 1L || anyNA(conf.int) || !inherits(conf.int, "numeric")) stop("Argument 'conf.int' must be a length-one numeric.")
+  if(
+    length(conf.int) != 1L
+    || anyNA(conf.int)
+    || !inherits(conf.int, "numeric")
+  ) {
+    stop(
+      "Argument 'conf.int' must be a length-one numeric."
+    )
+  }
 
-  component <- match.arg(component, several.ok = FALSE)
-  if(component == "mpt") stop("Plots of the MPT model component are not yet implemented.")
+  component <- match.arg(
+    component
+    , several.ok = FALSE
+  )
+
+  type <- match.arg(
+    type
+    , several.ok = FALSE
+  )
+
+  residuals <- match.arg(
+    residuals
+    , several.ok = FALSE
+  )
+
+  if(component == "mpt") {
+    stop(
+      "Plots of the MPT model component are not yet implemented."
+    )
+  }
 
 
   # Parameter indexing -------------------------------------------------------
-  parameter_names <- names(x@parameter_index)
 
-  free_parameter_names <- parameter_names[
-    x@standata$is_constant == 0L
+  free_parameter_names <- x@model_frame$parameter_names[
+    x@model_frame$free_param_idx
   ]
 
-  if (missing(pars)) {
+  if(missing(pars)) {
     pars <- free_parameter_names
   }
 
@@ -186,7 +217,8 @@ plot.treestanfit <- function(
     , free_parameter_names
   )
 
-  if (length(constant_pars)) {
+  if(length(constant_pars)) {
+
     warning(
       "Ignoring constant parameters: "
       , paste(constant_pars, collapse = ", ")
@@ -200,218 +232,145 @@ plot.treestanfit <- function(
   }
 
 
-    # Posterior summaries ------------------------------------------------------
-    three_stats <- function(z) {
-      qs <- stats::quantile(z, probs = c(1 - conf.int, 1 + conf.int) / 2, names = FALSE)
+  # Plot ---------------------------------------------------------------------
 
-      c(
-        lower = qs[[1L]]
-        , mean = mean(z)
-        , upper = qs[[2L]]
-      )
-    }
+  for(j in seq_along(pars)) {
 
+    p <- pars[[j]]
 
-  theta_draws <- rstan::extract(x, pars = "theta")[[1L]]
-  marginal_draws <- rstan::extract(x, pars = "lm_y_marginal_theta")[[1L]]
-  lm_y_predicted_draws <- rstan::extract(x, pars = "lm_y_predicted")[[1L]]
-  lm_beta_draws <- rstan::extract(x, pars = "lm_beta")[[1L]]
-
-
-  # Full-model residual for each participant and posterior draw
-  residual_draws <- sweep(
-    lm_y_predicted_draws
-    , MARGIN = 2L
-    , STATS = x@standata$lm_y
-    , FUN = function(predicted, observed) observed - predicted
-  )
-
-
-  # Add the full-model residual back to each focal marginal prediction.
-  #
-  # Dimensions:
-  #   marginal_draws : draws x subjects x free parameters
-  #   residual_draws : draws x subjects
-  adjusted_draws <- sweep(
-    marginal_draws
-    , MARGIN = c(1L, 2L)
-    , STATS = residual_draws
-    , FUN = "+"
-  )
-
-
-  theta <- apply(
-    theta_draws
-    , MARGIN = 2:3
-    , FUN = three_stats
-  )
-
-  marginal <- apply(
-    marginal_draws
-    , MARGIN = 2:3
-    , FUN = three_stats
-  )
-
-  adjusted <- apply(
-    adjusted_draws
-    , MARGIN = 2:3
-    , FUN = three_stats
-  )
-
-
-    # Plot ---------------------------------------------------------------------
-    theta_new <- seq(
-      0
-      , 1
-      , length.out = 100L
+    prediction <- lm_parameter_prediction(
+      x
+      , parameter = p
+      , at = at
+      , theta_at = theta_at
+      , type = type
+      , residuals = residuals
+      , conf.int = conf.int
+      , theta_range = if(is.null(xlim)) {
+        c(0, 1)
+      } else {
+        xlim
+      }
     )
 
-    for (p in pars) {
+    ylim_p <- if(is.null(ylim)) {
 
-      # p: index in full theta
-      # q: corresponding index among freely estimated parameters
-      i <- x@parameter_index[[p]]
-      q <- match(
-        p
-        , free_parameter_names
+      range(
+        prediction$line$lower
+        , prediction$line$upper
+        , prediction$points$y_lower
+        , prediction$points$y_upper
+        , finite = TRUE
       )
 
+    } else {
 
-      # Marginal regression curve ---------------------------------------------
-      #
-      # In Stan:
-      #
-      # y_marginal =
-      #   marginal_baseline
-      #   + (theta - mean(theta)) * lm_beta * lm_y_sd
-      #
-      # Since theta is centered, the mean over participants of
-      # lm_y_marginal_theta is exactly marginal_baseline for each draw.
+      ylim
+    }
 
-      marginal_baseline <- rowMeans(
-        marginal_draws[, , q, drop = FALSE]
-        , dims = 1L
-      )
+    plot.new()
 
-      theta_mean <- rowMeans(
-        theta_draws[, , i, drop = FALSE]
-        , dims = 1L
-      )
-
-      slope <- lm_beta_draws[, q] *
-        x@standata$lm_y_sd
-
-
-      newdata_predicted <- vapply(
-        theta_new
-        , FUN = function(theta_value) {
-
-          y <- marginal_baseline +
-            (theta_value - theta_mean) * slope
-
-          three_stats(y)
-        }
-        , FUN.VALUE = c(
-          lower = 0
-          , mean = 0
-          , upper = 0
-        )
-      )
-
-
-      # Plot limits ------------------------------------------------------------
-      if(is.null(ylim)) {
-        ylim <- range(
-          marginal[c(1L, 3L), , q]
-          , newdata_predicted[c(1L, 3L), ]
-          , finite = TRUE
-        )
-      }
-
-      plot.new()
-
-      plot.window(
-        xlim = if(is.null(xlim)) c(0, 1) else xlim
-        , ylim = ylim
-        , ...
-      )
-
-
-      # Participant-level posterior uncertainty -------------------------------
-      arrows(
-        x0 = theta[2L, , i]
-        , y0 = adjusted[1L, , q]
-        , y1 = adjusted[3L, , q]
-        , length = .02
-        , code = 3
-        , angle = 90
-        , col = "grey70"
-      )
-
-      arrows(
-        x0 = theta[1L, , i]
-        , x1 = theta[3L, , i]
-        , y0 = adjusted[2L, , q]
-        , length = .02
-        , code = 3
-        , angle = 90
-        , col = "grey70"
-      )
-
-
-      # Marginal regression ----------------------------------------------------
-      lines(
-        x = theta_new
-        , y = newdata_predicted[2L, ]
-      )
-
-      lines(
-        x = theta_new
-        , y = newdata_predicted[1L, ]
-        , lty = "dashed"
-      )
-
-      lines(
-        x = theta_new
-        , y = newdata_predicted[3L, ]
-        , lty = "dashed"
-      )
-
-
-      # Participant points -----------------------------------------------------
-      mf <- x@model_frame
-
-      if (ncol(mf) > 0L) {
-        bg <- mf[[1L]]
+    plot.window(
+      xlim = if(is.null(xlim)) {
+        c(0, 1)
       } else {
-        bg <- 1
+        xlim
       }
-
-      points(
-        x = theta[2L, , i]
-        , y = adjusted[2L, , q]
-        , pch = 21
-        , col = pt.col
-        , bg = bg
-      )
+      , ylim = ylim_p
+      , ...
+    )
 
 
-      # Axes and labels --------------------------------------------------------
-      axis(side = 1)
-      axis(side = 2)
+    # Participant-level uncertainty -----------------------------------------
 
-      if (is.null(main)) main <- names(x@parameter_index)[p]
+    arrows(
+      x0 = prediction$points$theta_lower
+      , x1 = prediction$points$theta_upper
+      , y0 = prediction$points$y
+      , length = .02
+      , code = 3
+      , angle = 90
+      , col = "grey70"
+    )
 
-      title(
-        xlab = if(length(xlab) > 1L) xlab[[p]] else xlab
-        , ylab = ylab
-      )
+    if(type == "conditional") {
 
-      title(
-        main = if(length(main) > 1L) main[[p]] else main
-        , line = 0
+      arrows(
+        x0 = prediction$points$theta
+        , y0 = prediction$points$y_lower
+        , y1 = prediction$points$y_upper
+        , length = .02
+        , code = 3
+        , angle = 90
+        , col = "grey70"
       )
     }
 
-    invisible(NULL)
+
+    # Regression relationship ------------------------------------------------
+
+    lines(
+      x = prediction$line$theta
+      , y = prediction$line$mean
+    )
+
+    lines(
+      x = prediction$line$theta
+      , y = prediction$line$lower
+      , lty = "dashed"
+    )
+
+    lines(
+      x = prediction$line$theta
+      , y = prediction$line$upper
+      , lty = "dashed"
+    )
+
+
+    # Participant points -----------------------------------------------------
+
+    points(
+      x = prediction$points$theta
+      , y = prediction$points$y
+      , pch = 21
+      , col = pt.col
+      , bg = pt.col
+    )
+
+
+    # Axes and labels --------------------------------------------------------
+
+    axis(side = 1)
+    axis(side = 2)
+
+    xlab_p <- if(is.null(xlab)) {
+      p
+    } else if(length(xlab) > 1L) {
+      xlab[[j]]
+    } else {
+      xlab
+    }
+
+    ylab_p <- if(is.null(ylab)) {
+      deparse(x@lm_formula_frame$formula[[2L]])
+    } else {
+      ylab
+    }
+
+    main_p <- if(is.null(main)) {
+      p
+    } else if(length(main) > 1L) {
+      main[[j]]
+    } else {
+      main
+    }
+
+    title(
+      xlab = xlab_p
+      , ylab = ylab_p
+      , main = main_p
+    )
   }
+
+  invisible(NULL)
+}

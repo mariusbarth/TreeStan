@@ -11,40 +11,62 @@ setMethod(
     pnames_matrix <- outer(free_parameter_names, free_parameter_names, FUN = paste, sep = ",")
     pnames <- pnames_matrix[lower.tri(pnames_matrix)]
 
-    means <- as.data.frame(
-      callNextMethod(object, pars = "mean_probability")$summary
+
+    means_summary <- as.data.frame(
+      callNextMethod(
+        object
+        , pars = "mean_probability"
+      )$summary
       , make.names = FALSE
       , check.names = FALSE
     )
-    split_names <- strsplit(rownames(means), split = "\\[|\\]|,")
-    cond <- as.integer(vapply(split_names, FUN = "[[", i = 2L, FUN.VALUE = character(1L)))
-    param <- as.integer(vapply(split_names, FUN = "[[", i = 3L, FUN.VALUE = character(1L)))
+
+    split_names <- strsplit(
+      rownames(means_summary)
+      , split = "\\[|\\]|,"
+    )
+
+    grid_idx <- as.integer(
+      vapply(
+        split_names
+        , FUN = "[["
+        , i = 2L
+        , FUN.VALUE = character(1L)
+      )
+    )
+
+    param <- as.integer(
+      vapply(
+        split_names
+        , FUN = "[["
+        , i = 3L
+        , FUN.VALUE = character(1L)
+      )
+    )
 
     means <- cbind(
-      object@marginal_means[cond, , drop = FALSE]
+      object@formula_frame$reference_grid[grid_idx, , drop = FALSE]
       , parameter = free_parameter_names[param]
-      , means
+      , means_summary
     )
     rownames(means) <- NULL
 
     mu <- cbind(
-      object@marginal_means[cond, , drop = FALSE]
+      object@formula_frame$reference_grid[grid_idx, , drop = FALSE]
       , parameter = free_parameter_names[param]
       , as.data.frame(
-        callNextMethod(object, pars = "marginal_predictor")$summary
+        callNextMethod(object, pars = "reference_predictor")$summary
         , make.names = FALSE
         , check.names = FALSE
       )
     )
     rownames(mu) <- NULL
 
+
     sigma <- cbind(
       parameter = free_parameter_names
       , as.data.frame(
-        callNextMethod(object, pars = "sigma")$summary
-        , make.names = FALSE
-        , check.names = FALSE
-      )
+        callNextMethod(object, pars = "sigma")$summary, make.names = FALSE, check.names = FALSE)
     )
     rownames(sigma) <- NULL
 
@@ -84,35 +106,23 @@ setMethod(
 
     # Fixed effects: a paths -----------------------------------------------------
     beta <- as.data.frame(object, pars = "beta")
+
     beta_BF <- savage_dickey(
       beta
       , prior_sd = 1
     )
 
-    split_names <- gsub(
+    beta_idx <- gsub(
       colnames(beta)
-      , pattern     = "beta\\[|\\]"
+      , pattern = "beta\\[|\\]"
       , replacement = ""
     ) |>
-      strsplit(
-        split = ","
-        , fixed = TRUE
-      )
+      as.integer()
 
     fixed_effects <- list2DF(list(
-      term = colnames(object@standata$X)[
-        vapply(
-          split_names
-          , FUN = function(x) as.integer(x[[1L]])
-          , FUN.VALUE = integer(1L)
-        )
-      ]
+      term = object@formula_frame$beta_terms[beta_idx]
       , parameter = free_parameter_names[
-        vapply(
-          split_names
-          , FUN = function(x) as.integer(x[[2L]])
-          , FUN.VALUE = integer(1L)
-        )
+        object@formula_frame$beta_param[beta_idx]
       ]
       , estimate = colMeans(beta)
       , logBF    = beta_BF$logBF
@@ -123,9 +133,10 @@ setMethod(
 
 
     # Outcome effects: b paths --------------------------------------------------
+
     b_path <- NULL
 
-    if (!is.null(object@standata$lm_beta_prior_sd)) {
+    if(!is.null(object@standata$lm_beta_prior_sd)) {
 
       lm_beta <- as.data.frame(
         object
@@ -137,19 +148,19 @@ setMethod(
         , prior_sd = object@standata$lm_beta_prior_sd
       )
 
-      parameter_index <- gsub(
+      lm_beta_index <- gsub(
         colnames(lm_beta)
-        , pattern     = "lm_beta\\[|\\]"
+        , pattern = "lm_beta\\[|\\]"
         , replacement = ""
       ) |>
         as.integer()
 
       b_path <- list2DF(list(
-        parameter = free_parameter_names[parameter_index]
+        term = object@lm_formula_frame$lm_beta_names[lm_beta_index]
         , estimate = colMeans(lm_beta)
-        , logBF    = lm_beta_BF$logBF
-        , BF_10    = lm_beta_BF$BF_10
-        , BF_01    = lm_beta_BF$BF_01
+        , logBF = lm_beta_BF$logBF
+        , BF_10 = lm_beta_BF$BF_10
+        , BF_01 = lm_beta_BF$BF_01
       ))
     }
 
@@ -165,6 +176,7 @@ setMethod(
       , model_adequacy = adequacy
       , fixed_effects = fixed_effects
       , b_path = b_path
-    )
+    ) |>
+      Filter(f = Negate(is.null))
   }
 )

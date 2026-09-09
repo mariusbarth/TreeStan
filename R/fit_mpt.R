@@ -23,7 +23,7 @@ fit_mpt <- function(
   , data
   , restrictions
   , formula = ~ 1
-  , lm_y = NULL
+  , lm_formula = NULL
   , chains = 4L
   , cores  = 4L
   , refresh = 0L
@@ -35,9 +35,11 @@ fit_mpt <- function(
 
   args <- list(...)
 
-  eqn_file <- args$eqn_file
+  if(length(args$lm_y)) stop("Argument 'lm_y' is deprecated. Please check ?fit_mpt for remedies.")
 
   # Input validation ----
+
+  eqn_file <- args$eqn_file
   if(length(eqn_file)) stop("Argument 'eqn_file' is deprecated. Please use 'model' instead.")
   if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
 
@@ -45,19 +47,13 @@ fit_mpt <- function(
 
   if(missing(restrictions)) restrictions <- NULL
 
-
   parameterization <- match.arg(parameterization, several.ok = FALSE)
-  joint_prior <- as.integer(isTRUE(joint_prior))
+  joint_prior <- isTRUE(joint_prior)
+  do_lm <- !is.null(lm_formula)
 
-  do_lm <- isFALSE(is.null(lm_y))
 
-  # Formula processing
-  re_terms <- reformulas::findbars(formula)
-  random_terms <- if(length(re_terms)) TRUE else FALSE
 
-  if(random_terms) formula <- reformulas::nobars(formula)
-
-  # process eqn file ----
+  # Process eqn file ----
   model_frame <- mpt_frame(
     eqn_file = model
     , restrictions = restrictions
@@ -65,71 +61,43 @@ fit_mpt <- function(
   )
 
 
-  # process data ----
-  if(TRUE) {
-    cat_data <- data[, model_frame$category_names, drop = FALSE]
-
-    X <- model.matrix(object = formula, data = data)
-    mf <- model.frame(formula = formula, data = data)
-
-    if( ncol(mf) > 0L ) {
-      marginal_means <- mf |>
-        lapply(levels) |>
-        do.call(what = "expand.grid")
-      for (i in colnames(mf)) {
-        contrasts(marginal_means[[i]]) <- attr(data[[i]], "contrasts")
-      }
-      X_marginal <- model.matrix(object = formula, data = marginal_means)
-    } else {
-      marginal_means <- data.frame()
-      X_marginal <- matrix(1, nrow = 1L, ncol = 1L)
-    }
-
-    fake_constants <- model_frame$constants
-    fake_constants[is.na(fake_constants)] <- 0
-
-    standata <- list(
-      n_subjs = nrow(mf)
-      , n_preds = ncol(X)
-      , n_params      = model_frame$n_params
-      , n_free_params = length(model_frame$free_param_idx)
-      , n_branches = model_frame$n_branches
-      , n_cats     = model_frame$n_cats
-      , n_trees    = model_frame$n_trees
-      , first_cat_per_tree = model_frame$first_cat_per_tree
-      , n_cats_per_tree = model_frame$n_cats_per_tree
-      , y = cat_data
-      , X = X
-      , X_marginal = X_marginal
-      , n_marginal = nrow(X_marginal)
-      , theta_to_branch_a = model_frame$a
-      , theta_to_branch_b = model_frame$b
-      , branches_to_cats  = model_frame$c
-      , show_data = 1L
-      , make_predictions = 1L
-      , set_priors = 1L
-      , joint_prior = joint_prior
-      , is_constant = as.integer(model_frame$is_constant)
-      , constants = unname(fake_constants)
-      , theta_clamp = 1e-12
-      , mean_probability_parameterization = as.integer(parameterization == "marginal_mean")
+  # Process formulas ----
+  formula_frame <- parse_mpt_formula(
+    formula
+    , model_frame = model_frame
+  ) |>
+    compile_latent_trait_formula(
+      data = data
     )
 
-    if(do_lm) {
-      standata <- c(standata, list(
-          lm_y = unname(unlist(lm_y))
-        , lm_y_m = mean(lm_y)
-        , lm_y_sd = sd(lm_y)
-        , lm_alpha_scale = array(c(0, rep(1/4, length.out = standata$n_preds - 1)), dim = standata$n_preds)
-        , lm_beta_prior_sd = 2
-      ))
-    }
 
-    if(random_terms) {
-      # todo
-    }
+
+  # Continuous-outcome formula ----
+  lm_formula_frame <- if(do_lm) {
+    compile_lm_formula(
+      lm_formula
+      , data = data
+      , model_frame = model_frame
+    )
+  } else {
+    NULL
   }
-  # print(tree_indices)
+
+
+  standata <- make_latent_trait_standata(
+    model_frame = model_frame
+    , formula_frame = formula_frame
+    , data = data
+    , lm_formula_frame = lm_formula_frame
+    , show_data = TRUE
+    , make_predictions = TRUE
+    , set_priors = TRUE
+    , joint_prior = joint_prior
+    , mean_probability_parameterization = (parameterization == "marginal_mean")
+    , theta_clamp = 1e-12
+  )
+
+
 
   init_list <- lapply(
     X = seq_len(chains)
@@ -137,13 +105,16 @@ fit_mpt <- function(
 
       with(standata, {
         y <- list(
-          beta       = matrix(runif(n_preds * n_free_params, -1, 1), n_preds, n_free_params)
+          beta       = runif(n_beta, -1, 1)
           , sigma    = runif(n = n_free_params, min =  0.1, max = 0.8)
         )
 
         if(do_lm) {
-          y$lm_beta  <- runif(n = n_free_params, min = -1  , max = 1  )
-          y$lm_sigma <- runif(n = 1       , min =  0.2, max = 1  )
+          y$lm_alpha_tilde <- runif(n = n_lm_alpha, min = -1  , max = 1) |>
+            array(dim = n_lm_alpha)
+          y$lm_beta        <- runif(n = n_lm_beta , min = -1  , max = 1) |>
+            array(dim = n_lm_beta)
+          y$lm_sigma       <- runif(n = 1L        , min =  0.2, max = 1)
         }
         y
       })
@@ -158,17 +129,17 @@ fit_mpt <- function(
     , init = init_list
     , include = FALSE
     , pars = c(
-      "eta"
-      , if(compiled_model == "latent_trait") "phi_eta" else NULL
+      "linear_predictor"
+      , "mean_probability_s"
       , "L_Omega"
       , "probabilities"
-      , "branch_probabilities"
     )
     , chains = chains
     , cores  = cores
     , refresh = refresh
     , ...
   )
+
 
   # Post-processing ----
   parameter_index <- seq_along(model_frame$parameter_names)
@@ -177,11 +148,12 @@ fit_mpt <- function(
 
   # return object ----
   new(
-    "treestanfit"
+  "treestanfit"
     , out
     , parameter_index = parameter_index
-    , marginal_means = marginal_means
+    , model_frame = model_frame
+    , formula_frame = formula_frame
+    , lm_formula_frame = lm_formula_frame
     , standata = standata
-    , model_frame = mf
   )
 }

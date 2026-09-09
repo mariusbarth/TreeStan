@@ -2,7 +2,7 @@
 
 data {
   int<lower=1> n_subjs;   // subjects
-  int<lower=1> n_preds;   // number of fixed effects (k)
+  int<lower=1> n_beta;
   int<lower=1> n_params;  // MPT parameters
   int<lower=1, upper=n_params> n_free_params; // freely estimated MPT parameters
   int<lower=1> n_branches;// branches
@@ -10,9 +10,11 @@ data {
   int<lower=1> n_trees;
   array[n_subjs, n_cats] int<lower=0> y;
   // int<lower=1> n_eta;
-  int<lower=1> n_marginal;
-  matrix[n_subjs, n_preds] X;
-  matrix[n_marginal, n_preds] X_marginal;
+  int<lower=1> n_reference;
+  matrix[n_subjs, n_beta] X_beta;
+  array[n_beta] int<lower=1, upper=n_free_params> beta_param;
+
+  matrix[n_reference, n_beta] X_beta_reference;
 
   array[n_trees] int n_cats_per_tree;
   array[n_trees] int first_cat_per_tree;
@@ -108,14 +110,15 @@ parameters {
   matrix[n_free_params, n_subjs] delta_raw;
   cholesky_factor_corr[n_free_params] L_Omega;
   vector<lower=0>[n_free_params] sigma;
-  matrix[n_preds, n_free_params] beta;
+  vector[n_beta] beta;
 }
 
 transformed parameters {
 
-  matrix[n_subjs, n_free_params]
-    linear_predictor
-    , mean_probability_s
+  matrix[n_subjs, n_free_params] linear_predictor =
+    rep_matrix(0.0, n_subjs, n_free_params);
+
+  matrix[n_subjs, n_free_params] mean_probability_s
     , effective_sigma
     , latent_location
     , delta;
@@ -130,7 +133,12 @@ transformed parameters {
   // Rescale parameters --------------------------------------------------------
   // X * beta is mu in the original parameterization and eta in the
   // mean-probability parameterization.
-  linear_predictor = X * beta;
+  // linear_predictor = X * beta;
+  for (k in 1:n_beta) {
+    int p = beta_param[k];
+
+    linear_predictor[:, p] += X_beta[:, k] * beta[k];
+  }
 
   // Start with condition-independent participant-effect scales.
   effective_sigma = rep_matrix(sigma', n_subjs);
@@ -200,7 +208,7 @@ model {
 
     if (set_priors && n_free_params > 0) {
       // Means of multivariate normal
-      target += std_normal_lpdf(to_vector(beta));
+      target += std_normal_lpdf(beta);
 
       // Correlations of multivariate normal
       target += lkj_corr_cholesky_lpdf(L_Omega | 1); // L_Omega ~ lkj_corr_cholesky(1);
@@ -229,16 +237,24 @@ model {
 
 
 generated quantities {
-  matrix[n_marginal, n_free_params] marginal_predictor =
-    X_marginal * beta;
-  matrix[n_marginal, n_free_params] mean_probability;
+  matrix[n_reference, n_free_params] reference_predictor =
+    rep_matrix(0.0, n_reference, n_free_params);
+
+  for (k in 1:n_beta) {
+    int p = beta_param[k];
+
+    reference_predictor[:, p] += X_beta_reference[:, k] * beta[k];
+  }
+
+
+  matrix[n_reference, n_free_params] mean_probability;
 
   if (mean_probability_parameterization) {
-    mean_probability = Phi(marginal_predictor);
+    mean_probability = Phi(reference_predictor);
   } else {
     mean_probability = Phi(
-      marginal_predictor ./ sqrt(
-        1 + rep_matrix(square(sigma)', n_marginal)
+      reference_predictor ./ sqrt(
+        1 + rep_matrix(square(sigma)', n_reference)
       )
     );
   }

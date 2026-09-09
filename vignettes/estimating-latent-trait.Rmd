@@ -76,7 +76,7 @@ parameter values within a single model. Here, all model parameters are allowed t
 two experimental conditions.
 
 Main effects and interactions can be specified in the formula in the same way as for `lm()`.
-Currently, formula predictors must be factors; support for continuous predictors is planned.
+It is possible to include both categorical and continuous predictors for MPT parameters.
 
 ```{r}
 # We use sum-to-zero contrasts (i.e., effects coding)
@@ -90,7 +90,7 @@ all_conditions <- fit_mpt(
     , d = c("d1", "d2")
     , g = c("g", "a")
   )
-  , formula    = ~ ExpCond
+  , formula = ~ ExpCond
 )
 ```
 
@@ -117,11 +117,15 @@ coef(all_conditions, pars = "theta")
 ```
 
 
+## Predicting a continuous outcome
+
 ```{r}
 # We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
 
-all_conditions <- fit_mpt(
+kuhlmann$dv <- rnorm(nrow(kuhlmann))
+
+continuous_outcome_model <- fit_mpt(
   model = system.file("extdata/2htsm.eqn", package = "TreeStan")
   , data = kuhlmann
   , restrictions = list(
@@ -130,12 +134,17 @@ all_conditions <- fit_mpt(
     , g = c("g", "a")
   )
   , formula    = ~ ExpCond
-  , lm_y = rnorm(nrow(kuhlmann)) + as.numeric(kuhlmann$ExpCond)
+  , lm_formula = dv ~ 0 + ExpCond + theta(D) + theta(d)
 )
-summary(all_conditions)
+summary(continuous_outcome_model)
 ```
 
 ```{r}
+plot(
+  continuous_outcome_model
+  , component = "lm"
+  , pars = "d"
+)
 # TreeStan:::mediation_bayes_factors(all_conditions, term = "ExpCond1")
 ```
 
