@@ -343,6 +343,593 @@ compile_latent_trait_formula <- function(
 }
 
 
+#' Compile Trial-Level MPT Formula
+#'
+#' @param formula_frame A parsed MPT formula object returned by
+#'   [parse_mpt_formula()].
+#' @param data A data frame containing one row per trial.
+#'
+#' @return An object of class `"compiled_trial_formula"`.
+#'
+#' @keywords internal
+
+compile_trial_formula <- function(
+    formula_frame
+    , data
+) {
+
+  if(!inherits(formula_frame, "parsed_mpt_formula")) {
+    stop(
+      "'formula_frame' must inherit from class 'parsed_mpt_formula'."
+      , call. = FALSE
+    )
+  }
+
+  data <- as.data.frame(
+    data
+    , make.names = FALSE
+  )
+
+  formulas <- formula_frame$formulas
+  parameter_names <- formula_frame$parameter_names
+  parameter_idx <- formula_frame$parameter_idx
+
+  n_params <- length(parameter_names)
+  n_obs <- nrow(data)
+
+  if(length(formulas) != n_params) {
+    stop(
+      "The number of formulas does not match the number of free MPT parameters."
+      , call. = FALSE
+    )
+  }
+
+  names(formulas) <- parameter_names
+
+
+  # Split fixed and random effects -------------------------------------------
+
+  formula_parts <- lapply(
+    formulas
+    , FUN = reformulas::splitForm
+  )
+
+  fixed_formulas <- lapply(
+    formula_parts
+    , FUN = `[[`
+    , "fixedFormula"
+  )
+
+  random_terms <- lapply(
+    formula_parts
+    , FUN = function(x) {
+
+      if(is.null(x$reTrmFormulas)) {
+        list()
+      } else {
+        x$reTrmFormulas
+      }
+    }
+  )
+
+  random_classes <- lapply(
+    formula_parts
+    , FUN = function(x) {
+
+      if(is.null(x$reTrmClasses)) {
+        character(0L)
+      } else {
+        x$reTrmClasses
+      }
+    }
+  )
+
+
+  # Random-effects restrictions ---------------------------------------------
+
+  n_random_terms <- lengths(
+    random_terms
+  )
+
+  if(any(n_random_terms > 1L)) {
+
+    p <- parameter_names[
+      n_random_terms > 1L
+    ]
+
+    stop(
+      "Only one random-effects term per MPT parameter is currently supported. "
+      , "Parameter"
+      , if(length(p) > 1L) "s " else " "
+      , paste(
+        encodeString(p, quote = "'")
+        , collapse = ", "
+      )
+      , " contain"
+      , if(length(p) == 1L) "s" else ""
+      , " multiple random-effects terms."
+      , call. = FALSE
+    )
+  }
+
+  unsupported_classes <- setdiff(
+    unique(
+      unlist(
+        random_classes
+        , use.names = FALSE
+      )
+    )
+    , "us"
+  )
+
+  if(length(unsupported_classes)) {
+    stop(
+      "Structured random-effects terms are not yet supported. Unsupported ",
+      "random-effects structure"
+      , if(length(unsupported_classes) > 1L) "s: " else ": "
+      , paste(
+        encodeString(
+          unsupported_classes
+          , quote = "'"
+        )
+        , collapse = ", "
+      )
+      , "."
+      , call. = FALSE
+    )
+  }
+
+
+  # Grouping factor ----------------------------------------------------------
+
+  bars <- unlist(
+    random_terms
+    , recursive = FALSE
+    , use.names = FALSE
+  )
+
+  if(length(bars)) {
+
+    group_expr <- lapply(
+      bars
+      , FUN = `[[`
+      , 3L
+    )
+
+    simple_group <- vapply(
+      group_expr
+      , FUN = is.symbol
+      , FUN.VALUE = logical(1L)
+    )
+
+    if(!all(simple_group)) {
+      stop(
+        "Only a single, simple grouping variable such as '(1 | subject)' ",
+        "is currently supported."
+        , call. = FALSE
+      )
+    }
+
+    group_names <- unique(
+      vapply(
+        group_expr
+        , FUN = as.character
+        , FUN.VALUE = character(1L)
+      )
+    )
+
+    if(length(group_names) > 1L) {
+      stop(
+        "All random-effects terms must currently use the same grouping ",
+        "variable. Found: "
+        , paste(
+          encodeString(
+            group_names
+            , quote = "'"
+          )
+          , collapse = ", "
+        )
+        , "."
+        , call. = FALSE
+      )
+    }
+
+    group_name <- group_names[[1L]]
+
+    if(!group_name %in% names(data)) {
+      stop(
+        "Grouping variable '"
+        , group_name
+        , "' not found in 'data'."
+        , call. = FALSE
+      )
+    }
+
+    if(anyNA(data[[group_name]])) {
+      stop(
+        "Grouping variable '"
+        , group_name
+        , "' contains missing values."
+        , call. = FALSE
+      )
+    }
+
+    group_factor <- if(is.factor(data[[group_name]])) {
+
+      droplevels(
+        data[[group_name]]
+      )
+
+    } else {
+
+      factor(
+        data[[group_name]]
+        , levels = unique(data[[group_name]])
+      )
+    }
+
+    group <- as.integer(
+      group_factor
+    )
+
+    group_levels <- levels(
+      group_factor
+    )
+
+    n_groups <- nlevels(
+      group_factor
+    )
+
+  } else {
+
+    # Dummy grouping information keeps the eventual Stan data contract simple
+    # for fixed-effects-only trial models.
+
+    group_name <- NULL
+
+    group <- rep.int(
+      1L
+      , n_obs
+    )
+
+    group_levels <- "1"
+
+    n_groups <- 1L
+  }
+
+
+  # Fixed-effects model matrices --------------------------------------------
+
+  fixed_terms <- lapply(
+    fixed_formulas
+    , FUN = stats::terms
+  )
+
+  fixed_model_frames <- lapply(
+    fixed_terms
+    , FUN = stats::model.frame
+    , data = data
+    , na.action = stats::na.fail
+    , drop.unused.levels = FALSE
+  )
+
+  fixed_model_matrices <- Map(
+    f = stats::model.matrix
+    , object = fixed_terms
+    , data = fixed_model_frames
+  )
+
+  fixed_xlevels <- Map(
+    f = stats::.getXlevels
+    , Terms = fixed_terms
+    , m = fixed_model_frames
+  )
+
+  fixed_contrasts <- lapply(
+    fixed_model_matrices
+    , FUN = attr
+    , "contrasts"
+  )
+
+
+  # Assemble fixed-effects design -------------------------------------------
+
+  n_beta_per_param <- vapply(
+    fixed_model_matrices
+    , FUN = ncol
+    , FUN.VALUE = integer(1L)
+  )
+
+  n_beta <- sum(
+    n_beta_per_param
+  )
+
+  X_beta <- if(n_beta) {
+
+    do.call(
+      cbind
+      , fixed_model_matrices
+    )
+
+  } else {
+
+    matrix(
+      numeric(0L)
+      , nrow = n_obs
+      , ncol = 0L
+    )
+  }
+
+  beta_param <- rep(
+    seq_along(parameter_names)
+    , times = n_beta_per_param
+  )
+
+  beta_terms <- unlist(
+    lapply(
+      fixed_model_matrices
+      , FUN = colnames
+    )
+    , use.names = FALSE
+  )
+
+  beta_names <- paste(
+    parameter_names[beta_param]
+    , beta_terms
+    , sep = ":::"
+  )
+
+  colnames(X_beta) <- beta_names
+
+
+  # Random-effects formulas --------------------------------------------------
+
+  random_formulas <- Map(
+    f = function(re_terms, formula) {
+
+      if(!length(re_terms)) {
+        return(NULL)
+      }
+
+      stats::as.formula(
+        call(
+          "~"
+          , re_terms[[1L]][[2L]]
+        )
+        , env = environment(formula)
+      )
+    }
+    , re_terms = random_terms
+    , formula = formulas
+  )
+
+  names(random_formulas) <- parameter_names
+
+
+  # Random-effects model matrices -------------------------------------------
+
+  random_components <- lapply(
+    random_formulas
+    , FUN = function(formula) {
+
+      if(is.null(formula)) {
+
+        return(
+          list(
+            terms = NULL
+            , model_frame = NULL
+            , model_matrix = matrix(
+              numeric(0L)
+              , nrow = n_obs
+              , ncol = 0L
+            )
+            , xlevels = list()
+            , contrasts = NULL
+          )
+        )
+      }
+
+      terms <- stats::terms(
+        formula
+      )
+
+      model_frame <- stats::model.frame(
+        terms
+        , data = data
+        , na.action = stats::na.fail
+        , drop.unused.levels = FALSE
+      )
+
+      model_matrix <- stats::model.matrix(
+        terms
+        , data = model_frame
+      )
+
+      list(
+        terms = terms
+        , model_frame = model_frame
+        , model_matrix = model_matrix
+        , xlevels = stats::.getXlevels(
+          terms
+          , model_frame
+        )
+        , contrasts = attr(
+          model_matrix
+          , "contrasts"
+        )
+      )
+    }
+  )
+
+  names(random_components) <- parameter_names
+
+  random_terms_compiled <- lapply(
+    random_components
+    , FUN = `[[`
+    , "terms"
+  )
+
+  random_model_frames <- lapply(
+    random_components
+    , FUN = `[[`
+    , "model_frame"
+  )
+
+  random_model_matrices <- lapply(
+    random_components
+    , FUN = `[[`
+    , "model_matrix"
+  )
+
+  random_xlevels <- lapply(
+    random_components
+    , FUN = `[[`
+    , "xlevels"
+  )
+
+  random_contrasts <- lapply(
+    random_components
+    , FUN = `[[`
+    , "contrasts"
+  )
+
+
+  # Assemble random-effects design ------------------------------------------
+
+  n_re_per_param <- vapply(
+    random_model_matrices
+    , FUN = ncol
+    , FUN.VALUE = integer(1L)
+  )
+
+  n_re <- sum(
+    n_re_per_param
+  )
+
+  Z_re <- if(n_re) {
+
+    do.call(
+      cbind
+      , random_model_matrices
+    )
+
+  } else {
+
+    matrix(
+      numeric(0L)
+      , nrow = n_obs
+      , ncol = 0L
+    )
+  }
+
+  re_param <- rep(
+    seq_along(parameter_names)
+    , times = n_re_per_param
+  )
+
+  re_terms <- unlist(
+    lapply(
+      random_model_matrices
+      , FUN = colnames
+    )
+    , use.names = FALSE
+  )
+
+  re_names <- paste(
+    parameter_names[re_param]
+    , re_terms
+    , sep = ":::"
+  )
+
+  colnames(Z_re) <- re_names
+
+
+  # Consistency checks -------------------------------------------------------
+
+  stopifnot(
+    nrow(X_beta) == n_obs
+    , nrow(Z_re) == n_obs
+
+    , length(beta_param) == n_beta
+    , length(beta_terms) == n_beta
+    , length(beta_names) == n_beta
+
+    , length(re_param) == n_re
+    , length(re_terms) == n_re
+    , length(re_names) == n_re
+
+    , length(group) == n_obs
+
+    , all(beta_param >= 1L)
+    , all(beta_param <= n_params)
+
+    , !length(re_param) || all(re_param >= 1L)
+    , !length(re_param) || all(re_param <= n_params)
+  )
+
+
+  # Return -------------------------------------------------------------------
+
+  structure(
+    list(
+      # Dimensions
+      n_obs = n_obs
+      , n_groups = n_groups
+      , n_beta = n_beta
+      , n_re = n_re
+
+      # MPT parameters
+      , parameter_names = parameter_names
+      , parameter_idx = parameter_idx
+
+      # Fixed effects
+      , X_beta = X_beta
+      , beta_param = as.integer(beta_param)
+      , beta_terms = beta_terms
+      , beta_names = beta_names
+      , n_beta_per_param = n_beta_per_param
+
+      # Random effects
+      , Z_re = Z_re
+      , re_param = as.integer(re_param)
+      , re_terms = re_terms
+      , re_names = re_names
+      , n_re_per_param = n_re_per_param
+
+      # Grouping factor
+      , group = group
+      , group_name = group_name
+      , group_levels = group_levels
+
+      # Original / split formulas
+      , formulas = formulas
+      , formula_parts = formula_parts
+
+      # Fixed-effects metadata
+      , fixed_formulas = fixed_formulas
+      , fixed_terms = fixed_terms
+      , fixed_model_frames = fixed_model_frames
+      , fixed_model_matrices = fixed_model_matrices
+      , fixed_xlevels = fixed_xlevels
+      , fixed_contrasts = fixed_contrasts
+
+      # Random-effects metadata
+      , random_formulas = random_formulas
+      , random_terms = random_terms_compiled
+      , random_model_frames = random_model_frames
+      , random_model_matrices = random_model_matrices
+      , random_xlevels = random_xlevels
+      , random_contrasts = random_contrasts
+
+      # reformulas metadata
+      , random_term_formulas = random_terms
+      , random_classes = random_classes
+    )
+    , class = "compiled_trial_formula"
+  )
+}
+
+
 
 #' @keywords internal
 
