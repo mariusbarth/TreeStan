@@ -27,6 +27,7 @@ data {
   array[n_params] int<lower=0, upper=1> is_constant;
   array[n_params] real<lower=0, upper=1> constants;
 
+  int<lower=0, upper=1> do_lm;
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
@@ -57,7 +58,7 @@ data {
 }
 
 transformed data {
-  vector[n_subjs] lm_y_z;
+  vector[n_subjs] lm_y_z = rep_vector(0.0, n_subjs);
 
   matrix[n_subjs, n_cats] observed_counts;
   array[n_subjs, n_trees] int<lower=0> n_trials;
@@ -125,7 +126,9 @@ transformed data {
   covariance_observed = crossprod(centered_observed) / n_subjs;
 
   // Standardize the continuous outcome using center and scale supplied by R.
-  lm_y_z = (lm_y - lm_y_m) / lm_y_sd;
+  if (do_lm) {
+    lm_y_z = (lm_y - lm_y_m) / lm_y_sd;
+  }
 }
 
 
@@ -138,7 +141,7 @@ parameters {
   // Continuous-outcome regression
   vector[n_lm_alpha] lm_alpha_tilde;
   vector[n_lm_beta] lm_beta;
-  real<lower=0> lm_sigma;
+  vector<lower=0>[do_lm] lm_sigma;
 }
 
 transformed parameters {
@@ -263,7 +266,7 @@ model {
 
 
   // Continuous-outcome model ----
-  {
+  if(do_lm){
     matrix[n_subjs, n_free_params] theta_free;
     matrix[n_subjs, n_free_params] theta_centered;
     vector[n_lm_alpha] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
@@ -318,20 +321,19 @@ model {
     }
 
     if (show_data) {
-      target += normal_lpdf(lm_y_z | lm_predictor, lm_sigma);
+      target += normal_lpdf(lm_y_z | lm_predictor, lm_sigma[1]);
     }
-  }
+    if (set_priors) {
+      // Slopes for predictors represented in X
+      target += std_normal_lpdf(lm_alpha_tilde);
 
-  if (set_priors) {
-    // Slopes for predictors represented in X
-    target += std_normal_lpdf(lm_alpha_tilde);
+      // Slopes for freely estimated MPT parameters
+      target += normal_lpdf(lm_beta | 0, lm_beta_prior_sd);
 
-    // Slopes for freely estimated MPT parameters
-    target += normal_lpdf(lm_beta | 0, lm_beta_prior_sd);
-
-    // Residual standard deviation: half-Student-t(3, 0, 0.5).
-    target += student_t_lpdf(lm_sigma | 3, 0, 0.5);
-    target += - student_t_lccdf(0 | 3, 0, 0.5);
+      // Residual standard deviation: half-Student-t(3, 0, 0.5).
+      target += student_t_lpdf(lm_sigma[1] | 3, 0, 0.5);
+      target += - student_t_lccdf(0 | 3, 0, 0.5);
+    }
   }
 }
 
@@ -339,7 +341,7 @@ model {
 generated quantities {
   matrix[n_reference, n_free_params] reference_predictor =
     rep_matrix(0.0, n_reference, n_free_params);
-  matrix[n_reference, n_free_params] mean_probability;
+  matrix[n_reference, n_free_params] reference_mean_probability;
 
   for (k in 1:n_beta) {
     int p = beta_param[k];
@@ -347,9 +349,9 @@ generated quantities {
   }
 
   if (mean_probability_parameterization) {
-    mean_probability = Phi(reference_predictor);
+    reference_mean_probability = Phi(reference_predictor);
   } else {
-    mean_probability = Phi(
+    reference_mean_probability = Phi(
       reference_predictor ./ sqrt(
         1 + rep_matrix(square(sigma)', n_reference)
       )
@@ -374,10 +376,10 @@ generated quantities {
 
   // Continuous-outcome summaries ----
   vector[n_lm_alpha] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
-  vector[n_subjs] lm_y_predicted;
+  vector[n_subjs] lm_y_predicted = rep_vector(0.0, n_subjs);
   vector[n_subjs] lm_y_rep = rep_vector(0.0, n_subjs);
 
-  {
+  if(do_lm){
     matrix[n_subjs, n_free_params] theta_free;
     matrix[n_subjs, n_free_params] theta_centered;
     vector[n_subjs] lm_predictor = rep_vector(0.0, n_subjs);
@@ -430,7 +432,7 @@ generated quantities {
       for (s in 1:n_subjs) {
         lm_y_rep[s] = normal_rng(
           lm_y_predicted[s]
-          , lm_sigma * lm_y_sd
+          , lm_sigma[1] * lm_y_sd
         );
       }
     }

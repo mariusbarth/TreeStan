@@ -2,12 +2,12 @@
 
 #include <Rcpp.h>
 using namespace Rcpp ;
-#include "stanExports_latent_trait.h"
+#include "stanExports_trial_mediation.h"
 
-RCPP_MODULE(stan_fit4latent_trait_mod) {
+RCPP_MODULE(stan_fit4trial_mediation_mod) {
 
 
-    class_<rstan::stan_fit<stan_model, stan::rng_t> >("rstantools_model_latent_trait")
+    class_<rstan::stan_fit<stan_model, stan::rng_t> >("rstantools_model_trial_mediation")
 
     .constructor<SEXP,SEXP,SEXP>()
 

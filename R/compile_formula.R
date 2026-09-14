@@ -1,3 +1,74 @@
+# - Helper functions:
+#   - reference_grid_values() returns values to use in the reference grid
+#   - make_reference_grid() constructs the reference grid
+
+
+
+
+reference_grid_values <- function(
+    x
+    , variable
+) {
+
+  if(is.logical(x)) {
+    stop(
+      "Logical predictor "
+      , encodeString(variable, quote = "'")
+      , " is not supported when constructing the reference grid. ",
+      "Please convert it to a factor or numeric variable."
+      , call. = FALSE
+    )
+  }
+
+  if(is.factor(x)){
+    return(factor(levels(droplevels(x)), levels = levels(droplevels(x))))
+  }
+  if(is.numeric(x)) return(  mean(x))
+
+  stop(
+    "Predictor "
+    , encodeString(variable, quote = "'")
+    , " must be numeric or a factor when constructing the reference grid."
+    , call. = FALSE
+  )
+}
+
+#' @keywords internal
+
+make_reference_grid <- function(
+    data
+    , predictor_names
+) {
+
+  if(!length(predictor_names)) {
+    return(data.frame(row.names = 1)) # 1 row, 0 columns data frame
+  }
+
+  values <- lapply(
+    predictor_names
+    , FUN = function(variable) {
+      reference_grid_values(
+        data[[variable]]
+        , variable = variable
+      )
+    }
+  )
+
+  names(values) <- predictor_names
+
+  do.call(
+    expand.grid
+    , c(
+      values
+      , list(
+        KEEP.OUT.ATTRS = FALSE
+        , stringsAsFactors = FALSE
+      )
+    )
+  )
+}
+
+
 # Compile parameter-specific formulas for subject-level latent-trait MPTs -----
 
 compile_latent_trait_formula <- function(
@@ -12,6 +83,9 @@ compile_latent_trait_formula <- function(
     )
   }
 
+  data <- as.data.frame(data, make.names = FALSE)
+  n_obs <- nrow(data)
+
   formulas        <- formula_frame$formulas
   parameter_names <- formula_frame$parameter_names
   parameter_idx   <- formula_frame$parameter_idx
@@ -23,6 +97,7 @@ compile_latent_trait_formula <- function(
     )
   }
 
+  # Random effects are not supported ----
   has_bars <- vapply(
     formulas
     , function(x) length(reformulas::findbars(x)) > 0L
@@ -38,10 +113,7 @@ compile_latent_trait_formula <- function(
   }
 
 
-  # Observed-data design -----------------------------------------------------
-
-  n_obs <- nrow(data)
-
+  # Model frames ----
   terms_list <- lapply(
     formulas
     , FUN = stats::terms
@@ -70,19 +142,42 @@ compile_latent_trait_formula <- function(
   contrasts <- lapply(
     model_matrices
     , FUN = attr
-    , "contrasts"
+    , which = "contrasts"
   )
 
-  names(terms_list) <-
-    names(model_frames) <-
-    names(model_matrices) <-
-    names(xlevels) <-
-    names(contrasts) <-
-    parameter_names
+
+  # Fixed-effect design ----
+  n_beta_per_param <- vapply(
+    model_matrices
+    , FUN = ncol
+    , FUN.VALUE = integer(1L)
+  )
+
+  n_beta <- sum(n_beta_per_param)
+
+  X_beta <- do.call("cbind", model_matrices)
+
+  beta_param <- rep(
+    seq_along(parameter_names)
+    , times = n_beta_per_param
+  )
+
+  beta_terms <- unlist(
+    lapply(
+      model_matrices
+      , FUN = colnames
+    )
+    , use.names = FALSE
+  )
+
+  beta_names <- paste(
+    parameter_names[beta_param]
+    , beta_terms
+    , sep = ":::"
+  )
 
 
-  # Reference grid -------------------------------------------------------------
-
+  # Predictor metadata ----
   predictor_names <- unique(
     unlist(
       lapply(
@@ -116,227 +211,70 @@ compile_latent_trait_formula <- function(
     )
   }
 
-  grid_values <- lapply(
-    predictor_names
-    , function(name) {
-
-      x <- data[[name]]
-
-      if(is.factor(x)) {
-
-        factor(
-          levels(x)
-          , levels = levels(x)
-          , ordered = is.ordered(x)
-        )
-
-      } else if(is.character(x)) {
-
-        lev <- unique(x[!is.na(x)])
-
-        factor(
-          lev
-          , levels = lev
-        )
-
-      } else if(is.logical(x)) {
-
-        c(FALSE, TRUE)
-
-      } else if(is.numeric(x)) {
-
-        mean(
-          x
-          , na.rm = TRUE
-        )
-
-      } else {
-
-        stop(
-          "Unsupported predictor type for '"
-          , name
-          , "'. Predictors must be factor, character, logical, or numeric."
-          , call. = FALSE
-        )
-      }
-    }
+  # Reference grid ----
+  reference_grid <- make_reference_grid(
+    data
+    , predictor_names = predictor_names
   )
 
-  names(grid_values) <- predictor_names
+  reference_model_matrices <- Map(
+    f = function(terms, xlevels, contrasts) {
 
-  if(length(grid_values)) {
-
-    reference_grid <- do.call(
-      expand.grid
-      , c(
-        grid_values
-        , KEEP.OUT.ATTRS = FALSE
-        , stringsAsFactors = FALSE
-      )
-    )
-
-  } else {
-
-    reference_grid <- data.frame(
-      .row = 1L
-    )[
-      , FALSE
-      , drop = FALSE
-    ]
-  }
-
-  # Preserve the original factor classes.
-  for(name in predictor_names) {
-
-    x <- data[[name]]
-
-    if(is.factor(x)) {
-
-      reference_grid[[name]] <- factor(
-        reference_grid[[name]]
-        , levels = levels(x)
-        , ordered = is.ordered(x)
-      )
-
-    } else if(is.character(x)) {
-
-      reference_grid[[name]] <- factor(
-        reference_grid[[name]]
-        , levels = unique(x[!is.na(x)])
-      )
-    }
-  }
-
-  n_reference <- nrow(reference_grid)
-
-
-  # Reference-grid design -----------------------------------------------
-
-  model_frames_reference <- Map(
-    f = function(trms, xlev) {
-      stats::model.frame(
-        trms
+      reference_model_frame <- stats::model.frame(
+        terms
         , data = reference_grid
-        , xlev = xlev
+        , xlev = xlevels
         , na.action = stats::na.fail
+        , drop.unused.levels = FALSE
+      )
+
+      stats::model.matrix(
+        terms
+        , data = reference_model_frame
+        , contrasts.arg = contrasts
       )
     }
-    , trms = terms_list
-    , xlev = xlevels
-  )
-
-  model_matrices_reference <- Map(
-    f = stats::model.matrix
-    , object = terms_list
-    , data = model_frames_reference
-    , contrasts.arg = contrasts
-  )
-
-  same_columns <- Map(
-    f = identical
-    , x = lapply(model_matrices, colnames)
-    , y = lapply(model_matrices_reference, colnames)
-  ) |>
-    unlist(
-      use.names = FALSE
-    )
-
-  if(!all(same_columns)) {
-
-    bad <- parameter_names[!same_columns]
-
-    stop(
-      "Could not reproduce the fixed-effects design for MPT parameter"
-      , if(length(bad) > 1L) "s " else " "
-      , paste(
-        encodeString(
-          bad
-          , quote = "'"
-        )
-        , collapse = ", "
-      )
-      , "."
-      , call. = FALSE
-    )
-  }
-
-
-  # Assemble coefficient-specific design matrices ---------------------------
-
-  n_beta_per_param <- vapply(
-    model_matrices
-    , FUN = ncol
-    , FUN.VALUE = integer(1L)
-  )
-
-  X_beta <- do.call(
-    cbind
-    , model_matrices
+    , terms = terms_list
+    , xlevels = xlevels
+    , contrasts = contrasts
   )
 
   X_beta_reference <- do.call(
     cbind
-    , model_matrices_reference
+    , reference_model_matrices
   )
 
-  beta_param <- rep(
-    seq_along(parameter_names)
-    , times = n_beta_per_param
-  )
-
-  beta_names <- unlist(
-    Map(
-      f = function(parameter, matrix) {
-        paste(
-          parameter
-          , colnames(matrix)
-          , sep = ":"
-        )
-      }
-      , parameter = parameter_names
-      , matrix = model_matrices
-    )
-    , use.names = FALSE
-  )
-
-  beta_terms <- unlist(
-    lapply(
-      model_matrices
-      , colnames
-    )
-    , use.names = FALSE
-  )
-
-  colnames(X_beta) <- beta_names
-  colnames(X_beta_reference) <- beta_names
-
-  n_beta <- length(beta_param)
 
 
-  # Return -------------------------------------------------------------------
+
+  # Return ----
 
   structure(
     list(
       n_obs = n_obs
       , n_beta = n_beta
-      , n_reference = n_reference
+      , n_beta_per_param = n_beta_per_param
 
       , parameter_names = parameter_names
       , parameter_idx = parameter_idx
-      , formulas = formulas
 
       , X_beta = X_beta
       , beta_param = beta_param
-      , beta_names = beta_names
       , beta_terms = beta_terms
+      , beta_names = beta_names
 
-      , reference_grid = reference_grid
-      , X_beta_reference = X_beta_reference
-
+      , formulas = formulas
       , terms = terms_list
+      , model_frames = model_frames
+      , model_matrices = model_matrices
       , xlevels = xlevels
       , contrasts = contrasts
+
       , predictor_names = predictor_names
+
+      , n_reference = nrow(reference_grid)
+      , reference_grid = reference_grid
+      , X_beta_reference = X_beta_reference
     )
     , class = "compiled_latent_trait_formula"
   )
@@ -365,29 +303,22 @@ compile_trial_formula <- function(
     )
   }
 
-  data <- as.data.frame(
-    data
-    , make.names = FALSE
-  )
-
-  formulas <- formula_frame$formulas
-  parameter_names <- formula_frame$parameter_names
-  parameter_idx <- formula_frame$parameter_idx
-
-  n_params <- length(parameter_names)
+  data <- as.data.frame(data, make.names = FALSE)
   n_obs <- nrow(data)
 
-  if(length(formulas) != n_params) {
+  formulas        <- formula_frame$formulas
+  parameter_names <- formula_frame$parameter_names
+  parameter_idx   <- formula_frame$parameter_idx
+
+  if(length(formulas) != length(parameter_names)) {
     stop(
-      "The number of formulas does not match the number of free MPT parameters."
+      "The parsed formula object is internally inconsistent."
       , call. = FALSE
     )
   }
 
-  names(formulas) <- parameter_names
 
-
-  # Split fixed and random effects -------------------------------------------
+  # Split formulas -----------------------------------------------------------
 
   formula_parts <- lapply(
     formulas
@@ -400,92 +331,63 @@ compile_trial_formula <- function(
     , "fixedFormula"
   )
 
-  random_terms <- lapply(
+  random_term_formulas <- lapply(
     formula_parts
-    , FUN = function(x) {
-
-      if(is.null(x$reTrmFormulas)) {
-        list()
-      } else {
-        x$reTrmFormulas
-      }
-    }
+    , FUN = `[[`
+    , "reTrmFormulas"
   )
-
-  random_classes <- lapply(
-    formula_parts
-    , FUN = function(x) {
-
-      if(is.null(x$reTrmClasses)) {
-        character(0L)
-      } else {
-        x$reTrmClasses
-      }
-    }
-  )
-
-
-  # Random-effects restrictions ---------------------------------------------
 
   n_random_terms <- lengths(
-    random_terms
+    random_term_formulas
   )
 
   if(any(n_random_terms > 1L)) {
-
-    p <- parameter_names[
-      n_random_terms > 1L
-    ]
-
     stop(
-      "Only one random-effects term per MPT parameter is currently supported. "
-      , "Parameter"
-      , if(length(p) > 1L) "s " else " "
-      , paste(
-        encodeString(p, quote = "'")
-        , collapse = ", "
-      )
-      , " contain"
-      , if(length(p) == 1L) "s" else ""
-      , " multiple random-effects terms."
+      "At most one random-effects term per MPT parameter is currently supported."
       , call. = FALSE
     )
   }
 
-  unsupported_classes <- setdiff(
-    unique(
-      unlist(
-        random_classes
-        , use.names = FALSE
-      )
-    )
-    , "us"
+
+  # Fixed effects ------------------------------------------------------------
+
+  fixed_terms <- lapply(
+    fixed_formulas
+    , FUN = stats::terms
   )
 
-  if(length(unsupported_classes)) {
-    stop(
-      "Structured random-effects terms are not yet supported. Unsupported ",
-      "random-effects structure"
-      , if(length(unsupported_classes) > 1L) "s: " else ": "
-      , paste(
-        encodeString(
-          unsupported_classes
-          , quote = "'"
-        )
-        , collapse = ", "
-      )
-      , "."
-      , call. = FALSE
-    )
-  }
+  fixed_model_frames <- lapply(
+    fixed_terms
+    , FUN = stats::model.frame
+    , data = data
+    , na.action = stats::na.fail
+    , drop.unused.levels = FALSE
+  )
+
+  fixed_model_matrices <- Map(
+    f = stats::model.matrix
+    , object = fixed_terms
+    , data = fixed_model_frames
+  )
+
+  fixed_xlevels <- Map(
+    f = stats::.getXlevels
+    , Terms = fixed_terms
+    , m = fixed_model_frames
+  )
+
+  fixed_contrasts <- lapply(
+    fixed_model_matrices
+    , FUN = attr
+    , which = "contrasts"
+  )
 
 
-  # Grouping factor ----------------------------------------------------------
+  # Random effects -----------------------------------------------------------
 
   bars <- unlist(
-    random_terms
+    random_term_formulas
     , recursive = FALSE
-    , use.names = FALSE
   )
 
   if(length(bars)) {
@@ -520,16 +422,7 @@ compile_trial_formula <- function(
 
     if(length(group_names) > 1L) {
       stop(
-        "All random-effects terms must currently use the same grouping ",
-        "variable. Found: "
-        , paste(
-          encodeString(
-            group_names
-            , quote = "'"
-          )
-          , collapse = ", "
-        )
-        , "."
+        "All random-effects terms must currently use the same grouping variable."
         , call. = FALSE
       )
     }
@@ -538,35 +431,16 @@ compile_trial_formula <- function(
 
     if(!group_name %in% names(data)) {
       stop(
-        "Grouping variable '"
-        , group_name
-        , "' not found in 'data'."
+        "Grouping variable "
+        , encodeString(group_name, quote = "'")
+        , " not found in 'data'."
         , call. = FALSE
       )
     }
 
-    if(anyNA(data[[group_name]])) {
-      stop(
-        "Grouping variable '"
-        , group_name
-        , "' contains missing values."
-        , call. = FALSE
-      )
-    }
-
-    group_factor <- if(is.factor(data[[group_name]])) {
-
-      droplevels(
-        data[[group_name]]
-      )
-
-    } else {
-
-      factor(
-        data[[group_name]]
-        , levels = unique(data[[group_name]])
-      )
-    }
+    group_factor <- factor(
+      data[[group_name]]
+    )
 
     group <- as.integer(
       group_factor
@@ -582,141 +456,26 @@ compile_trial_formula <- function(
 
   } else {
 
-    # Dummy grouping information keeps the eventual Stan data contract simple
-    # for fixed-effects-only trial models.
-
     group_name <- NULL
-
+    group_levels <- NULL
+    n_groups <- 1L
     group <- rep.int(
       1L
       , n_obs
     )
-
-    group_levels <- "1"
-
-    n_groups <- 1L
   }
 
 
-  # Fixed-effects model matrices --------------------------------------------
+  # Random-effect design -----------------------------------------------------
 
-  fixed_terms <- lapply(
-    fixed_formulas
-    , FUN = stats::terms
-  )
-
-  fixed_model_frames <- lapply(
-    fixed_terms
-    , FUN = stats::model.frame
-    , data = data
-    , na.action = stats::na.fail
-    , drop.unused.levels = FALSE
-  )
-
-  fixed_model_matrices <- Map(
-    f = stats::model.matrix
-    , object = fixed_terms
-    , data = fixed_model_frames
-  )
-
-  fixed_xlevels <- Map(
-    f = stats::.getXlevels
-    , Terms = fixed_terms
-    , m = fixed_model_frames
-  )
-
-  fixed_contrasts <- lapply(
-    fixed_model_matrices
-    , FUN = attr
-    , "contrasts"
-  )
-
-
-  # Assemble fixed-effects design -------------------------------------------
-
-  n_beta_per_param <- vapply(
-    fixed_model_matrices
-    , FUN = ncol
-    , FUN.VALUE = integer(1L)
-  )
-
-  n_beta <- sum(
-    n_beta_per_param
-  )
-
-  X_beta <- if(n_beta) {
-
-    do.call(
-      cbind
-      , fixed_model_matrices
-    )
-
-  } else {
-
-    matrix(
-      numeric(0L)
-      , nrow = n_obs
-      , ncol = 0L
-    )
-  }
-
-  beta_param <- rep(
-    seq_along(parameter_names)
-    , times = n_beta_per_param
-  )
-
-  beta_terms <- unlist(
-    lapply(
-      fixed_model_matrices
-      , FUN = colnames
-    )
-    , use.names = FALSE
-  )
-
-  beta_names <- paste(
-    parameter_names[beta_param]
-    , beta_terms
-    , sep = ":::"
-  )
-
-  colnames(X_beta) <- beta_names
-
-
-  # Random-effects formulas --------------------------------------------------
-
-  random_formulas <- Map(
+  random_components <- Map(
     f = function(re_terms, formula) {
 
       if(!length(re_terms)) {
-        return(NULL)
-      }
-
-      stats::as.formula(
-        call(
-          "~"
-          , re_terms[[1L]][[2L]]
-        )
-        , env = environment(formula)
-      )
-    }
-    , re_terms = random_terms
-    , formula = formulas
-  )
-
-  names(random_formulas) <- parameter_names
-
-
-  # Random-effects model matrices -------------------------------------------
-
-  random_components <- lapply(
-    random_formulas
-    , FUN = function(formula) {
-
-      if(is.null(formula)) {
-
         return(
           list(
-            terms = NULL
+            formula = NULL
+            , terms = NULL
             , model_frame = NULL
             , model_matrix = matrix(
               numeric(0L)
@@ -725,12 +484,23 @@ compile_trial_formula <- function(
             )
             , xlevels = list()
             , contrasts = NULL
+            , predictor_names = character(0L)
           )
         )
       }
 
+      re_term <- re_terms[[1L]]
+
+      re_formula <- stats::as.formula(
+        call(
+          "~"
+          , re_term[[2L]]
+        )
+        , env = environment(formula)
+      )
+
       terms <- stats::terms(
-        formula
+        re_formula
       )
 
       model_frame <- stats::model.frame(
@@ -746,7 +516,8 @@ compile_trial_formula <- function(
       )
 
       list(
-        terms = terms
+        formula = re_formula
+        , terms = terms
         , model_frame = model_frame
         , model_matrix = model_matrix
         , xlevels = stats::.getXlevels(
@@ -757,13 +528,22 @@ compile_trial_formula <- function(
           model_matrix
           , "contrasts"
         )
+        , predictor_names = all.vars(
+          stats::delete.response(terms)
+        )
       )
     }
+    , re_terms = random_term_formulas
+    , formula = formulas
   )
 
-  names(random_components) <- parameter_names
+  random_formulas <- lapply(
+    random_components
+    , FUN = `[[`
+    , "formula"
+  )
 
-  random_terms_compiled <- lapply(
+  random_terms <- lapply(
     random_components
     , FUN = `[[`
     , "terms"
@@ -794,7 +574,44 @@ compile_trial_formula <- function(
   )
 
 
-  # Assemble random-effects design ------------------------------------------
+  # Fixed-effect design ------------------------------------------------------
+
+  n_beta_per_param <- vapply(
+    fixed_model_matrices
+    , FUN = ncol
+    , FUN.VALUE = integer(1L)
+  )
+
+  n_beta <- sum(
+    n_beta_per_param
+  )
+
+  X_beta <- do.call(
+    cbind
+    , fixed_model_matrices
+  )
+
+  beta_param <- rep(
+    seq_along(parameter_names)
+    , times = n_beta_per_param
+  )
+
+  beta_terms <- unlist(
+    lapply(
+      fixed_model_matrices
+      , FUN = colnames
+    )
+    , use.names = FALSE
+  )
+
+  beta_names <- paste(
+    parameter_names[beta_param]
+    , beta_terms
+    , sep = ":::"
+  )
+
+
+  # Random-effect design -----------------------------------------------------
 
   n_re_per_param <- vapply(
     random_model_matrices
@@ -806,21 +623,10 @@ compile_trial_formula <- function(
     n_re_per_param
   )
 
-  Z_re <- if(n_re) {
-
-    do.call(
-      cbind
-      , random_model_matrices
-    )
-
-  } else {
-
-    matrix(
-      numeric(0L)
-      , nrow = n_obs
-      , ncol = 0L
-    )
-  }
+  Z_re <- do.call(
+    cbind
+    , random_model_matrices
+  )
 
   re_param <- rep(
     seq_along(parameter_names)
@@ -833,7 +639,8 @@ compile_trial_formula <- function(
       , FUN = colnames
     )
     , use.names = FALSE
-  )
+  ) |>
+    as.character()
 
   re_names <- paste(
     parameter_names[re_param]
@@ -841,30 +648,139 @@ compile_trial_formula <- function(
     , sep = ":::"
   )
 
-  colnames(Z_re) <- re_names
+
+  # Predictor metadata -------------------------------------------------------
+
+  fixed_predictor_names <- unique(
+    unlist(
+      lapply(
+        fixed_terms
+        , function(x) {
+          all.vars(
+            stats::delete.response(x)
+          )
+        }
+      )
+      , use.names = FALSE
+    )
+  )
+
+  random_predictor_names <- unique(
+    unlist(
+      lapply(
+        random_components
+        , FUN = `[[`
+        , "predictor_names"
+      )
+      , use.names = FALSE
+    )
+  ) |>
+    as.character()
+
+  predictor_names <- unique(
+    c(
+      fixed_predictor_names
+      , random_predictor_names
+    )
+  )
+
+  missing_predictors <- setdiff(
+    predictor_names
+    , names(data)
+  )
+
+  if(length(missing_predictors)) {
+    stop(
+      "Predictor"
+      , if(length(missing_predictors) > 1L) "s " else " "
+      , paste(
+        encodeString(
+          missing_predictors
+          , quote = "'"
+        )
+        , collapse = ", "
+      )
+      , " not found in 'data'."
+      , call. = FALSE
+    )
+  }
 
 
-  # Consistency checks -------------------------------------------------------
+  # Reference grid -----------------------------------------------------------
 
-  stopifnot(
-    nrow(X_beta) == n_obs
-    , nrow(Z_re) == n_obs
+  reference_grid <- make_reference_grid(
+    data
+    , predictor_names = predictor_names
+  )
 
-    , length(beta_param) == n_beta
-    , length(beta_terms) == n_beta
-    , length(beta_names) == n_beta
 
-    , length(re_param) == n_re
-    , length(re_terms) == n_re
-    , length(re_names) == n_re
+  # Fixed-effects reference design ------------------------------------------
 
-    , length(group) == n_obs
+  fixed_reference_model_matrices <- Map(
+    f = function(terms, xlevels, contrasts) {
 
-    , all(beta_param >= 1L)
-    , all(beta_param <= n_params)
+      reference_model_frame <- stats::model.frame(
+        terms
+        , data = reference_grid
+        , xlev = xlevels
+        , na.action = stats::na.fail
+        , drop.unused.levels = FALSE
+      )
 
-    , !length(re_param) || all(re_param >= 1L)
-    , !length(re_param) || all(re_param <= n_params)
+      stats::model.matrix(
+        terms
+        , data = reference_model_frame
+        , contrasts.arg = contrasts
+      )
+    }
+    , terms = fixed_terms
+    , xlevels = fixed_xlevels
+    , contrasts = fixed_contrasts
+  )
+
+  X_beta_reference <- do.call(
+    cbind
+    , fixed_reference_model_matrices
+  )
+
+
+  # Random-effects reference design -----------------------------------------
+
+  random_reference_model_matrices <- Map(
+    f = function(terms, xlevels, contrasts) {
+
+      if(is.null(terms)) {
+        return(
+          matrix(
+            numeric(0L)
+            , nrow = nrow(reference_grid)
+            , ncol = 0L
+          )
+        )
+      }
+
+      reference_model_frame <- stats::model.frame(
+        terms
+        , data = reference_grid
+        , xlev = xlevels
+        , na.action = stats::na.fail
+        , drop.unused.levels = FALSE
+      )
+
+      stats::model.matrix(
+        terms
+        , data = reference_model_frame
+        , contrasts.arg = contrasts
+      )
+    }
+    , terms = random_terms
+    , xlevels = random_xlevels
+    , contrasts = random_contrasts
+  )
+
+  Z_re_reference <- do.call(
+    cbind
+    , random_reference_model_matrices
   )
 
 
@@ -872,40 +788,38 @@ compile_trial_formula <- function(
 
   structure(
     list(
-      # Dimensions
       n_obs = n_obs
       , n_groups = n_groups
+
       , n_beta = n_beta
       , n_re = n_re
+      , n_beta_per_param = n_beta_per_param
+      , n_re_per_param = n_re_per_param
 
-      # MPT parameters
       , parameter_names = parameter_names
       , parameter_idx = parameter_idx
 
       # Fixed effects
       , X_beta = X_beta
-      , beta_param = as.integer(beta_param)
+      , beta_param = beta_param
       , beta_terms = beta_terms
       , beta_names = beta_names
-      , n_beta_per_param = n_beta_per_param
 
       # Random effects
       , Z_re = Z_re
-      , re_param = as.integer(re_param)
+      , re_param = re_param
       , re_terms = re_terms
       , re_names = re_names
-      , n_re_per_param = n_re_per_param
 
-      # Grouping factor
+      # Grouping
       , group = group
       , group_name = group_name
       , group_levels = group_levels
 
-      # Original / split formulas
+      # Formula metadata
       , formulas = formulas
       , formula_parts = formula_parts
 
-      # Fixed-effects metadata
       , fixed_formulas = fixed_formulas
       , fixed_terms = fixed_terms
       , fixed_model_frames = fixed_model_frames
@@ -913,17 +827,24 @@ compile_trial_formula <- function(
       , fixed_xlevels = fixed_xlevels
       , fixed_contrasts = fixed_contrasts
 
-      # Random-effects metadata
+      , random_term_formulas = random_term_formulas
       , random_formulas = random_formulas
-      , random_terms = random_terms_compiled
+      , random_terms = random_terms
       , random_model_frames = random_model_frames
       , random_model_matrices = random_model_matrices
       , random_xlevels = random_xlevels
       , random_contrasts = random_contrasts
 
-      # reformulas metadata
-      , random_term_formulas = random_terms
-      , random_classes = random_classes
+      # Predictors
+      , predictor_names = predictor_names
+      , fixed_predictor_names = fixed_predictor_names
+      , random_predictor_names = random_predictor_names
+
+      # Reference grid
+      , n_reference = nrow(reference_grid)
+      , reference_grid = reference_grid
+      , X_beta_reference = X_beta_reference
+      , Z_re_reference = Z_re_reference
     )
     , class = "compiled_trial_formula"
   )
@@ -942,21 +863,21 @@ compile_lm_formula <- function(
 ) {
 
   if(!inherits(formula, "formula") || length(formula) != 3L) {
-    stop(
-      "'formula' must be a two-sided formula."
-      , call. = FALSE
-    )
+    stop("'formula' must be a two-sided formula.", call. = FALSE)
   }
 
   if(!inherits(model_frame, "compiled_mpt")) {
-    stop(
-      "'model_frame' must inherit from class 'compiled_mpt'."
-      , call. = FALSE
-    )
+    stop("'model_frame' must inherit from class 'compiled_mpt'.", call. = FALSE)
   }
 
-  free_parameter_names <-
-    model_frame$parameter_names[model_frame$free_param_idx]
+  data <- as.data.frame(data, make.names = FALSE)
+
+  free_parameter_names <- model_frame$parameter_names[
+    model_frame$free_param_idx
+  ]
+
+  n_free_params <- length(free_parameter_names)
+  n_obs <- nrow(data)
 
 
   # theta() terms ------------------------------------------------------------
@@ -971,16 +892,8 @@ compile_lm_formula <- function(
     , center
   ) {
 
-    parameter_idx <- match(
-      parameter
-      , free_parameter_names
-    )
-
-    key <- paste(
-      parameter_idx
-      , center
-      , sep = ":"
-    )
+    parameter_idx <- match(parameter, free_parameter_names)
+    key <- paste(parameter_idx, center, sep = ":")
 
     if(!key %in% names(theta_calls$lookup)) {
 
@@ -996,32 +909,20 @@ compile_lm_formula <- function(
         , parameter_idx = parameter_idx
         , center = center
         , label = if(center) {
-          paste0(
-            "theta("
-            , parameter
-            , ")"
-          )
+          paste0("theta(", parameter, ")")
         } else {
-          paste0(
-            "theta("
-            , parameter
-            , ", center = FALSE)"
-          )
+          paste0("theta(", parameter, ", center = FALSE)")
         }
       )
     }
 
-    as.name(
-      theta_calls$lookup[[key]]
-    )
+    as.name(theta_calls$lookup[[key]])
   }
 
 
   rewrite_theta <- function(x) {
 
-    if(!is.call(x)) {
-      return(x)
-    }
+    if(!is.call(x)) return(x)
 
     call_name <- if(is.symbol(x[[1L]])) {
       as.character(x[[1L]])
@@ -1080,11 +981,7 @@ compile_lm_formula <- function(
 
         center <- args[[2L]]
 
-        if(
-          !is.logical(center)
-          || length(center) != 1L
-          || is.na(center)
-        ) {
+        if(!is.logical(center) || length(center) != 1L || is.na(center)) {
           stop(
             "'center' in 'theta()' must be TRUE or FALSE."
             , call. = FALSE
@@ -1092,12 +989,7 @@ compile_lm_formula <- function(
         }
       }
 
-      return(
-        register_theta(
-          parameter
-          , center
-        )
-      )
+      return(register_theta(parameter, center))
     }
 
     if(call_name %in% c("delta", "delta_raw")) {
@@ -1109,96 +1001,144 @@ compile_lm_formula <- function(
       )
     }
 
-    out <- x
+    out <- as.list(x)
+    out[-1L] <- lapply(out[-1L], FUN = rewrite_theta)
 
-    if(length(x) > 1L) {
-      for(i in 2:length(x)) {
-        out[[i]] <- rewrite_theta(x[[i]])
-      }
-    }
-
-    out
+    as.call(out)
   }
 
 
-  # Rewrite formula ----------------------------------------------------------
+  # Rewrite complete formula -------------------------------------------------
 
   lm_formula <- formula
-
-  lm_formula[[3L]] <- rewrite_theta(
-    formula[[3L]]
-  )
-
+  lm_formula[[3L]] <- rewrite_theta(formula[[3L]])
   environment(lm_formula) <- environment(formula)
 
   theta_spec <- theta_calls$spec
   theta_placeholders <- names(theta_spec)
 
 
-  # Add dummy theta variables ------------------------------------------------
+  # Temporary theta variables ------------------------------------------------
 
   lm_data <- data
 
   if(length(theta_placeholders)) {
-
     lm_data[theta_placeholders] <- rep(
-      list(rep.int(1, nrow(data)))
+      list(rep.int(1, n_obs))
       , length(theta_placeholders)
     )
   }
 
 
-  # Standard R formula machinery --------------------------------------------
+  # Split fixed and random effects -------------------------------------------
 
-  terms <- stats::terms(
-    lm_formula
-  )
+  formula_parts <- reformulas::splitForm(lm_formula)
+  fixed_formula <- reformulas::nobars(lm_formula)
 
-  lm_model_frame <- stats::model.frame(
-    terms
-    , data = lm_data
-    , na.action = stats::na.fail
-    , drop.unused.levels = FALSE
-  )
+  random_term_formulas <- if(is.null(formula_parts$reTrmFormulas)) {
+    list()
+  } else {
+    formula_parts$reTrmFormulas
+  }
 
-  y <- stats::model.response(
-    lm_model_frame
-  )
+  random_classes <- if(is.null(formula_parts$reTrmClasses)) {
+    character(0L)
+  } else {
+    formula_parts$reTrmClasses
+  }
 
-  if(!is.numeric(y) || !is.null(dim(y))) {
+  random_add_args <- if(is.null(formula_parts$reTrmAddArgs)) {
+    list()
+  } else {
+    formula_parts$reTrmAddArgs
+  }
+
+
+  # Random-effects restrictions ---------------------------------------------
+
+  if(length(random_term_formulas) > 1L) {
     stop(
-      "The outcome of 'formula' must be a numeric vector."
+      "Only one random-effects term is currently supported in 'lm_formula'."
       , call. = FALSE
     )
   }
 
-  X <- stats::model.matrix(
+  unsupported_classes <- setdiff(unique(random_classes), "us")
+
+  if(length(unsupported_classes)) {
+    stop(
+      "Structured random-effects terms are not yet supported in 'lm_formula'."
+      , call. = FALSE
+    )
+  }
+
+
+  # Helper: human-readable theta names ---------------------------------------
+
+  replace_theta_names <- function(x) {
+
+    Reduce(
+      f = function(x, placeholder) {
+        gsub(
+          placeholder
+          , theta_spec[[placeholder]]$label
+          , x
+          , fixed = TRUE
+        )
+      }
+      , x = theta_placeholders
+      , init = x
+    )
+  }
+
+
+  # Helper: map model-matrix columns to theta parameters ---------------------
+
+  theta_column_map <- function(
     terms
-    , data = lm_model_frame
-  )
+    , assign
+  ) {
 
-  assign <- attr(
-    X
-    , "assign"
-  )
+    n_columns <- length(assign)
 
-  factors <- attr(
-    terms
-    , "factors"
-  )
+    centered <- matrix(
+      0L
+      , nrow = n_columns
+      , ncol = n_free_params
+    )
 
-  term_labels <- attr(
-    terms
-    , "term.labels"
-  )
+    raw <- matrix(
+      0L
+      , nrow = n_columns
+      , ncol = n_free_params
+    )
 
+    colnames(centered) <-
+      colnames(raw) <-
+      free_parameter_names
 
-  # Validate theta() usage ---------------------------------------------------
+    if(
+      !length(theta_placeholders)
+      || !length(attr(terms, "term.labels"))
+    ) {
+      return(list(centered = centered, raw = raw))
+    }
 
-  if(length(theta_placeholders)) {
+    variables <- all.vars(stats::formula(terms))
+
+    component_placeholders <- intersect(
+      theta_placeholders
+      , variables
+    )
+
+    if(!length(component_placeholders)) {
+      return(list(centered = centered, raw = raw))
+    }
+
+    factors <- attr(terms, "factors")
 
     missing_theta <- setdiff(
-      theta_placeholders
+      component_placeholders
       , rownames(factors)
     )
 
@@ -1209,135 +1149,174 @@ compile_lm_formula <- function(
         , call. = FALSE
       )
     }
-  }
 
+    n_terms <- ncol(factors)
 
-  # Structural mapping of theta terms ---------------------------------------
-
-  n_terms <- length(term_labels)
-  n_free_params <- length(free_parameter_names)
-
-  theta_centered_term <- matrix(
-    0L
-    , nrow = n_terms
-    , ncol = n_free_params
-  )
-
-  theta_raw_term <- matrix(
-    0L
-    , nrow = n_terms
-    , ncol = n_free_params
-  )
-
-  colnames(theta_centered_term) <-
-    colnames(theta_raw_term) <-
-    free_parameter_names
-
-  for(placeholder in theta_placeholders) {
-
-    spec <- theta_spec[[placeholder]]
-
-    term_idx <- which(
-      factors[placeholder, ] > 0L
+    incidence <- t(
+      factors[
+        component_placeholders
+        ,
+        , drop = FALSE
+      ] > 0L
     )
 
-    if(spec$center) {
+    spec <- theta_spec[component_placeholders]
 
-      theta_centered_term[
-        term_idx
-        , spec$parameter_idx
-      ] <- 1L
+    spec_param <- vapply(
+      spec
+      , FUN = `[[`
+      , FUN.VALUE = integer(1L)
+      , "parameter_idx"
+    )
 
-    } else {
+    spec_center <- vapply(
+      spec
+      , FUN = `[[`
+      , FUN.VALUE = logical(1L)
+      , "center"
+    )
 
-      theta_raw_term[
-        term_idx
-        , spec$parameter_idx
-      ] <- 1L
+    make_term_map <- function(center) {
+
+      out <- vapply(
+        seq_len(n_free_params)
+        , FUN = function(p) {
+
+          idx <- spec_param == p & spec_center == center
+
+          if(!any(idx)) {
+            return(rep.int(0L, n_terms))
+          }
+
+          as.integer(
+            rowSums(
+              incidence[
+                , idx
+                , drop = FALSE
+              ]
+            )
+          )
+        }
+        , FUN.VALUE = integer(n_terms)
+      )
+
+      matrix(
+        out
+        , nrow = n_terms
+        , ncol = n_free_params
+      )
     }
+
+    centered_term <- make_term_map(TRUE)
+    raw_term <- make_term_map(FALSE)
+
+    non_intercept <- which(assign > 0L)
+
+    if(length(non_intercept)) {
+
+      centered[
+        non_intercept
+        ,
+      ] <- centered_term[
+        assign[non_intercept]
+        ,
+        , drop = FALSE
+      ]
+
+      raw[
+        non_intercept
+        ,
+      ] <- raw_term[
+        assign[non_intercept]
+        ,
+        , drop = FALSE
+      ]
+    }
+
+    list(
+      centered = centered
+      , raw = raw
+    )
   }
 
 
-  # Identify columns containing latent predictors ---------------------------
+  # Fixed-effects model matrix ----------------------------------------------
 
-  latent_term <- rowSums(
-    theta_centered_term + theta_raw_term
+  fixed_terms <- stats::terms(fixed_formula)
+
+  fixed_model_frame <- stats::model.frame(
+    fixed_terms
+    , data = lm_data
+    , na.action = stats::na.fail
+    , drop.unused.levels = FALSE
+  )
+
+  y <- stats::model.response(fixed_model_frame)
+
+  if(!is.numeric(y) || !is.null(dim(y))) {
+    stop(
+      "The outcome of 'formula' must be a numeric vector."
+      , call. = FALSE
+    )
+  }
+
+  X <- stats::model.matrix(
+    fixed_terms
+    , data = fixed_model_frame
+  )
+
+  fixed_assign <- attr(X, "assign")
+
+  fixed_theta_map <- theta_column_map(
+    fixed_terms
+    , fixed_assign
+  )
+
+  fixed_coefficient_names <- replace_theta_names(
+    colnames(X)
+  )
+
+
+  # Separate ordinary and theta-containing fixed effects --------------------
+
+  is_lm_beta <- rowSums(
+    fixed_theta_map$centered + fixed_theta_map$raw
   ) > 0L
 
-  is_lm_beta <- rep(
-    FALSE
-    , ncol(X)
-  )
-
-  non_intercept <- assign > 0L
-
-  is_lm_beta[non_intercept] <-
-    latent_term[assign[non_intercept]]
-
   is_lm_alpha <- !is_lm_beta
-
-
-  # Human-readable coefficient names ----------------------------------------
-
-  coefficient_names <- colnames(X)
-
-  if(length(theta_placeholders)) {
-
-    coefficient_names <- Reduce(
-      f = function(x, placeholder) {
-
-        gsub(
-          placeholder
-          , theta_spec[[placeholder]]$label
-          , x
-          , fixed = TRUE
-        )
-      }
-      , x = theta_placeholders
-      , init = coefficient_names
-    )
-  }
-
-
-  # Ordinary outcome predictors ---------------------------------------------
 
   X_lm_alpha <- X[
     , is_lm_alpha
     , drop = FALSE
   ]
 
-  lm_alpha_names <- coefficient_names[
+  lm_alpha_names <- fixed_coefficient_names[
     is_lm_alpha
   ]
 
   colnames(X_lm_alpha) <- lm_alpha_names
 
 
-  # Terms involving theta() --------------------------------------------------
-
   X_lm_beta <- X[
     , is_lm_beta
     , drop = FALSE
   ]
 
-  lm_beta_names <- coefficient_names[
+  lm_beta_names <- fixed_coefficient_names[
     is_lm_beta
   ]
 
   colnames(X_lm_beta) <- lm_beta_names
 
-  beta_term_idx <- assign[
-    is_lm_beta
-  ]
 
-  theta_centered_lm <- theta_centered_term[
-    beta_term_idx
+  theta_centered_lm <- fixed_theta_map$centered[
+    is_lm_beta
     ,
     , drop = FALSE
   ]
 
-  theta_raw_lm <- theta_raw_term[
-    beta_term_idx
+  theta_raw_lm <- fixed_theta_map$raw[
+    is_lm_beta
     ,
     , drop = FALSE
   ]
@@ -1347,11 +1326,161 @@ compile_lm_formula <- function(
     lm_beta_names
 
 
+  # LM random effects --------------------------------------------------------
+
+  if(length(random_term_formulas)) {
+
+    random_term <- random_term_formulas[[1L]]
+    group_expr <- random_term[[3L]]
+
+    if(!is.symbol(group_expr)) {
+      stop(
+        "Only a single, simple grouping variable such as '(1 | subject)' ",
+        "is currently supported in 'lm_formula'."
+        , call. = FALSE
+      )
+    }
+
+    lm_group_name <- as.character(group_expr)
+
+    if(!lm_group_name %in% names(data)) {
+      stop(
+        "Grouping variable '"
+        , lm_group_name
+        , "' not found in 'data'."
+        , call. = FALSE
+      )
+    }
+
+    if(anyNA(data[[lm_group_name]])) {
+      stop(
+        "Grouping variable '"
+        , lm_group_name
+        , "' contains missing values."
+        , call. = FALSE
+      )
+    }
+
+    lm_group_factor <- if(is.factor(data[[lm_group_name]])) {
+      droplevels(data[[lm_group_name]])
+    } else {
+      factor(
+        data[[lm_group_name]]
+        , levels = unique(data[[lm_group_name]])
+      )
+    }
+
+    lm_group <- as.integer(lm_group_factor)
+    lm_group_levels <- levels(lm_group_factor)
+    n_lm_groups <- nlevels(lm_group_factor)
+
+
+    # Random-effect design excludes grouping expression ----------------------
+
+    random_formula <- stats::as.formula(
+      call("~", random_term[[2L]])
+      , env = environment(formula)
+    )
+
+    random_terms <- stats::terms(random_formula)
+
+    random_model_frame <- stats::model.frame(
+      random_terms
+      , data = lm_data
+      , na.action = stats::na.fail
+      , drop.unused.levels = FALSE
+    )
+
+    Z_lm_re <- stats::model.matrix(
+      random_terms
+      , data = random_model_frame
+    )
+
+    random_assign <- attr(Z_lm_re, "assign")
+
+    random_theta_map <- theta_column_map(
+      random_terms
+      , random_assign
+    )
+
+    lm_re_terms <- replace_theta_names(
+      colnames(Z_lm_re)
+    )
+
+    colnames(Z_lm_re) <- lm_re_terms
+
+    theta_centered_lm_re <- random_theta_map$centered
+    theta_raw_lm_re <- random_theta_map$raw
+
+    rownames(theta_centered_lm_re) <-
+      rownames(theta_raw_lm_re) <-
+      lm_re_terms
+
+    random_xlevels <- stats::.getXlevels(
+      random_terms
+      , random_model_frame
+    )
+
+    random_contrasts <- attr(
+      Z_lm_re
+      , "contrasts"
+    )
+
+  } else {
+
+    lm_group_name <- NULL
+    lm_group <- rep.int(1L, n_obs)
+    lm_group_levels <- "1"
+    n_lm_groups <- 1L
+
+    random_formula <- NULL
+    random_terms <- NULL
+    random_model_frame <- NULL
+
+    Z_lm_re <- matrix(
+      numeric(0L)
+      , nrow = n_obs
+      , ncol = 0L
+    )
+
+    lm_re_terms <- character(0L)
+
+    theta_centered_lm_re <- matrix(
+      0L
+      , nrow = 0L
+      , ncol = n_free_params
+      , dimnames = list(NULL, free_parameter_names)
+    )
+
+    theta_raw_lm_re <- matrix(
+      0L
+      , nrow = 0L
+      , ncol = n_free_params
+      , dimnames = list(NULL, free_parameter_names)
+    )
+
+    random_xlevels <- list()
+    random_contrasts <- NULL
+  }
+
+
   # Prediction metadata ------------------------------------------------------
+
+  fixed_xlevels <- stats::.getXlevels(
+    fixed_terms
+    , fixed_model_frame
+  )
+
+  fixed_contrasts <- attr(
+    X
+    , "contrasts"
+  )
 
   predictor_names <- setdiff(
     all.vars(
-      stats::delete.response(terms)
+      stats::formula(
+        stats::delete.response(fixed_terms)
+      )
     )
     , theta_placeholders
   )
@@ -1366,10 +1495,7 @@ compile_lm_formula <- function(
       "Predictor"
       , if(length(missing_predictors) > 1L) "s " else " "
       , paste(
-        encodeString(
-          missing_predictors
-          , quote = "'"
-        )
+        encodeString(missing_predictors, quote = "'")
         , collapse = ", "
       )
       , " not found in 'data'."
@@ -1379,7 +1505,7 @@ compile_lm_formula <- function(
 
   reference_values <- lapply(
     predictor_names
-    , function(name) {
+    , FUN = function(name) {
 
       z <- data[[name]]
 
@@ -1393,9 +1519,7 @@ compile_lm_formula <- function(
 
       } else if(is.character(z)) {
 
-        lev <- unique(
-          z[!is.na(z)]
-        )
+        lev <- unique(z[!is.na(z)])
 
         factor(
           lev[[1L]]
@@ -1408,17 +1532,14 @@ compile_lm_formula <- function(
 
       } else if(is.numeric(z)) {
 
-        mean(
-          z
-          , na.rm = TRUE
-        )
+        mean(z, na.rm = TRUE)
 
       } else {
 
         stop(
           "Unsupported predictor type for '"
           , name
-          , "'. Predictors must be factor, character, logical, or numeric."
+          , "'."
           , call. = FALSE
         )
       }
@@ -1436,58 +1557,113 @@ compile_lm_formula <- function(
 
   } else {
 
-    data.frame(
-      .row = 1L
-    )[
+    data.frame(.row = 1L)[
       , FALSE
       , drop = FALSE
     ]
   }
 
 
+  # Random-effects prediction metadata --------------------------------------
+
+  random_predictor_names <- if(is.null(random_terms)) {
+
+    character(0L)
+
+  } else {
+
+    setdiff(
+      all.vars(stats::formula(random_terms))
+      , theta_placeholders
+    )
+  }
+
+
+  # Consistency --------------------------------------------------------------
+
+  stopifnot(
+    nrow(X_lm_alpha) == n_obs
+    , nrow(X_lm_beta) == n_obs
+    , nrow(Z_lm_re) == n_obs
+    , nrow(theta_centered_lm) == ncol(X_lm_beta)
+    , nrow(theta_raw_lm) == ncol(X_lm_beta)
+    , nrow(theta_centered_lm_re) == ncol(Z_lm_re)
+    , nrow(theta_raw_lm_re) == ncol(Z_lm_re)
+    , length(lm_group) == n_obs
+  )
+
+
   # Return -------------------------------------------------------------------
 
   structure(
     list(
-      n_obs = nrow(data)
+      # Dimensions
+      n_obs = n_obs
+      , n_lm_alpha = ncol(X_lm_alpha)
+      , n_lm_beta = ncol(X_lm_beta)
+      , n_lm_re = ncol(Z_lm_re)
+      , n_lm_groups = n_lm_groups
 
+      # Outcome
       , y = as.numeric(y)
 
-      # Ordinary outcome predictors
-      , n_lm_alpha = ncol(X_lm_alpha)
+      # Ordinary fixed effects
       , X_lm_alpha = X_lm_alpha
       , lm_alpha_names = lm_alpha_names
 
-      # Terms containing MPT parameters
-      , n_lm_beta = ncol(X_lm_beta)
+      # Fixed effects involving theta()
       , X_lm_beta = X_lm_beta
       , lm_beta_names = lm_beta_names
-
-      # MPT-parameter structure
       , theta_centered_lm = theta_centered_lm
       , theta_raw_lm = theta_raw_lm
 
-      # Formula metadata
+      # LM random effects
+      , Z_lm_re = Z_lm_re
+      , lm_re_terms = lm_re_terms
+      , theta_centered_lm_re = theta_centered_lm_re
+      , theta_raw_lm_re = theta_raw_lm_re
+
+      # LM grouping factor
+      , lm_group = lm_group
+      , lm_group_name = lm_group_name
+      , lm_group_levels = lm_group_levels
+
+      # Original / rewritten formulas
       , formula = formula
       , compiled_formula = lm_formula
-      , terms = terms
-      , xlevels = stats::.getXlevels(
-        terms
-        , lm_model_frame
-      )
-      , contrasts = attr(
-        X
-        , "contrasts"
-      )
+      , formula_parts = formula_parts
+      , fixed_formula = fixed_formula
+      , random_formula = random_formula
 
-      # Prediction metadata
+      # Fixed-effects metadata
+      , terms = fixed_terms
+      , xlevels = fixed_xlevels
+      , contrasts = fixed_contrasts
+      , assign = fixed_assign
+      , term_labels = attr(fixed_terms, "term.labels")
+
+      # theta() metadata
       , theta_spec = theta_spec
+
+      # Reference prediction metadata
       , predictor_names = predictor_names
       , reference_grid = reference_grid
       , lm_alpha_idx = which(is_lm_alpha)
       , lm_beta_idx = which(is_lm_beta)
-      , assign = assign
-      , term_labels = term_labels
+
+      # Random-effects metadata
+      , random_term_formula = if(length(random_term_formulas)) {
+        random_term_formulas[[1L]]
+      } else {
+        NULL
+      }
+      , random_class = random_classes
+      , random_add_args = random_add_args
+      , random_terms = random_terms
+      , random_model_frame = random_model_frame
+      , random_xlevels = random_xlevels
+      , random_contrasts = random_contrasts
+      , random_predictor_names = random_predictor_names
     )
     , class = "compiled_lm_formula"
   )

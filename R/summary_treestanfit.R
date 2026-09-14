@@ -6,6 +6,9 @@ setMethod(
   , signature = c(object = "treestanfit")
   , definition = function(object, pars = "theta", ...) {
 
+    # for now , we branch wrt model, but will make this fully consistent.
+    trial_level <- inherits(object@formula_frame, "compiled_trial_formula")
+
     parameter_names <- names(object@parameter_index)
     free_parameter_names <- parameter_names[object@standata$is_constant == 0L]
     pnames_matrix <- outer(free_parameter_names, free_parameter_names, FUN = paste, sep = ",")
@@ -15,7 +18,7 @@ setMethod(
     means_summary <- as.data.frame(
       callNextMethod(
         object
-        , pars = "mean_probability"
+        , pars = "reference_mean_probability"
       )$summary
       , make.names = FALSE
       , check.names = FALSE
@@ -62,12 +65,27 @@ setMethod(
     )
     rownames(mu) <- NULL
 
-
-    sigma <- cbind(
-      parameter = free_parameter_names
-      , as.data.frame(
-        callNextMethod(object, pars = "sigma")$summary, make.names = FALSE, check.names = FALSE)
-    )
+    if(trial_level) {
+      sigma <- cbind(
+        parameter = free_parameter_names[object@formula_frame$re_param]
+        , term = object@formula_frame$re_terms
+        , as.data.frame(
+          callNextMethod(
+            object
+            , pars = "re_sigma"
+          )$summary
+          , make.names = FALSE
+          , check.names = FALSE
+        )
+      )
+    } else {
+      sigma <- cbind(
+        parameter = free_parameter_names
+        , term = "(Intercept)"
+        , as.data.frame(
+          callNextMethod(object, pars = "sigma")$summary, make.names = FALSE, check.names = FALSE)
+      )
+    }
     rownames(sigma) <- NULL
 
     # Variances/Covariances ----
@@ -75,12 +93,17 @@ setMethod(
     # rownames(Sigma) <- paste0("[", pnames_matrix, "]")
 
     # Correlations ----
-    rho <- callNextMethod(object, pars = "rho_lower")$summary
-    rownames(rho) <- paste0("[", pnames, "]")
+    rho <- NULL
+    if(!trial_level) {
+      rho <- callNextMethod(object, pars = "rho_lower")$summary
+      rownames(rho) <- paste0("[", pnames, "]")
+    }
 
 
 
     # Model adequacy ----
+    adequacy <- NULL
+
     t_stats <- rstan::extract(object, pars = c("t1_observed", "t1_rep", "t2_observed", "t2_rep"))
     t_means <- lapply(t_stats, mean)
 
@@ -136,7 +159,7 @@ setMethod(
 
     b_path <- NULL
 
-    if(!is.null(object@standata$lm_beta_prior_sd)) {
+    if(object@standata$do_lm) {
 
       lm_beta <- as.data.frame(
         object

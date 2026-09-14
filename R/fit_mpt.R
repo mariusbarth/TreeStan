@@ -6,13 +6,16 @@
 #'
 #' @param model Character. Path to a file containing the MPT model equations.
 #' @param restrictions A list of parameter restrictions. See details.
-#' @param data A data frame containing the observed data. The column names must match the category names in the MPT model
+#' @param data A data frame containing the observed data.
+#' @param response Optional character naming the MPT response column.
+#'   If supplied, `data` is interpreted as trial-level data with one row per
+#'   trial. If `NULL`, category counts are expected in separate columns.
 #' @param formula An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).
-#' @param lm_y An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).
+#' @param lm_formula Optional formula specifying the continuous-outcome model.
 #' @param chains Integer. Number of Markov chains to run. Default is 4.
 #' @param cores Integer. Number of CPU cores to use for parallel processing. Default is 4.
 #'
-#' @param verbose Logical. If TRUE, prints additional information during processing. Default is FALSE.
+#' @param verbose Logical. If TRUE, print additional information during processing. Default is FALSE.
 #' @param ... Further arguments passed to [rstan::sampling()].
 #'
 #'
@@ -20,8 +23,9 @@
 
 fit_mpt <- function(
   model
-  , data
   , restrictions
+  , data
+  , response = NULL
   , formula = ~ 1
   , lm_formula = NULL
   , chains = 4L
@@ -35,21 +39,35 @@ fit_mpt <- function(
 
   args <- list(...)
 
+  # Filter deprecated arguments
   if(length(args$lm_y)) stop("Argument 'lm_y' is deprecated. Please check ?fit_mpt for remedies.")
+  if(length(args$eqn_file)) stop("Argument 'eqn_file' is deprecated. Please use 'model' instead.")
 
   # Input validation ----
-
-  eqn_file <- args$eqn_file
-  if(length(eqn_file)) stop("Argument 'eqn_file' is deprecated. Please use 'model' instead.")
   if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
-
   data <- as.data.frame(data, make.names = FALSE)
+
+  if(
+    !is.null(response)
+    && (
+      !is.character(response)
+      || length(response) != 1L
+      || is.na(response)
+      || !nzchar(response)
+    )
+  ) {
+    stop(
+      "Argument 'response' must be NULL or a length-one character."
+      , call. = FALSE
+    )
+  }
 
   if(missing(restrictions)) restrictions <- NULL
 
   parameterization <- match.arg(parameterization, several.ok = FALSE)
   joint_prior <- isTRUE(joint_prior)
   do_lm <- !is.null(lm_formula)
+  trial_level <- !is.null(response)
 
 
 
@@ -61,79 +79,112 @@ fit_mpt <- function(
   )
 
 
-  # Process formulas ----
-  formula_frame <- parse_mpt_formula(
+  # Process MPT formulas ----
+  parsed_formula <- parse_mpt_formula(
     formula
     , model_frame = model_frame
-  ) |>
-    compile_latent_trait_formula(
-      data = data
+  )
+
+  has_random_terms <- any(
+    lengths(
+      lapply(parsed_formula$formulas, FUN = reformulas::findbars)
+    ) > 0L
+  )
+
+  if(!trial_level && has_random_terms) {
+    stop(
+      "Random effects in 'formula' require trial-level data. ",
+      "Specify the MPT response column via 'response'."
+      , call. = FALSE
     )
+  }
+
+  if(trial_level) {
+    formula_frame <- compile_trial_formula(parsed_formula, data = data)
+  } else {
+    formula_frame <- compile_latent_trait_formula(parsed_formula, data = data)
+  }
 
 
-
-  # Continuous-outcome formula ----
-  lm_formula_frame <- if(do_lm) {
-    compile_lm_formula(
+  # Process continuous-outcome formula ----
+  if(do_lm) {
+    lm_formula_frame <- compile_lm_formula(
       lm_formula
       , data = data
       , model_frame = model_frame
     )
   } else {
-    NULL
+    lm_formula_frame <- NULL
+  }
+
+  # Stan data ----
+  if(trial_level) {
+    standata <- make_trial_standata(
+      model_frame = model_frame
+      , formula_frame = formula_frame
+      , data = data
+      , response = response
+      , lm_formula_frame = lm_formula_frame
+      , show_data = TRUE
+      , make_predictions = TRUE
+      , set_priors = TRUE
+      , joint_prior = joint_prior
+      , mean_probability_parameterization = (parameterization == "marginal_mean")
+      , theta_clamp = 1e-12
+    )
+  } else {
+    standata <- make_latent_trait_standata(
+      model_frame = model_frame
+      , formula_frame = formula_frame
+      , data = data
+      , lm_formula_frame = lm_formula_frame
+      , show_data = TRUE
+      , make_predictions = TRUE
+      , set_priors = TRUE
+      , joint_prior = joint_prior
+      , mean_probability_parameterization = (parameterization == "marginal_mean")
+      , theta_clamp = 1e-12
+    )
+  }
+
+  # Initial values ----
+  init_list <- make_mpt_inits(
+    standata
+    , n_chains = chains
+    , trial_level = trial_level
+    , do_lm = do_lm
+  )
+
+  # Stan backend ----
+  compiled_model <- if(trial_level) "trial_mediation" else "mediation"
+
+  # Excluded parameters ----
+  pars <- if(trial_level) {
+
+    c(
+      "Sigma_re"
+      , if(do_lm) "lm_y_z_predicted" else NULL
+    )
+
+  } else {
+
+    c(
+      "linear_predictor"
+      , "mean_probability_s"
+      , "L_Omega"
+      , "probabilities"
+    )
   }
 
 
-  standata <- make_latent_trait_standata(
-    model_frame = model_frame
-    , formula_frame = formula_frame
-    , data = data
-    , lm_formula_frame = lm_formula_frame
-    , show_data = TRUE
-    , make_predictions = TRUE
-    , set_priors = TRUE
-    , joint_prior = joint_prior
-    , mean_probability_parameterization = (parameterization == "marginal_mean")
-    , theta_clamp = 1e-12
-  )
 
-
-
-  init_list <- lapply(
-    X = seq_len(chains)
-    , function(chain_id) {
-
-      with(standata, {
-        y <- list(
-          beta       = runif(n_beta, -1, 1)
-          , sigma    = runif(n = n_free_params, min =  0.1, max = 0.8)
-        )
-
-        if(do_lm) {
-          y$lm_alpha_tilde <- runif(n = n_lm_alpha, min = -1  , max = 1) |>
-            array(dim = n_lm_alpha)
-          y$lm_beta        <- runif(n = n_lm_beta , min = -1  , max = 1) |>
-            array(dim = n_lm_beta)
-          y$lm_sigma       <- runif(n = 1L        , min =  0.2, max = 1)
-        }
-        y
-      })
-    }
-  )
-
-  compiled_model <- if(do_lm) "mediation" else "latent_trait"
 
   out <- rstan::sampling(
     object = stanmodels[[compiled_model]]
     , data = standata
     , init = init_list
     , include = FALSE
-    , pars = c(
-      "linear_predictor"
-      , "mean_probability_s"
-      , "L_Omega"
-      , "probabilities"
-    )
+    , pars = pars
     , chains = chains
     , cores  = cores
     , refresh = refresh

@@ -1,4 +1,29 @@
 
+
+#' @keywords internal
+
+as_stan_array <- function(
+    x
+    , mode = c("integer", "numeric")
+) {
+
+  mode <- match.arg(mode)
+
+  x <- switch(
+    mode
+    , integer = as.integer(x)
+    , numeric = as.numeric(x)
+  )
+
+  array(
+    unname(x)
+    , dim = length(x)
+  )
+}
+
+
+#' @keywords internal
+
 make_latent_trait_standata <- function(
     model_frame
     , formula_frame
@@ -23,6 +48,13 @@ make_latent_trait_standata <- function(
   if(do_lm) {
     stopifnot(
       inherits(lm_formula_frame, "compiled_lm_formula")
+    )
+  }
+
+  if(do_lm && lm_formula_frame$n_lm_re > 0L) {
+    stop(
+      "Random effects in 'lm_formula' are only supported by the trial-level model."
+      , call. = FALSE
     )
   }
 
@@ -90,12 +122,12 @@ make_latent_trait_standata <- function(
     , constants = as.numeric(constants)
 
     # Switches
+    , do_lm = as.integer(do_lm)
     , show_data = as.integer(show_data)
     , make_predictions = as.integer(make_predictions)
     , set_priors = as.integer(set_priors)
     , joint_prior = as.integer(joint_prior)
-    , mean_probability_parameterization =
-      as.integer(mean_probability_parameterization)
+    , mean_probability_parameterization = as.integer(mean_probability_parameterization)
     , theta_clamp = theta_clamp
   )
 
@@ -120,195 +152,475 @@ make_latent_trait_standata <- function(
     storage.mode(theta_centered_lm) <- "integer"
     storage.mode(theta_raw_lm) <- "integer"
 
-    standata <- c(
-      standata
-      , list(
-        # Outcome
-        lm_y = lm_y
-        , lm_y_m = mean(lm_y)
-        , lm_y_sd = lm_y_sd
+    lm_standata <- list(
+      # Outcome
+      lm_y = lm_y
+      , lm_y_m = mean(lm_y)
+      , lm_y_sd = lm_y_sd
 
-        # Ordinary observed predictors
-        , n_lm_alpha = lm_formula_frame$n_lm_alpha
-        , X_lm_alpha = lm_formula_frame$X_lm_alpha
-        , lm_alpha_scale = ifelse(
-          lm_formula_frame$lm_alpha_names == "(Intercept)"
-          , 1
-          , 1 / 4
-        ) |> array(dim = lm_formula_frame$n_lm_alpha) # needs to be a 1-D array
+      # Ordinary observed predictors
+      , n_lm_alpha = lm_formula_frame$n_lm_alpha
+      , X_lm_alpha = lm_formula_frame$X_lm_alpha
+      , lm_alpha_scale = ifelse(
+        lm_formula_frame$lm_alpha_names == "(Intercept)"
+        , 1
+        , 1 / 4
+      ) |> array(dim = lm_formula_frame$n_lm_alpha) # needs to be a 1-D array
 
-        # Terms containing latent MPT predictors
-        , n_lm_beta = lm_formula_frame$n_lm_beta
-        , X_lm_beta = lm_formula_frame$X_lm_beta
+      # Terms containing latent MPT predictors
+      , n_lm_beta = lm_formula_frame$n_lm_beta
+      , X_lm_beta = lm_formula_frame$X_lm_beta
 
-        # Which latent probabilities enter each lm_beta term
-        , theta_centered_lm = theta_centered_lm
-        , theta_raw_lm = theta_raw_lm
+      # Which latent probabilities enter each lm_beta term
+      , theta_centered_lm = theta_centered_lm
+      , theta_raw_lm = theta_raw_lm
 
-        # Priors
-        , lm_beta_prior_sd = lm_beta_prior_sd
+      # Priors
+      , lm_beta_prior_sd = lm_beta_prior_sd
+    )
+  } else {
+    lm_standata <- list(
+      lm_y = rep(0, formula_frame$n_obs)
+      , lm_y_m = 0
+      , lm_y_sd = 1
+
+      , n_lm_alpha = 0L
+      , X_lm_alpha = matrix(
+        numeric(0L)
+        , nrow = formula_frame$n_obs
+        , ncol = 0L
+      )
+      , lm_alpha_scale = array(
+        numeric(0L)
+        , dim = 0L
+      )
+
+      , n_lm_beta = 0L
+      , X_lm_beta = matrix(
+        numeric(0L)
+        , nrow = formula_frame$n_obs
+        , ncol = 0L
+      )
+
+      , theta_centered_lm = matrix(
+        integer(0L)
+        , nrow = 0L
+        , ncol = length(model_frame$free_param_idx)
+      )
+      , theta_raw_lm = matrix(
+        integer(0L)
+        , nrow = 0L
+        , ncol = length(model_frame$free_param_idx)
+      )
+
+      , lm_beta_prior_sd = lm_beta_prior_sd
+    )
+  }
+
+  c(standata, lm_standata)
+}
+
+
+#' @keywords internal
+
+make_trial_standata <- function(
+    model_frame
+    , formula_frame
+    , data
+    , response = "category"
+    , lm_formula_frame = NULL
+    , show_data = TRUE
+    , make_predictions = TRUE
+    , set_priors = TRUE
+    , joint_prior = TRUE
+    , mean_probability_parameterization = TRUE
+    , theta_clamp = 1e-12
+    , lm_beta_prior_sd = 2
+) {
+
+  # Input validation ---------------------------------------------------------
+
+  if(!inherits(model_frame, "compiled_mpt")) {
+    stop(
+      "'model_frame' must inherit from class 'compiled_mpt'."
+      , call. = FALSE
+    )
+  }
+
+  if(!inherits(formula_frame, "compiled_trial_formula")) {
+    stop(
+      "'formula_frame' must inherit from class 'compiled_trial_formula'."
+      , call. = FALSE
+    )
+  }
+
+  if(
+    length(response) != 1L
+    || !is.character(response)
+    || !response %in% names(data)
+  ) {
+    stop(
+      "'response' must name a column in 'data'."
+      , call. = FALSE
+    )
+  }
+
+  do_lm <- !is.null(lm_formula_frame)
+
+  if(
+    do_lm
+    && !inherits(lm_formula_frame, "compiled_lm_formula")
+  ) {
+    stop(
+      "'lm_formula_frame' must inherit from class 'compiled_lm_formula'."
+      , call. = FALSE
+    )
+  }
+
+  data <- as.data.frame(data, make.names = FALSE)
+
+  n_trials <- nrow(data)
+
+  if(formula_frame$n_obs != n_trials) {
+    stop(
+      "'formula_frame' does not match the number of rows in 'data'."
+      , call. = FALSE
+    )
+  }
+
+  if(
+    do_lm
+    && lm_formula_frame$n_obs != n_trials
+  ) {
+    stop(
+      "'lm_formula_frame' does not match the number of rows in 'data'."
+      , call. = FALSE
+    )
+  }
+
+
+
+
+  # Parameter mapping --------------------------------------------------------
+
+  free_parameter_names <- model_frame$parameter_names[
+    model_frame$free_param_idx
+  ]
+
+  if(!identical(formula_frame$parameter_names, free_parameter_names)) {
+    stop(
+      "'formula_frame' does not match the free parameters in 'model_frame'."
+      , call. = FALSE
+    )
+  }
+
+
+  # Trial responses ----------------------------------------------------------
+
+  category <- as.character(
+    data[[response]]
+  )
+
+  y <- match(
+    category
+    , model_frame$category_names
+  )
+
+  if(anyNA(y)) {
+
+    unknown <- unique(
+      category[is.na(y)]
+    )
+
+    stop(
+      "Unknown or missing MPT categor"
+      , if(length(unknown) > 1L) "ies: " else "y: "
+      , paste(
+        encodeString(unknown, quote = "'")
+        , collapse = ", "
+      )
+      , "."
+      , call. = FALSE
+    )
+  }
+
+  y <- as.integer(y)
+
+  trial_tree <- as.integer(
+    model_frame$category_tree[y]
+  )
+
+
+  # Constants ---------------------------------------------------------------
+
+  constants <- model_frame$constants
+  constants[is.na(constants)] <- 0
+
+
+  # Random-effect blocks -----------------------------------------------------
+
+  n_re_per_param <- unname(formula_frame$n_re_per_param)
+
+  first_re_per_param <- cumsum(
+    c(1L, head(n_re_per_param, -1L))
+  )
+
+
+  # MPT component ------------------------------------------------------------
+
+  standata <- list(
+    # Trial structure
+    n_trials = n_trials
+    , n_groups = formula_frame$n_groups
+    , group = as_stan_array(formula_frame$group)
+    , y = as_stan_array(y)
+    , trial_tree = as_stan_array(trial_tree)
+
+    # MPT dimensions
+    , n_params = model_frame$n_params
+    , n_free_params = length(model_frame$free_param_idx)
+    , n_branches = model_frame$n_branches
+    , n_cats = model_frame$n_cats
+    , n_trees = model_frame$n_trees
+
+    # Fixed effects
+    , n_beta = formula_frame$n_beta
+    , X_beta = unname(formula_frame$X_beta)
+    , beta_param = as_stan_array(formula_frame$beta_param)
+
+    # Random effects
+    , n_re = formula_frame$n_re
+    , Z_re = unname(formula_frame$Z_re)
+    , re_param = as_stan_array(formula_frame$re_param)
+    , n_re_per_param = as_stan_array(n_re_per_param)
+    , first_re_per_param = as_stan_array(first_re_per_param)
+
+    # Reference-grid predictions
+    , n_reference = formula_frame$n_reference
+    , X_beta_reference = unname(formula_frame$X_beta_reference)
+    , Z_re_reference = unname(formula_frame$Z_re_reference)
+
+    # Sparse category -> branch structure
+    , first_branch_per_cat = as_stan_array(model_frame$first_branch_per_cat)
+    , n_branches_per_cat   = as_stan_array(model_frame$n_branches_per_cat)
+
+    # Tree -> category structure
+    , first_cat_per_tree = as_stan_array(model_frame$first_cat_per_tree)
+    , n_cats_per_tree    = as_stan_array(model_frame$n_cats_per_tree)
+
+    # MPT equations
+    , theta_to_branch_a = unname(model_frame$a)
+    , theta_to_branch_b = unname(model_frame$b)
+
+    # Constants
+    , is_constant = as_stan_array(model_frame$is_constant)
+    , constants = as_stan_array(constants, mode = "numeric")
+
+    # Options
+    , do_lm = as.integer(do_lm)
+    , show_data = as.integer(isTRUE(show_data))
+    , make_predictions = as.integer(isTRUE(make_predictions))
+    , set_priors = as.integer(isTRUE(set_priors))
+    , joint_prior = as.integer(isTRUE(joint_prior))
+    , mean_probability_parameterization =
+      as.integer(isTRUE(mean_probability_parameterization))
+    , theta_clamp = theta_clamp
+  )
+
+
+  # Continuous outcome -------------------------------------------------------
+
+  n_free_params <- length(model_frame$free_param_idx)
+
+  if(do_lm) {
+
+    lm_y <- lm_formula_frame$y
+
+    lm_y_m <- mean(lm_y)
+    lm_y_sd <- stats::sd(lm_y)
+
+    if(
+      !is.finite(lm_y_sd)
+      || lm_y_sd <= 0
+    ) {
+      stop(
+        "The continuous outcome must have non-zero finite variance."
+        , call. = FALSE
+      )
+    }
+
+    lm_alpha_scale <- ifelse(
+      lm_formula_frame$lm_alpha_names == "(Intercept)"
+      , 1
+      , 1 / 4
+    ) |>
+      as.numeric() |>
+      array(dim = lm_formula_frame$n_lm_alpha)
+
+    lm_standata <- list(
+      # Outcome
+      lm_y = unname(lm_y)
+      , lm_y_m = lm_y_m
+      , lm_y_sd = lm_y_sd
+
+      # Ordinary fixed effects
+      , n_lm_alpha = lm_formula_frame$n_lm_alpha
+      , X_lm_alpha = unname(lm_formula_frame$X_lm_alpha)
+      , lm_alpha_scale = lm_alpha_scale
+
+      # Fixed effects involving theta()
+      , n_lm_beta = lm_formula_frame$n_lm_beta
+      , X_lm_beta = unname(lm_formula_frame$X_lm_beta)
+      , theta_centered_lm = unname(
+        lm_formula_frame$theta_centered_lm
+      )
+      , theta_raw_lm = unname(
+        lm_formula_frame$theta_raw_lm
+      )
+      , lm_beta_prior_sd = lm_beta_prior_sd
+
+      # LM random effects
+      , n_lm_re = lm_formula_frame$n_lm_re
+      , Z_lm_re = unname(lm_formula_frame$Z_lm_re)
+      , n_lm_groups = lm_formula_frame$n_lm_groups
+      , lm_group = as_stan_array(lm_formula_frame$lm_group)
+
+      # theta() terms in LM random effects
+      , theta_centered_lm_re = unname(
+        lm_formula_frame$theta_centered_lm_re
+      )
+      , theta_raw_lm_re = unname(
+        lm_formula_frame$theta_raw_lm_re
+      )
+    )
+
+  } else {
+
+    lm_standata <- list(
+      # Dummy outcome
+      lm_y = rep(0, n_trials)
+      , lm_y_m = 0
+      , lm_y_sd = 1
+
+      # No ordinary fixed effects
+      , n_lm_alpha = 0L
+      , X_lm_alpha = matrix(
+        numeric(0L)
+        , nrow = n_trials
+        , ncol = 0L
+      )
+      , lm_alpha_scale = array(
+        numeric(0L)
+        , dim = 0L
+      )
+
+      # No theta() fixed effects
+      , n_lm_beta = 0L
+      , X_lm_beta = matrix(
+        numeric(0L)
+        , nrow = n_trials
+        , ncol = 0L
+      )
+      , theta_centered_lm = matrix(
+        integer(0L)
+        , nrow = 0L
+        , ncol = n_free_params
+      )
+      , theta_raw_lm = matrix(
+        integer(0L)
+        , nrow = 0L
+        , ncol = n_free_params
+      )
+      , lm_beta_prior_sd = lm_beta_prior_sd
+
+      # No LM random effects
+      , n_lm_re = 0L
+      , Z_lm_re = matrix(
+        numeric(0L)
+        , nrow = n_trials
+        , ncol = 0L
+      )
+      , n_lm_groups = 1L
+      , lm_group = as_stan_array(
+        rep.int(1L, n_trials)
+      )
+
+      # No theta() random slopes
+      , theta_centered_lm_re = matrix(
+        integer(0L)
+        , nrow = 0L
+        , ncol = n_free_params
+      )
+      , theta_raw_lm_re = matrix(
+        integer(0L)
+        , nrow = 0L
+        , ncol = n_free_params
       )
     )
   }
+
+  standata <- c(
+    standata
+    , lm_standata
+  )
+
+
+  # Final consistency checks -------------------------------------------------
+
+  stopifnot(
+    length(standata$y) == n_trials
+    , length(standata$trial_tree) == n_trials
+    , length(standata$group) == n_trials
+
+    , nrow(standata$X_beta) == n_trials
+    , ncol(standata$X_beta) == standata$n_beta
+    , length(standata$beta_param) == standata$n_beta
+
+    , nrow(standata$Z_re) == n_trials
+    , ncol(standata$Z_re) == standata$n_re
+    , length(standata$re_param) == standata$n_re
+
+    # Reference-grid designs
+    , nrow(standata$X_beta_reference) ==
+      standata$n_reference
+    , ncol(standata$X_beta_reference) ==
+      standata$n_beta
+
+    , nrow(standata$Z_re_reference) ==
+      standata$n_reference
+    , ncol(standata$Z_re_reference) ==
+      standata$n_re
+
+    , length(standata$n_re_per_param) ==
+      standata$n_free_params
+    , length(standata$first_re_per_param) ==
+      standata$n_free_params
+
+    , length(standata$lm_y) == n_trials
+
+    , nrow(standata$X_lm_alpha) == n_trials
+    , ncol(standata$X_lm_alpha) == standata$n_lm_alpha
+
+    , nrow(standata$X_lm_beta) == n_trials
+    , ncol(standata$X_lm_beta) == standata$n_lm_beta
+
+    , nrow(standata$theta_centered_lm) ==
+      standata$n_lm_beta
+    , nrow(standata$theta_raw_lm) ==
+      standata$n_lm_beta
+
+    , nrow(standata$Z_lm_re) == n_trials
+    , ncol(standata$Z_lm_re) == standata$n_lm_re
+    , length(standata$lm_group) == n_trials
+
+    , nrow(standata$theta_centered_lm_re) ==
+      standata$n_lm_re
+    , nrow(standata$theta_raw_lm_re) ==
+      standata$n_lm_re
+  )
 
   standata
 }
 
 
 
-
-
-
-
-
-#' Compile trial-level TreeStan data
-#'
-#' Internal bridge between compiled_mpt / compiled_mpt_formula and the
-#' trial-level Stan backend. `y` may be either canonical integer category
-#' indices or category names from the compiled MPT object.
-#'
-#' @keywords internal
-make_trial_standata <- function(
-  model_frame
-  , formula_frame
-  , y
-  , parameterization = c("marginal_mean", "latent_location")
-  , joint_prior = TRUE
-  , theta_clamp = 1e-12
-  , show_data = TRUE
-  , set_priors = TRUE
-) {
-
-  parameterization <- match.arg(parameterization)
-
-  if(!inherits(model_frame, "compiled_mpt")) {
-    stop("Argument 'model_frame' must be a compiled_mpt object.", call. = FALSE)
-  }
-
-  if(!inherits(formula_frame, "compiled_mpt_formula")) {
-    stop(
-      "Argument 'formula_frame' must be a compiled_mpt_formula object."
-      , call. = FALSE
-    )
-  }
-
-  n_obs <- formula_frame$n_obs
-
-  if(length(y) != n_obs) {
-    stop(
-      "Argument 'y' must contain one value per trial."
-      , call. = FALSE
-    )
-  }
-
-  # The formula compiler indexes only free MPT parameters, in precisely the
-  # canonical order supplied by compiled_model_frame$free_param_idx.
-  expected_parameter_names <- model_frame$parameter_names[model_frame$free_param_idx]
-
-  if(!identical(formula_frame$parameter_names, expected_parameter_names)) {
-    stop(
-      "Formula and MPT parameter mappings are inconsistent."
-      , call. = FALSE
-    )
-  }
-
-  if(formula_frame$n_re < 1L) {
-    stop(
-      "The trial-level mixed backend currently requires at least one random-effects term."
-      , call. = FALSE
-    )
-  }
-
-  if(formula_frame$n_groups < 1L || length(formula_frame$group) != n_obs) {
-    stop(
-      "The compiled formula does not contain a valid grouping factor."
-      , call. = FALSE
-    )
-  }
-
-
-  # Response/category indices ------------------------------------------------
-
-  if(is.factor(y)) y <- as.character(y)
-
-  if(is.character(y)) {
-    unknown <- setdiff(unique(y), model_frame$category_names)
-
-    if(length(unknown)) {
-      stop(
-        "Categor"
-        , if(length(unknown) > 1L) "ies " else "y "
-        , paste(encodeString(unknown, quote = "'"), collapse = ", ")
-        , " not found in the compiled MPT model."
-        , call. = FALSE
-      )
-    }
-
-    y <- match(y, model_frame$category_names)
-  }
-
-  y <- as.integer(y)
-
-  if(anyNA(y) || any(y < 1L | y > model_frame$n_cats)) {
-    stop("Invalid trial-level category indices in 'y'.", call. = FALSE)
-  }
-
-
-  # Constants ----------------------------------------------------------------
-
-  constants <- model_frame$constants
-  constants[is.na(constants)] <- 0
-
-
-  # Stan data ----------------------------------------------------------------
-
-  list(
-    # Trials / subjects
-    n_obs = as.integer(n_obs)
-    , n_subjs = as.integer(formula_frame$n_groups)
-    , subj = as.integer(formula_frame$group)
-    , y = y
-
-    # MPT structure
-    , n_trees = as.integer(model_frame$n_trees)
-    , n_cats = as.integer(model_frame$n_cats)
-    , n_params = as.integer(model_frame$n_params)
-    , n_free_params = as.integer(length(model_frame$free_param_idx))
-    , n_branches = as.integer(model_frame$n_branches)
-
-    , first_cat_per_tree = as.integer(model_frame$first_cat_per_tree)
-    , n_cats_per_tree = as.integer(model_frame$n_cats_per_tree)
-    , category_tree = as.integer(model_frame$category_tree)
-    , first_branch_per_cat = as.integer(model_frame$first_branch_per_cat)
-    , n_branches_per_cat = as.integer(model_frame$n_branches_per_cat)
-
-    , theta_to_branch_a = model_frame$a
-    , theta_to_branch_b = model_frame$b
-
-    , is_constant = as.integer(model_frame$is_constant)
-    , constants = unname(constants)
-    , free_param_idx = as.integer(model_frame$free_param_idx)
-
-    # Fixed effects
-    , n_preds = as.integer(ncol(formula_frame$X))
-    , X = formula_frame$X
-    , n_beta = as.integer(length(formula_frame$beta_param))
-    , beta_param = as.integer(formula_frame$beta_param)
-    , beta_pred = as.integer(formula_frame$beta_pred)
-
-    # Random effects
-    , n_re_preds = as.integer(ncol(formula_frame$Z))
-    , Z = formula_frame$Z
-    , n_re = as.integer(length(formula_frame$re_param))
-    , re_param = as.integer(formula_frame$re_param)
-    , re_pred = as.integer(formula_frame$re_pred)
-
-    # Switches
-    , show_data = as.integer(isTRUE(show_data))
-    , set_priors = as.integer(isTRUE(set_priors))
-    , joint_prior = as.integer(isTRUE(joint_prior))
-    , mean_probability_parameterization =
-        as.integer(parameterization == "marginal_mean")
-    , theta_clamp = theta_clamp
-  )
-}
