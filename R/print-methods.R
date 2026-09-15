@@ -71,7 +71,7 @@ print.summary_treestanfit <- function(x, digits = 3L, individual = FALSE, ...) {
   cat("TreeStan summary\n")
 
   headings <- c(
-    mean = "Reference-grid mean probabilities E[\u03B8 | x]"
+    mean = "Reference-grid mean probabilities E[\u03B8|x]"
     , mu = switch(
       attr(x, "parameterization")
       , "mean_probability" = "Reference-grid probit predictors \u03B7(x)"

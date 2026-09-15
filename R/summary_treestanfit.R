@@ -4,7 +4,7 @@
 setMethod(
   "summary"
   , signature = c(object = "treestanfit")
-  , definition = function(object, pars = "theta", ...) {
+  , definition = function(object, pars = "theta", probs = c(.025, .975), ...) {
 
     # for now , we branch wrt model, but will make this fully consistent.
     trial_level <- inherits(object@formula_frame, "compiled_trial_formula")
@@ -19,6 +19,7 @@ setMethod(
       callNextMethod(
         object
         , pars = "reference_mean_probability"
+        , probs = probs
       )$summary
       , make.names = FALSE
       , check.names = FALSE
@@ -58,7 +59,11 @@ setMethod(
       object@formula_frame$reference_grid[grid_idx, , drop = FALSE]
       , parameter = free_parameter_names[param]
       , as.data.frame(
-        callNextMethod(object, pars = "reference_predictor")$summary
+        callNextMethod(
+          object
+          , pars = "reference_predictor"
+          , probs = probs
+        )$summary
         , make.names = FALSE
         , check.names = FALSE
       )
@@ -73,6 +78,7 @@ setMethod(
           callNextMethod(
             object
             , pars = "re_sigma"
+            , probs = probs
           )$summary
           , make.names = FALSE
           , check.names = FALSE
@@ -83,7 +89,11 @@ setMethod(
         parameter = free_parameter_names
         , term = "(Intercept)"
         , as.data.frame(
-          callNextMethod(object, pars = "sigma")$summary, make.names = FALSE, check.names = FALSE)
+          callNextMethod(
+            object
+            , pars = "sigma"
+            , probs = probs
+          )$summary, make.names = FALSE, check.names = FALSE)
       )
     }
     rownames(sigma) <- NULL
@@ -95,7 +105,11 @@ setMethod(
     # Correlations ----
     rho <- NULL
     if(!trial_level) {
-      rho <- callNextMethod(object, pars = "rho_lower")$summary
+      rho <- callNextMethod(
+        object
+        , pars = "rho_lower"
+        , probs = probs
+      )$summary
       rownames(rho) <- paste0("[", pnames, "]")
     }
 
@@ -200,6 +214,10 @@ setMethod(
       , fixed_effects = fixed_effects
       , b_path = b_path
     ) |>
-      Filter(f = Negate(is.null))
+      Filter(f = Negate(is.null)) |>
+      structure(
+        class = c("summary_treestanfit", "list")
+        , parameterization = c("latent_location", "mean_probability")[object@standata$mean_probability_parameterization + 1L]
+      )
   }
 )
