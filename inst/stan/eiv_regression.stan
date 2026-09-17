@@ -30,67 +30,90 @@ functions {
     return slab;
   }
 
-  vector positive_normal_cv_system(
-    vector alpha
-    , real target_cv
-  ) {
-    real inverse_mills =
-      exp(
-        std_normal_lpdf(alpha[1])
-        - std_normal_lcdf(alpha[1])
-      );
-
-    real standardized_mean =
-      alpha[1] + inverse_mills;
-
-    real standardized_variance =
-      1
-      - inverse_mills
-        * standardized_mean;
-
-    vector[1] residual;
-
-    residual[1] =
-      standardized_variance /
-      square(standardized_mean)
-      - square(target_cv);
-
-    return residual;
-  }
-
-
   vector positive_normal_ls(
     real m
     , real s
   ) {
-    vector[1] initial_alpha;
-    vector[1] alpha;
+    real target_cv = s / m;
+    real target_cv_squared = square(target_cv);
+    real alpha;
     vector[2] location_scale;
-
     real inverse_mills;
 
-    initial_alpha[1] = 0;
+    if(target_cv <= 0 || target_cv >= 1) {
+      reject("positive_normal_ls: require 0 < s / m < 1; found ", target_cv);
+    }
 
-    alpha = solve_newton_tol(
-      positive_normal_cv_system
-      , initial_alpha
-      , 1e-10
-      , 1e-10
-      , 100
-      , s / m
-    );
+    // Starting values based on the limiting behavior of a truncated normal.
+    if(target_cv < 0.5) {
+      alpha = 1 / target_cv;
+    } else if(target_cv > 0.85) {
+      alpha = -1 / sqrt(1 - target_cv);
+    } else {
+      alpha = 0;
+    }
+
+    // Fixed iterations preserve autodiff through the scalar Newton solution.
+    // The analytic derivatives avoid the SUNDIALS-based algebraic solver.
+    for(iteration in 1:15) {
+      real standardized_mean;
+      real standardized_variance;
+      real cv_squared;
+      real d_variance;
+      real d_cv_squared;
+      real step;
+
+      inverse_mills =
+        exp(
+          std_normal_lpdf(alpha)
+          - std_normal_lcdf(alpha)
+        );
+
+      standardized_mean = alpha + inverse_mills;
+      standardized_variance =
+        1 - inverse_mills * standardized_mean;
+
+      cv_squared =
+        standardized_variance /
+        square(standardized_mean);
+
+      // d(mean) / d(alpha) = variance.
+      d_variance =
+        inverse_mills
+        * (
+            square(standardized_mean)
+            - standardized_variance
+          );
+
+      d_cv_squared =
+        d_variance / square(standardized_mean)
+        - 2
+          * square(standardized_variance)
+          / (
+              standardized_mean
+              * square(standardized_mean)
+            );
+
+      step =
+        (cv_squared - target_cv_squared) /
+        d_cv_squared;
+
+      // Prevent an early Newton update from crossing the stable region.
+      step = fmin(5, fmax(-5, step));
+      alpha -= step;
+    }
 
     inverse_mills =
       exp(
-        std_normal_lpdf(alpha[1])
-        - std_normal_lcdf(alpha[1])
+        std_normal_lpdf(alpha)
+        - std_normal_lcdf(alpha)
       );
 
     location_scale[2] =
-      m / (alpha[1] + inverse_mills);
+      m / (alpha + inverse_mills);
 
     location_scale[1] =
-      alpha[1] * location_scale[2];
+      alpha * location_scale[2];
 
     return location_scale;
   }
@@ -456,7 +479,11 @@ transformed parameters {
       mu_visibility_excess / slab_weight;
 
     // Maps (0, Inf) onto (0, 1).
-    real slab_cv = sigma_visibility_excess / (1 + sigma_visibility_excess);
+    // Keep the moment inversion away from the exponential limit CV = 1.
+    real slab_cv =
+      0.995
+      * sigma_visibility_excess
+      / (1 + sigma_visibility_excess);
 
     real slab_variance = square(slab_cv * slab_mean);
 
