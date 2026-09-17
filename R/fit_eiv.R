@@ -17,151 +17,104 @@
 #' @export
 
 fit_eiv <- function(
-    eqn_file
-    , restrictions
-    , data
-    , formula = ~ 1
-    , chains = 4L
-    , cores  = min(chains, parallel::detectCores())
-    , refresh = 0L
-    , link = c("gamma", "lognormal", "exponential", "inv_gamma", "gamma_zi", "positive_normal_zi")
-    , priors = c(
-      set_prior("mu_d_prime_vis", family = "exponential", rate = 2.2)
-      , set_prior("sigma_d_prime_vis", family = "gamma", shape = 1.5, rate = 1.1)
-      , set_prior("phi_d_prime_vis", family = "logit_logistic", location = .6, scale = .8)
-    )
-    , ...
+  formula = ~ 1
+  , data
+  , chains = 4L
+  , cores  = min(chains, parallel::detectCores())
+  , refresh = 0L
+  , link = c("gamma", "lognormal", "exponential", "inv_gamma", "gamma_zi", "positive_normal_zi")
+  , priors = c(
+    set_prior("mu_d_prime_vis", family = "exponential", rate = 2.2)
+    , set_prior("sigma_d_prime_vis", family = "gamma", shape = 1.5, rate = 1.1)
+    , set_prior("phi_d_prime_vis", family = "logit_logistic", location = .6, scale = .8)
+  )
+  , ...
 ) {
 
   args <- list(...)
 
   # Input validation ----
-  if(missing(eqn_file) || is.null(eqn_file)) stop("Argument 'eqn_file' not set.")
   if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
-  if(missing(restrictions)) restrictions <- NULL
 
   link <- match.arg(link, several.ok = FALSE)
 
-  do_lm <- 0L
 
 
-
-  # process eqn file ----
-  model_frame <- mpt_frame(
-    eqn_file = eqn_file
-    # , restrictions = restrictions
-  ) |>
-    add_restrictions(restrictions = restrictions, verbose = FALSE)
-
-  which_column <- function(x, data) {
-    y <- rep(NA, length(x))
-    for (i in seq_along(x)) {
-      y[i] <- which(colnames(data) == x[i])
-    }
-    y
-  }
 
   # process data ----
+  response_cells <- c("p", "u", "pp", "pu", "up", "uu")
 
-  if(TRUE) {
-    agg_data <- data[, colnames(model_frame$a), drop = FALSE]
+  y <- as.matrix(data[, paste0("k_", response_cells), drop = FALSE])
+  e <- as.matrix(data[, paste0("e_", response_cells), drop = FALSE])
 
-    tree_indices <- lapply(
-      X = model_frame$trees
-      , FUN = which_column
-      , data = agg_data
-    )
+  storage.mode(y) <- storage.mode(e) <- "double"
+  n <- y + e
 
-    X <- model.matrix(object = formula, data = data)
-    mf <- model.frame(formula = formula, data = data)
-
-    if( ncol(mf) > 0L ) {
-      marginal_means <- mf |>
-        lapply(levels) |>
-        do.call(what = "expand.grid")
-      for (i in colnames(mf)) {
-        contrasts(marginal_means[[i]]) <- attr(data[[i]], "contrasts")
-      }
-      X_marginal <- model.matrix(object = formula, data = marginal_means)
-    } else {
-      marginal_means <- data.frame()
-      X_marginal <- matrix(1, nrow = 1L, ncol = 1L)
-    }
-
-    fake_constants <- model_frame$constants
-    fake_constants[is.na(fake_constants)] <- 0
-
-    standata <- list(
-      n_subjs = nrow(agg_data)
-      , n_preds = ncol(X)
-      , n_params = dim(model_frame$a)[3]
-      , n_branches = nrow(model_frame$a)
-      , n_cats = length(unlist(tree_indices))
-      , n_trees = length(tree_indices)
-      , n_crit = 2L
-      , y = agg_data
-      , X = X
-      , X_marginal = X_marginal
-      , n_marginal = nrow(X_marginal)
-      # , matrix_a = model_frame$a
-      # , matrix_b = model_frame$b
-      , theta_to_branch_a = apply(X = model_frame$a, c(1, 3), FUN = sum)
-      , theta_to_branch_b = apply(X = model_frame$b, c(1, 3), FUN = sum)
-      , branches_to_cats = model_frame$c
-      , show_data = 1
-      , make_predictions = 1
-      , set_priors = 1
-      , is_constant = as.integer(!is.na(model_frame$constants))
-      , constants = fake_constants
-      , code = c(
-        "gamma" = 1L
-        , "lognormal" = 2L
-        , "exponential" = 3L
-        , "inv_gamma" = 4L
-        , "gamma_zi" = 5L
-        , "positive_normal_zi" = 6L
-      )[link]
-      , new_x = matrix(seq(-1, 6, length.out = 2e2L), ncol = 1L)
-      , n_new = 2e2L
-    ) |>
-      c(lapply(priors, unname))
-
-
-    standata$n_cats_per_tree <- vector(mode = "integer", length = length(tree_indices))
-    for(i in seq_along(tree_indices)) {
-      standata$n_cats_per_tree[i] <- length(tree_indices[[i]])
-      standata$first_cat_per_tree[i] <- as.integer(min(tree_indices[[i]]))
-    }
-  }
-  # print(tree_indices)
-
-  init_list <- lapply(
-    X = seq_len(chains)
-    , function(chain_id) {
-      with(standata, {
-        list(
-          beta       = matrix(runif(n_preds * n_params, -1, 1), n_preds, n_params)
-          , sigma    = runif(n = n_params, min =  0.1, max = 0.8)
-          # , theta = matrix(runif(n_params*n_subjs), nrow = n_subjs, ncol = n_params)
-          # , d_prime_vis_pos = abs(rnorm(n_subjs))
-          , d_prime_vis = matrix(runif(n = n_subjs), nrow = n_subjs, ncol = 1L)
-        )
-        # list(
-          # dprime_visibility = runif(n = n_subjs, min = .01, max = 1)
-          # , criterion_visibility = runif(n = n_subjs, min = -1, max = 1)
-          # , theta = matrix(runif(n = n_subjs * n_params, min = .01, max = .99), nrow = n_subjs, ncol = n_params)
-          # , probabilities = matrix(runif(n = n_subjs * n_cats, min = .01, max = .99), nrow = n_subjs, ncol = n_cats)
-        # )
-      })
-    }
+  stopifnot(
+    all(is.finite(y)), all(is.finite(e))
+    , all(y >= 0), all(e >= 0)
+    , all(y == floor(y)), all(e == floor(e))
+    , all(n <= .Machine$integer.max)
   )
+
+  storage.mode(y) <- storage.mode(n) <- "integer"
+
+
+
+  X <- model.matrix(object = formula, data = data)
+  mf <- model.frame(formula = formula, data = data)
+
+  if( ncol(mf) > 0L ) {
+    marginal_means <- mf |>
+      lapply(levels) |>
+      do.call(what = "expand.grid")
+    for (i in colnames(mf)) {
+      contrasts(marginal_means[[i]]) <- attr(data[[i]], "contrasts")
+    }
+    X_marginal <- model.matrix(object = formula, data = marginal_means)
+  } else {
+    marginal_means <- data.frame()
+    X_marginal <- matrix(1, nrow = 1L, ncol = 1L)
+  }
+
+
+  standata <- list(
+    n_subjs = nrow(data)
+    , n_preds = ncol(X)
+    , n_crit = 2L
+    , y = y
+    , n = n
+    , X = X
+    , X_marginal = X_marginal
+    , n_marginal = nrow(X_marginal)
+    , show_data = 1L
+    , make_predictions = 1L
+    , set_priors = 1L
+    , code = unname(c(
+      gamma = 1L
+      , lognormal = 2L
+      , exponential = 3L
+      , inv_gamma = 4L
+      , gamma_zi = 5L
+      , positive_normal_zi = 6L
+    )[link])
+    , new_x = matrix(seq(-1, 6, length.out = 200L), ncol = 1L)
+    , n_new = 200L
+  ) |>
+    c(lapply(priors, unname))
+
+  init_list <- lapply(seq_len(chains), FUN = function(chain_id) {
+    list(
+      d_prime_vis = matrix(runif(nrow(data)), ncol = 1L)
+    )
+  })
+
+
 
   out <- rstan::sampling(
     object = stanmodels[["eiv_regression"]]
     , data = standata
     , init = init_list
-    , include = FALSE
-    , pars = c("deltahat_tilde", "L_Omega", "probabilities", "branch_probabilities")
     , chains = chains
     , cores  = cores
     , refresh = refresh
@@ -169,8 +122,18 @@ fit_eiv <- function(
   )
 
   # Post-processing ----
-  parameter_index <- seq_along(colnames(apply(X = model_frame$a, c(1, 3), FUN = sum)))
-  names(parameter_index) <- colnames(apply(X = model_frame$a, c(1, 3), FUN = sum))
+  parameter_index <- setNames(
+    seq_len(6L)
+    , c("vis_pos", "vis_neg", "con_pp", "con_pn", "con_np", "con_nn")
+  )
+
+  parameter_names <- paste0("pleas_", response_cells)
+  colnames(y) <- colnames(n) <- parameter_names
+
+  parameter_index <- setNames(
+    seq_along(parameter_names)
+    , parameter_names
+  )
 
 
   # return object ----

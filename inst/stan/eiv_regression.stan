@@ -66,25 +66,16 @@ functions {
 
 
 data {
-  int<lower=1> n_subjs;   // subjects
-  int<lower=1> n_preds;   // number of fixed effects (k)
-  int<lower=1> n_params;  // MPT parameters
-  int<lower=1> n_branches;// branches
-  int<lower=1> n_cats;    // categories
-  int<lower=1> n_trees;
+  int<lower=1> n_subjs;
+  int<lower=1> n_preds;
   int<lower=1> n_crit;
-  array[n_subjs, n_cats] int<lower=0> y;
+
+  array[n_subjs, 6] int<lower=0> y;
+  array[n_subjs, 6] int<lower=0> n;
+
   int<lower=1> n_marginal;
   matrix[n_subjs, n_preds] X;
   matrix[n_marginal, n_preds] X_marginal;
-
-  array[n_trees] int n_cats_per_tree;
-  array[n_trees] int first_cat_per_tree;
-
-
-  matrix[n_branches, n_params] theta_to_branch_a;
-  matrix[n_branches, n_params] theta_to_branch_b;
-  matrix[n_branches, n_cats] branches_to_cats;
 
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
@@ -128,11 +119,10 @@ transformed parameters {
 
   real<lower=0> sigma_d_prime_vis; // = c_d_prime_vis * mu_d_prime_vis;
 
-  // Level 1 parameter estimates
-  array[n_subjs] vector<lower = 0, upper = 1>[n_params] theta;
+  array[n_subjs] vector<lower=0, upper=1>[6] theta;
 
-  // Probability of category
-  array[n_subjs] vector<lower=0, upper=1>[n_cats] probabilities;
+
+
 
   vector[n_subjs] d_prime_con = d_prime_con_s * .1;
 
@@ -161,13 +151,6 @@ transformed parameters {
     theta[s, 4] = Phi( -crit[s, 2] + d_prime_task[s] / 2 - d_prime_con[s] / 2 );
     theta[s, 5] = Phi( -crit[s, 2] - d_prime_task[s] / 2 + d_prime_con[s] / 2 );
     theta[s, 6] = Phi( -crit[s, 2] - d_prime_task[s] / 2 - d_prime_con[s] / 2 );
-  }
-
-  // Data generating model ---------------------------------------------------
-  for(s in 1:n_subjs) {
-    vector [n_branches] branch_probabilities;
-    branch_probabilities = exp(theta_to_branch_a * log(theta[s])) .* exp(theta_to_branch_b * log1m(theta[s]));
-    probabilities[s] = ((branch_probabilities)' * branches_to_cats)';
   }
 }
 
@@ -215,9 +198,7 @@ model {
   // Likelihood --------------------------------------------------------------
   if(show_data) {
     for(s in 1:n_subjs) {
-      for (t in 1:n_trees) {
-        target += multinomial_lpmf(segment(y[s], first_cat_per_tree[t], n_cats_per_tree[t]) | segment(probabilities[s], first_cat_per_tree[t], n_cats_per_tree[t]));
-      }
+      target += binomial_lpmf(y[s] | n[s], theta[s]);
     }
   }
 }
