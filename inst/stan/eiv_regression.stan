@@ -434,7 +434,7 @@ parameters {
   // Subject-level parameters
   vector<lower=0>[n_subjs] visibility;
   vector         [n_subjs] task_proficiency;
-  vector         [n_subjs] conditioning;
+  vector         [n_subjs] conditioning_z;
 
   // Population-level parameters
   real<lower=0>      mu_visibility_excess;
@@ -452,9 +452,9 @@ parameters {
   real<lower = 0, upper = 1> phi_raw;
 
   // Regression
-  real lm_alpha;
-  vector[1] lm_beta;
-  real<lower=0> lm_sigma;
+  real lm_alpha_centered_scaled;
+  vector[1] lm_beta_scaled;
+  real<lower=0> lm_sigma_scaled;
 }
 
 transformed parameters {
@@ -523,7 +523,19 @@ transformed parameters {
     rep_matrix(mu_criteria, n_subjs) +
     (diag_pre_multiply(sigma_criteria, L_criteria) * delta_raw_criteria)';
 
+
+  // Original-scale conditioning effects
+  vector[n_subjs] conditioning_mean_scaled =
+    lm_alpha_centered_scaled
+    + lm_beta_scaled[1]
+      * (visibility - mu_visibility) / 1.5;
+
+  vector[n_subjs] conditioning_mean = 0.1 * conditioning_mean_scaled;
+  vector[n_subjs] conditioning = 0.1 * (conditioning_mean_scaled + lm_sigma_scaled * conditioning_z);
+
+
   vector<lower=0, upper=1>[n_obs] p_success;
+
 
   {
     matrix[n_subjs, 5] par;
@@ -536,6 +548,27 @@ transformed parameters {
     p_success = Phi(rows_dot_product(X, par[subject]));
   }
 
+  // lm_alpha is a transformed parameter that we can assign a prior to:
+  // counterintuitive but great
+  real lm_alpha;
+  vector[1] lm_beta;
+  real<lower=0> lm_sigma = 0.1 * lm_sigma_scaled;
+
+  lm_alpha =
+    0.1 * (
+      lm_alpha_centered_scaled
+      - lm_beta_scaled[1] * mu_visibility / 1.5
+    );
+
+  lm_beta[1] =
+    0.1 / 1.5 * lm_beta_scaled[1];
+
+  conditioning_mean =
+    0.1 * (
+      lm_alpha_centered_scaled
+      + lm_beta_scaled[1]
+        * (visibility - mu_visibility) / 1.5
+    );
 }
 
 model {
@@ -563,14 +596,12 @@ model {
 
 
   // Regression
-  target += student_t_lpdf(lm_alpha | 3, 0, 1);
-  target += student_t_lpdf(lm_beta  | 3, 0, 1);
-  target += student_t_lpdf(lm_sigma | 3, 0, 1);
+  target += normal_lpdf(lm_alpha | 0, .25);
+  target += normal_lpdf(lm_beta  | 0, .25);
+  target += gamma_lpdf(lm_sigma | 3, 20);
 
   if(regress) {
-    target += normal_lpdf(conditioning | lm_alpha + lm_beta[1] * visibility, lm_sigma);
-  } else {
-    target += normal_lpdf(conditioning | 0, 1);
+    target += std_normal_lpdf(conditioning_z);
   }
 
 
@@ -582,16 +613,6 @@ model {
 
 generated quantities {
   vector[n_subjs] p_spike_subject;
-  vector[n_subjs] conditioning_mean;
-
-  if(regress) {
-    conditioning_mean =
-      lm_alpha
-      + lm_beta[1] * visibility;
-  } else {
-    conditioning_mean =
-      rep_vector(0, n_subjs);
-  }
 
   for(s in 1:n_subjs) {
     if(code >= 4) {

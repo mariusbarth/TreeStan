@@ -73,6 +73,10 @@ eiv_individual_rvars <- function(object) {
   out
 }
 
+#' @export
+p_spike <- function(x, ...) {
+  .eiv_rvar(x, "p_spike_subject")
+}
 
 #' Extract the EIV regression line as random variables
 #'
@@ -106,8 +110,10 @@ eiv_regression_rvars <- function(
       stop("'length_out' must be one integer of at least 2.", call. = FALSE)
     }
 
+    # mean.rvar() summarizes every participant-specific rvar over draws.
+    # rvar_mean() would average participants within each draw.
     visibility_mean <-
-      posterior::rvar_mean(.eiv_rvar(object, "visibility"))
+      mean(.eiv_rvar(object, "visibility"))
 
     upper <- max(visibility_mean)
     if(!is.finite(upper) || upper <= 0) upper <- 1
