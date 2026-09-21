@@ -587,7 +587,7 @@ model {
   target += lkj_corr_cholesky_lpdf(L_criteria | 2);
 
   // True-zero component
-  target += beta_lpdf(phi_raw | 1, 1);
+  target += beta_lpdf(phi_raw | 1, 3);
 
 
   // Subject-level parameters
