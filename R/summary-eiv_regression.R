@@ -52,11 +52,11 @@ methods::setMethod(
       "mu_visibility"
       , "sigma_visibility"
     )
-    visibility_quantity <- c("Mean", "SD")
+    visibility_quantity <- c("\u03BC", "\u03C3")
 
     if(object@standata$code >= 4L) {
       visibility_pars <- c(visibility_pars, "phi")
-      visibility_quantity <- c(visibility_quantity, "Zero probability")
+      visibility_quantity <- c(visibility_quantity, "Spike probability \u03C6")
     }
 
     visibility <- cbind(
@@ -66,7 +66,7 @@ methods::setMethod(
     rownames(visibility) <- NULL
 
     task <- cbind(
-      quantity = c("Mean", "SD")
+      quantity = c("\u03BC", "\u03C3")
       , summarize(c(
           "mu_task_proficiency"
           , "sigma_task_proficiency"
@@ -76,10 +76,10 @@ methods::setMethod(
 
     criteria <- cbind(
       parameter = rep(
-        c("criterion_visibility", "criterion_conditioning")
+        c("visibility", "conditioning")
         , each = 2L
       )
-      , quantity = rep(c("Mean", "SD"), times = 2L)
+      , quantity = rep(c("\u03BC", "\u03C3"), times = 2L)
       , summarize(c(
           "mu_criteria[1]"
           , "sigma_criteria[1]"
@@ -90,8 +90,8 @@ methods::setMethod(
     rownames(criteria) <- NULL
 
     criterion_correlation <- cbind(
-      parameter_1 = "criterion_visibility"
-      , parameter_2 = "criterion_conditioning"
+      parameter_1 = "visibility"
+      , parameter_2 = "conditioning"
       # With two criteria, the off-diagonal Cholesky element equals rho.
       , summarize("L_criteria[2,1]")
     )

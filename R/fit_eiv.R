@@ -59,6 +59,29 @@ fit_eiv <- function(
     list(visibility = stats::runif(n_subjs))
   })
 
+  keep_pars <- c(
+    # Population-level parameters
+    "mu_visibility"
+    , "sigma_visibility"
+    , "phi"
+    , "mu_task_proficiency"
+    , "sigma_task_proficiency"
+    , "mu_criteria"
+    , "sigma_criteria"
+    , "L_criteria"
+    , "lm_alpha"
+    , "lm_beta"
+    , "lm_sigma"
+    # subject-level parameters
+    , "visibility"
+    , "task_proficiency"
+    , "conditioning"
+    , "conditioning_mean"
+    # Generated quantities
+    , "p_spike_subject"
+  )
+
+
   out <- rstan::sampling(
     object = stanmodels[["eiv_regression"]]
     , data = standata
@@ -66,6 +89,8 @@ fit_eiv <- function(
     , chains = chains
     , cores = cores
     , refresh = refresh
+    , pars = keep_pars
+    , include = TRUE
     , ...
   )
 

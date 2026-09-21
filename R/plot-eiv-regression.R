@@ -177,6 +177,7 @@ methods::setMethod(
       x = regression$visibility
       , y = t(regression_interval)
       , lty = "dashed"
+      , col = "black"
     )
 
     graphics::lines(
@@ -199,3 +200,56 @@ methods::setMethod(
     ))
   }
 )
+
+#' @method plot eiv_spike_probability
+#' @export
+
+plot.eiv_spike_probability <- function(
+    x
+    , probs = c(0.025, .975)
+    , xlim = NULL
+    , ylim = c(0, 1)
+    , xlab = "Subject"
+    , ylab = "Posterior spike probability"
+    , pch = 21L
+    , col = "black"
+    , bg = 1L
+    , ...
+) {
+  means <- mean(x)
+  quantiles <- stats::quantile(x, probs = probs)
+  # return(quantiles)
+  idx <- order(means, decreasing = TRUE)
+
+  plot(
+    x = seq_along(means)
+    , y = means[idx]
+    , type = "n"
+    , xlim = xlim
+    , ylim = ylim
+    , xlab = xlab
+    , ylab = ylab
+  )
+
+  gt0 <- (quantiles[2L, idx] - quantiles[1L, idx]) > sqrt(.Machine$double.eps)
+
+  if(any(gt0)) {
+    arrows(
+      x0 = seq_along(means)[gt0]
+      , y0 = quantiles[1L, idx][gt0]
+      , y1 = quantiles[2L, idx][gt0]
+      , code = 3L
+      , angle = 90
+      , length = .02
+      , col = "grey"
+    )
+  }
+
+  points(
+    x = seq_along(means)
+    , y = means[idx]
+    , pch = pch
+    , col = col
+    , bg = bg
+  )
+}

@@ -55,27 +55,19 @@ eiv_individual_rvars <- function(object) {
     )
   }
 
-  out$visibility <-
-    .eiv_rvar(object, "visibility")
-
-  out$conditioning <-
-    .eiv_rvar(object, "conditioning")
-
-  out$conditioning_mean <-
-    .eiv_rvar(object, "conditioning_mean")
-
-  out$conditioning_residual <-
-    out$conditioning - out$conditioning_mean
-
-  out$p_spike <-
-    .eiv_rvar(object, "p_spike_subject")
-
+  out$visibility            <- .eiv_rvar(object, "visibility")
+  out$conditioning          <- .eiv_rvar(object, "conditioning")
+  out$conditioning_mean     <- .eiv_rvar(object, "conditioning_mean")
+  out$conditioning_residual <- out$conditioning - out$conditioning_mean
+  out$p_spike               <- .eiv_rvar(object, "p_spike_subject")
   out
 }
 
 #' @export
 p_spike <- function(x, ...) {
-  .eiv_rvar(x, "p_spike_subject")
+  out <- .eiv_rvar(x, "p_spike_subject")
+  class(out) <- c("eiv_spike_probability", class(out))
+  out
 }
 
 #' Extract the EIV regression line as random variables
@@ -112,8 +104,7 @@ eiv_regression_rvars <- function(
 
     # mean.rvar() summarizes every participant-specific rvar over draws.
     # rvar_mean() would average participants within each draw.
-    visibility_mean <-
-      mean(.eiv_rvar(object, "visibility"))
+    visibility_mean <- mean(.eiv_rvar(object, "visibility"))
 
     upper <- max(visibility_mean)
     if(!is.finite(upper) || upper <= 0) upper <- 1
@@ -130,8 +121,7 @@ eiv_regression_rvars <- function(
   lm_beta <- .eiv_rvar(object, "lm_beta")
 
   out <- data.frame(visibility = as.double(visibility))
-  out$conditioning_mean <-
-    lm_alpha + lm_beta[1L] * visibility
+  out$conditioning_mean <- lm_alpha + lm_beta[1L] * visibility
 
   out
 }
