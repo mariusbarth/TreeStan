@@ -191,7 +191,6 @@ all_conditions_trial <- fit_mpt(
   , response = "category"
   , restrictions = restrictions
   , formula = ~ ExpCond + (1 | Subject)
-  , refresh = 50
   , iter = 5e2
 )
 summary(all_conditions_trial)
@@ -209,7 +208,6 @@ continuous_outcome_trial <- fit_mpt(
   , restrictions = restrictions
   , formula = ~ ExpCond + (1 | Subject)
   , lm_formula = continuous_outcome ~ theta(D)
-  , refresh = 50
   , iter = 5e2
 )
 summary(continuous_outcome_trial)

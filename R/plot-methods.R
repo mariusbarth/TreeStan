@@ -149,9 +149,6 @@ plot.p_spike <- function(x, ylim = c(0, 1), tolerance = 1e-2, ...) {
 #' @method plot treestanfit
 #' @export
 
-#' @method plot treestanfit
-#' @export
-
 plot.treestanfit <- function(
     x
     , pars
