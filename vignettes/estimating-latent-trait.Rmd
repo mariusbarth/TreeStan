@@ -197,3 +197,22 @@ all_conditions_trial <- fit_mpt(
 summary(all_conditions_trial)
 ```
 
+## Trial-level model with continuous outcome
+
+```{r}
+trial_data$continuous_outcome <- rnorm(n = nrow(trial_data))
+
+continuous_outcome_trial <- fit_mpt(
+  model = model
+  , data = trial_data
+  , response = "category"
+  , restrictions = restrictions
+  , formula = ~ ExpCond + (1 | Subject)
+  , lm_formula = continuous_outcome ~ theta(D)
+  , refresh = 50
+  , iter = 5e2
+)
+summary(continuous_outcome_trial)
+```
+
+
