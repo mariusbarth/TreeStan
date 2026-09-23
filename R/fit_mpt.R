@@ -158,12 +158,19 @@ fit_mpt <- function(
   # Stan backend ----
   compiled_model <- if(trial_level) "trial_mediation" else "mediation"
 
-  # Excluded parameters ----
+  # Included/excluded parameters ----
   pars <- if(trial_level) {
 
     c(
-      "Sigma_re"
-      , if(do_lm) "lm_y_z_predicted" else NULL
+      # For summary() method
+      "reference_mean_probability", "reference_predictor", "re_sigma"
+      # , "rho_lower"
+      , "t1_observed", "t1_rep", "t2_observed", "t2_rep"
+      , "t1_individual_rep", "t1_individual_observed"
+      , "beta"
+      , "lm_beta"
+      # for coef()
+      , "theta"# , "delta", "mean_probability"
     )
 
   } else {
@@ -183,7 +190,7 @@ fit_mpt <- function(
     object = stanmodels[[compiled_model]]
     , data = standata
     , init = init_list
-    , include = FALSE
+    , include = if(trial_level) TRUE else FALSE # whitelist for trial-level, blacklist for subject-level m
     , pars = pars
     , chains = chains
     , cores  = cores

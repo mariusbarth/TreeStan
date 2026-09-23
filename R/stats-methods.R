@@ -46,10 +46,6 @@ coef.treestanfit <- function(
       subject = rownames(object@standata$y)
       , parameter = names(object@parameter_index)[free_param_idx]
     )
-    , "delta_raw" = list(
-      parameter = names(object@parameter_index)[free_param_idx]
-      , subject = rownames(object@standata$y)
-    )
     , "mean_probability" = list(
       condition = NULL
       , parameter = names(object@parameter_index)
