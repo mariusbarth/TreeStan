@@ -477,7 +477,7 @@ make_trial_standata <- function(
       , theta_raw_lm = unname(
         lm_formula_frame$theta_raw_lm
       )
-      , lm_beta_prior_sd = lm_beta_prior_sd
+      , lm_beta_prior_sd = rep(lm_beta_prior_sd, length.out = lm_formula_frame$n_lm_beta)
 
       # LM random effects
       , n_lm_re = lm_formula_frame$n_lm_re
