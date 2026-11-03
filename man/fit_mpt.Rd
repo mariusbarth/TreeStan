@@ -6,8 +6,9 @@
 \usage{
 fit_mpt(
   model,
-  data,
   restrictions,
+  data,
+  response = NULL,
   formula = ~1,
   lm_formula = NULL,
   chains = 4L,
@@ -22,21 +23,25 @@ fit_mpt(
 \arguments{
 \item{model}{Character. Path to a file containing the MPT model equations.}
 
-\item{data}{A data frame containing the observed data. The column names must match the category names in the MPT model}
-
 \item{restrictions}{A list of parameter restrictions. See details.}
 
+\item{data}{A data frame containing the observed data.}
+
+\item{response}{Optional character naming the MPT response column.
+If supplied, \code{data} is interpreted as trial-level data with one row per
+trial. If \code{NULL}, category counts are expected in separate columns.}
+
 \item{formula}{An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).}
+
+\item{lm_formula}{Optional formula specifying the continuous-outcome model.}
 
 \item{chains}{Integer. Number of Markov chains to run. Default is 4.}
 
 \item{cores}{Integer. Number of CPU cores to use for parallel processing. Default is 4.}
 
-\item{verbose}{Logical. If TRUE, prints additional information during processing. Default is FALSE.}
+\item{verbose}{Logical. If TRUE, print additional information during processing. Default is FALSE.}
 
 \item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
-
-\item{lm_y}{An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).}
 }
 \description{
 This function fits a latent-trait MPT model to the provided data using Stan.

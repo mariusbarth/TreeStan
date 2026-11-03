@@ -55,6 +55,7 @@ data {
   array[n_lm_beta, n_free_params] int<lower=0> theta_raw_lm;
 
   real<lower=0> lm_beta_prior_sd;
+  vector<lower=0>[n_beta] beta_prior_sd;
 }
 
 transformed data {
@@ -136,7 +137,7 @@ parameters {
   matrix[n_free_params, n_subjs] delta_raw;
   cholesky_factor_corr[n_free_params] L_Omega;
   vector<lower=0>[n_free_params] sigma;
-  vector[n_beta] beta;
+  vector[n_beta] beta_raw;
 
   // Continuous-outcome regression
   vector[n_lm_alpha] lm_alpha_tilde;
@@ -158,6 +159,8 @@ transformed parameters {
 
   // Probability of category
   array[n_subjs] vector<lower=0, upper=1>[n_cats] probabilities;
+
+  vector[n_beta] beta = beta_raw .* beta_prior_sd;
 
 
   // Rescale parameters ----
@@ -238,7 +241,7 @@ model {
 
     if (set_priors && n_free_params > 0) {
       // Means of multivariate normal
-      target += std_normal_lpdf(beta);
+      target += std_normal_lpdf(beta_raw);
 
       // Correlations of multivariate normal
       target += lkj_corr_cholesky_lpdf(L_Omega | 1); // L_Omega ~ lkj_corr_cholesky(1);

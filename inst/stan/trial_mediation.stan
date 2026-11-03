@@ -65,7 +65,7 @@ data {
   matrix[n_trials, n_lm_beta] X_lm_beta;
   array[n_lm_beta, n_free_params] int<lower=0> theta_centered_lm;
   array[n_lm_beta, n_free_params] int<lower=0> theta_raw_lm;
-  real<lower=0> lm_beta_prior_sd;
+  vector<lower=0>[n_lm_beta] lm_beta_prior_sd;
 
   // Outcome random effects
   int<lower=0> n_lm_re;

@@ -51,8 +51,7 @@ coef.treestanfit <- function(
       , parameter = names(object@parameter_index)
     )
     , "beta" = list(
-      term = colnames(object@standata$X)
-      , parameter = names(object@parameter_index)[free_param_idx]
+      term = object@formula_frame$term_names
     )
   )
 

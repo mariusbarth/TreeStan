@@ -39,6 +39,8 @@ fit_mpt <- function(
 
   args <- list(...)
 
+  beta_prior_sd <- args$beta_prior_sd # intermediate, non-documented interface
+
   # Filter deprecated arguments
   if(length(args$lm_y)) stop("Argument 'lm_y' is deprecated. Please check ?fit_mpt for remedies.")
   if(length(args$eqn_file)) stop("Argument 'eqn_file' is deprecated. Please use 'model' instead.")
@@ -131,6 +133,7 @@ fit_mpt <- function(
       , joint_prior = joint_prior
       , mean_probability_parameterization = (parameterization == "marginal_mean")
       , theta_clamp = 1e-12
+      # , beta_prior_sd = beta_prior_sd
     )
   } else {
     standata <- make_latent_trait_standata(
@@ -144,6 +147,7 @@ fit_mpt <- function(
       , joint_prior = joint_prior
       , mean_probability_parameterization = (parameterization == "marginal_mean")
       , theta_clamp = 1e-12
+      , beta_prior_sd = beta_prior_sd
     )
   }
 
@@ -170,7 +174,7 @@ fit_mpt <- function(
       , "beta"
       , "lm_beta"
       # for coef()
-      , "theta"# , "delta", "mean_probability"
+      # , "theta"# , "delta", "mean_probability"
     )
 
   } else {

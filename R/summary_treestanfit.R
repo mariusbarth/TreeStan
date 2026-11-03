@@ -142,7 +142,7 @@ setMethod(
     )
 
     # Fixed effects: a paths -----------------------------------------------------
-    beta <- as.data.frame(object, pars = "beta")
+    beta <- as.data.frame(object, pars = "beta_raw")
 
     beta_BF <- savage_dickey(
       beta
@@ -151,7 +151,7 @@ setMethod(
 
     beta_idx <- gsub(
       colnames(beta)
-      , pattern = "beta\\[|\\]"
+      , pattern = "beta_raw\\[|\\]"
       , replacement = ""
     ) |>
       as.integer()

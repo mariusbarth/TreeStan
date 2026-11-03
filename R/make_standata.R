@@ -36,6 +36,7 @@ make_latent_trait_standata <- function(
     , mean_probability_parameterization = TRUE
     , theta_clamp = 1e-12
     , lm_beta_prior_sd = 2
+    , beta_prior_sd = NULL
 ) {
 
   stopifnot(
@@ -88,6 +89,17 @@ make_latent_trait_standata <- function(
   constants[is.na(constants)] <- 0
 
 
+  # Prior scale for MPT parameters
+  if(is.null(beta_prior_sd)) {
+    beta_prior_sd <- .25
+  }
+  if(length(beta_prior_sd) == 1L) {
+    beta_prior_sd <- ifelse(formula_frame$beta_terms == "(Intercept)", 1, beta_prior_sd)
+  } else {
+    stop("Currently, only a single value may be supplied as the scale of beta -- this one only applies to non-intercept terms.")
+  }
+
+
   # Latent-trait model -------------------------------------------------------
 
   standata <- list(
@@ -103,6 +115,7 @@ make_latent_trait_standata <- function(
     , n_beta = formula_frame$n_beta
     , X_beta = formula_frame$X_beta
     , beta_param = as.integer(formula_frame$beta_param)
+    , beta_prior_sd = beta_prior_sd
 
     # Reference-grid predictions
     , n_reference = formula_frame$n_reference
