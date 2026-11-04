@@ -28,8 +28,9 @@ fit_mpt <- function(
   , cores  = 4L
   , refresh = 0L
   , verbose = FALSE
-  , model = c("latent_trait", "eiv_regression", "mediation")
-  , joint_prior = FALSE
+  , model = c("latent_trait", "mediation")
+  , parameterization = c("marginal_mean", "latent_location")
+  , joint_prior = TRUE
   , ...
 ) {
 
@@ -41,6 +42,7 @@ fit_mpt <- function(
   if(missing(restrictions)) restrictions <- NULL
 
   model <- match.arg(model, several.ok = FALSE) # ensures length one
+  parameterization <- match.arg(parameterization, several.ok = FALSE)
 
   do_lm <-as.integer(model == "mediation")
   joint_prior <- as.integer(isTRUE(joint_prior))
@@ -95,7 +97,8 @@ fit_mpt <- function(
     standata <- list(
       n_subjs = nrow(agg_data)
       , n_preds = ncol(X)
-      , n_params = dim(model_frame$a)[3]
+      , n_params      = length(model_frame$constants)
+      , n_free_params = sum(is.na(model_frame$constants))
       , n_branches = nrow(model_frame$a)
       , n_cats = length(unlist(tree_indices))
       , n_trees = length(tree_indices)
@@ -114,6 +117,8 @@ fit_mpt <- function(
       , joint_prior = joint_prior
       , is_constant = as.integer(!is.na(model_frame$constants))
       , constants = fake_constants
+      , theta_clamp = 1e-12
+      , mean_probability_parameterization = as.integer(parameterization == "marginal_mean")
     )
 
     if(do_lm) {
@@ -145,12 +150,12 @@ fit_mpt <- function(
 
       with(standata, {
         y <- list(
-          beta       = matrix(runif(n_preds * n_params, -1, 1), n_preds, n_params)
-          , sigma    = runif(n = n_params, min =  0.1, max = 0.8)
+          beta       = matrix(runif(n_preds * n_free_params, -1, 1), n_preds, n_free_params)
+          , sigma    = runif(n = n_free_params, min =  0.1, max = 0.8)
         )
 
         if(do_lm) {
-          y$lm_beta  <- runif(n = n_params, min = -1  , max = 1  )
+          y$lm_beta  <- runif(n = n_free_params, min = -1  , max = 1  )
           y$lm_sigma <- runif(n = 1       , min =  0.2, max = 1  )
         }
         y
@@ -164,7 +169,7 @@ fit_mpt <- function(
     , init = init_list
     , include = FALSE
     , pars = c(
-      "deltahat_tilde", "eta"
+      "eta"
       , if(model == "latent_trait") "phi_eta" else NULL
       , "L_Omega"
       , "probabilities"

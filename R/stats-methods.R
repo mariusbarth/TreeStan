@@ -1,8 +1,21 @@
-
-#' @method fitted treestanfit
+#' Extract Model Coefficients
+#'
+#' Extract posterior samples of model parameters from an object of class `treestanfit`.
+#'
+#' @param object An object of class `treestanfit`.
+#' @param pars A length-one character determining which model parameter to return.
+#' @returns
+#'   An object of class `posterior::rvar` that contains the posterior samples of
+#'   the specified model parameters as random variables.
+#'   See [posterior::rvar()] for details.
+#' @method coef treestanfit
 #' @export
 
-fitted.treestanfit <- function(object, pars = c("theta", "delta"), FUN = mean, ...) {
+coef.treestanfit <- function(
+    object
+    , pars = c("theta", "delta", "delta_raw", "mean_probability", "beta")
+    , ...
+  ) {
 
   pars <- match.arg(pars, several.ok = FALSE)
 
@@ -21,6 +34,8 @@ fitted.treestanfit <- function(object, pars = c("theta", "delta"), FUN = mean, .
   #   , make.names = FALSE
   # )
 
+  free_param_idx <- object@standata$is_constant == 0L
+
   dimnames <- switch(
     pars
     , "theta" = list(
@@ -29,9 +44,20 @@ fitted.treestanfit <- function(object, pars = c("theta", "delta"), FUN = mean, .
     )
     , "delta" = list(
       subject = rownames(object@standata$y)
+      , parameter = names(object@parameter_index)[free_param_idx]
+    )
+    , "delta_raw" = list(
+      parameter = names(object@parameter_index)[free_param_idx]
+      , subject = rownames(object@standata$y)
+    )
+    , "mean_probability" = list(
+      condition = NULL
       , parameter = names(object@parameter_index)
     )
-    ,
+    , "beta" = list(
+      term = colnames(object@standata$X)
+      , parameter = names(object@parameter_index)[free_param_idx]
+    )
   )
 
   posterior::rvar(
