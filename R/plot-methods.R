@@ -164,9 +164,12 @@ plot.treestanfit <- function(
     , xlab = NULL
     , ylab = NULL
     , main = NULL
+    , predictor = c("theta", "delta")
+    , delta_at = NULL
     , ...
 ) {
 
+  predictor <- match.arg(predictor)
   if(
     length(conf.int) != 1L
     || anyNA(conf.int)
@@ -240,11 +243,13 @@ plot.treestanfit <- function(
       , parameter = p
       , at = at
       , theta_at = theta_at
+      , predictor = predictor
+      , delta_at = delta_at
       , type = type
       , residuals = residuals
       , conf.int = conf.int
       , theta_range = if(is.null(xlim)) {
-        c(0, 1)
+        if(predictor == "theta") c(0, 1) else NULL
       } else {
         xlim
       }
@@ -269,7 +274,7 @@ plot.treestanfit <- function(
 
     plot.window(
       xlim = if(is.null(xlim)) {
-        c(0, 1)
+        range(prediction$line$theta)
       } else {
         xlim
       }
@@ -341,7 +346,7 @@ plot.treestanfit <- function(
     axis(side = 2)
 
     xlab_p <- if(is.null(xlab)) {
-      p
+      if(predictor == "delta") paste0("delta(", p, ")") else p
     } else if(length(xlab) > 1L) {
       xlab[[j]]
     } else {

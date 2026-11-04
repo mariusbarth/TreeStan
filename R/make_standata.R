@@ -187,6 +187,7 @@ make_latent_trait_standata <- function(
       # Which latent probabilities enter each lm_beta term
       , theta_centered_lm = theta_centered_lm
       , theta_raw_lm = theta_raw_lm
+      , delta_lm = unname(lm_formula_frame$delta_lm)
 
       # Priors
       , lm_beta_prior_sd = lm_beta_prior_sd
@@ -227,6 +228,12 @@ make_latent_trait_standata <- function(
       )
 
       , lm_beta_prior_sd = lm_beta_prior_sd
+    )
+  }
+
+  if(!do_lm) {
+    lm_standata$delta_lm <- matrix(
+      integer(0L), nrow = 0L, ncol = length(model_frame$free_param_idx)
     )
   }
 
@@ -490,6 +497,7 @@ make_trial_standata <- function(
       , theta_raw_lm = unname(
         lm_formula_frame$theta_raw_lm
       )
+      , delta_lm = unname(lm_formula_frame$delta_lm)
       , lm_beta_prior_sd = rep(lm_beta_prior_sd, length.out = lm_formula_frame$n_lm_beta)
 
       # LM random effects
@@ -505,6 +513,7 @@ make_trial_standata <- function(
       , theta_raw_lm_re = unname(
         lm_formula_frame$theta_raw_lm_re
       )
+      , delta_lm_re = unname(lm_formula_frame$delta_lm_re)
     )
 
   } else {
@@ -572,6 +581,11 @@ make_trial_standata <- function(
     )
   }
 
+  if(!do_lm) {
+    lm_standata$delta_lm <- matrix(integer(0L), nrow = 0L, ncol = n_free_params)
+    lm_standata$delta_lm_re <- matrix(integer(0L), nrow = 0L, ncol = n_free_params)
+  }
+
   standata <- c(
     standata
     , lm_standata
@@ -621,6 +635,7 @@ make_trial_standata <- function(
       standata$n_lm_beta
     , nrow(standata$theta_raw_lm) ==
       standata$n_lm_beta
+    , identical(dim(standata$delta_lm), c(standata$n_lm_beta, n_free_params))
 
     , nrow(standata$Z_lm_re) == n_trials
     , ncol(standata$Z_lm_re) == standata$n_lm_re
@@ -630,6 +645,7 @@ make_trial_standata <- function(
       standata$n_lm_re
     , nrow(standata$theta_raw_lm_re) ==
       standata$n_lm_re
+    , identical(dim(standata$delta_lm_re), c(standata$n_lm_re, n_free_params))
   )
 
   standata

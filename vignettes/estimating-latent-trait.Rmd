@@ -149,6 +149,37 @@ plot(
 ```
 
 
+```{r}
+# We use sum-to-zero contrasts (i.e., effects coding)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+kuhlmann$dv <- rnorm(nrow(kuhlmann))
+
+continuous_outcome_model <- fit_mpt(
+  model = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , data = kuhlmann
+  , restrictions = list(
+      D = c("D1", "D2", "D3")
+    , d = c("d1", "d2")
+    , g = c("g", "a")
+  )
+  , formula    = ~ ExpCond
+  , lm_formula = dv ~ 0 + ExpCond + delta(D) + delta(d)
+)
+summary(continuous_outcome_model)
+```
+
+```{r}
+plot(
+  continuous_outcome_model
+  , component = "lm"
+  , pars = "d"
+  , predictor = "theta"
+)
+# TreeStan:::mediation_bayes_factors(all_conditions, term = "ExpCond1")
+```
+
+
 ## Trial-level model
 
 ```{r}

@@ -16,7 +16,8 @@ Imports:
   Rcpp (>= 0.12.0),
   rstan (>= 2.18.1),
   rstantools (>= 2.0.0),
-  posterior (>= 1.7.0)
+  posterior (>= 1.7.0),
+  papaja
 Suggests: 
   knitr,
   rmarkdown,

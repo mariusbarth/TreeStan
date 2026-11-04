@@ -880,7 +880,7 @@ compile_lm_formula <- function(
   n_obs <- nrow(data)
 
 
-  # theta() terms ------------------------------------------------------------
+  # Latent theta() and delta() terms -----------------------------------------
 
   theta_calls <- new.env(parent = emptyenv())
   theta_calls$spec <- list()
@@ -890,15 +890,16 @@ compile_lm_formula <- function(
   register_theta <- function(
     parameter
     , center
+    , type = "theta"
   ) {
 
     parameter_idx <- match(parameter, free_parameter_names)
-    key <- paste(parameter_idx, center, sep = ":")
+    key <- paste(type, parameter_idx, center, sep = ":")
 
     if(!key %in% names(theta_calls$lookup)) {
 
       placeholder <- paste0(
-        "..treestan_theta_"
+        "..treestan_", type, "_"
         , length(theta_calls$spec) + 1L
       )
 
@@ -908,7 +909,10 @@ compile_lm_formula <- function(
         parameter = parameter
         , parameter_idx = parameter_idx
         , center = center
-        , label = if(center) {
+        , type = type
+        , label = if(type == "delta") {
+          paste0("delta(", parameter, ")")
+        } else if(center) {
           paste0("theta(", parameter, ")")
         } else {
           paste0("theta(", parameter, ", center = FALSE)")
@@ -992,7 +996,22 @@ compile_lm_formula <- function(
       return(register_theta(parameter, center))
     }
 
-    if(call_name %in% c("delta", "delta_raw")) {
+    if(call_name == "delta") {
+      args <- as.list(x)[-1L]
+      if(length(args) != 1L || !is.symbol(args[[1L]])) {
+        stop("'delta()' must have the form 'delta(parameter)'.", call. = FALSE)
+      }
+      parameter <- as.character(args[[1L]])
+      if(!parameter %in% free_parameter_names) {
+        stop(
+          "Unknown or constant MPT parameter '", parameter, "' in 'delta()'."
+          , call. = FALSE
+        )
+      }
+      return(register_theta(parameter, center = FALSE, type = "delta"))
+    }
+
+    if(call_name == "delta_raw") {
       stop(
         "'"
         , call_name
@@ -1112,16 +1131,18 @@ compile_lm_formula <- function(
       , nrow = n_columns
       , ncol = n_free_params
     )
+    delta <- raw
 
     colnames(centered) <-
       colnames(raw) <-
+      colnames(delta) <-
       free_parameter_names
 
     if(
       !length(theta_placeholders)
       || !length(attr(terms, "term.labels"))
     ) {
-      return(list(centered = centered, raw = raw))
+      return(list(centered = centered, raw = raw, delta = delta))
     }
 
     variables <- all.vars(stats::formula(terms))
@@ -1132,7 +1153,7 @@ compile_lm_formula <- function(
     )
 
     if(!length(component_placeholders)) {
-      return(list(centered = centered, raw = raw))
+      return(list(centered = centered, raw = raw, delta = delta))
     }
 
     factors <- attr(terms, "factors")
@@ -1144,7 +1165,7 @@ compile_lm_formula <- function(
 
     if(length(missing_theta)) {
       stop(
-        "'theta()' may be used as a main effect or in formula interactions, ",
+        "'theta()' and 'delta()' may be used as main effects or in formula interactions, ",
         "but not inside transformations such as 'I()', 'poly()', etc."
         , call. = FALSE
       )
@@ -1175,14 +1196,15 @@ compile_lm_formula <- function(
       , FUN.VALUE = logical(1L)
       , "center"
     )
+    spec_type <- vapply(spec, `[[`, character(1L), "type")
 
-    make_term_map <- function(center) {
+    make_term_map <- function(center, type = "theta") {
 
       out <- vapply(
         seq_len(n_free_params)
         , FUN = function(p) {
 
-          idx <- spec_param == p & spec_center == center
+          idx <- spec_param == p & spec_center == center & spec_type == type
 
           if(!any(idx)) {
             return(rep.int(0L, n_terms))
@@ -1209,6 +1231,7 @@ compile_lm_formula <- function(
 
     centered_term <- make_term_map(TRUE)
     raw_term <- make_term_map(FALSE)
+    delta_term <- make_term_map(FALSE, type = "delta")
 
     non_intercept <- which(assign > 0L)
 
@@ -1231,11 +1254,13 @@ compile_lm_formula <- function(
         ,
         , drop = FALSE
       ]
+      delta[non_intercept, ] <- delta_term[assign[non_intercept], , drop = FALSE]
     }
 
     list(
       centered = centered
       , raw = raw
+      , delta = delta
     )
   }
 
@@ -1280,7 +1305,7 @@ compile_lm_formula <- function(
   # Separate ordinary and theta-containing fixed effects --------------------
 
   is_lm_beta <- rowSums(
-    fixed_theta_map$centered + fixed_theta_map$raw
+    fixed_theta_map$centered + fixed_theta_map$raw + fixed_theta_map$delta
   ) > 0L
 
   is_lm_alpha <- !is_lm_beta
@@ -1320,9 +1345,11 @@ compile_lm_formula <- function(
     ,
     , drop = FALSE
   ]
+  delta_lm <- fixed_theta_map$delta[is_lm_beta, , drop = FALSE]
 
   rownames(theta_centered_lm) <-
     rownames(theta_raw_lm) <-
+    rownames(delta_lm) <-
     lm_beta_names
 
 
@@ -1411,9 +1438,11 @@ compile_lm_formula <- function(
 
     theta_centered_lm_re <- random_theta_map$centered
     theta_raw_lm_re <- random_theta_map$raw
+    delta_lm_re <- random_theta_map$delta
 
     rownames(theta_centered_lm_re) <-
       rownames(theta_raw_lm_re) <-
+      rownames(delta_lm_re) <-
       lm_re_terms
 
     random_xlevels <- stats::.getXlevels(
@@ -1458,6 +1487,7 @@ compile_lm_formula <- function(
       , ncol = n_free_params
       , dimnames = list(NULL, free_parameter_names)
     )
+    delta_lm_re <- theta_raw_lm_re
 
     random_xlevels <- list()
     random_contrasts <- NULL
@@ -1587,8 +1617,10 @@ compile_lm_formula <- function(
     , nrow(Z_lm_re) == n_obs
     , nrow(theta_centered_lm) == ncol(X_lm_beta)
     , nrow(theta_raw_lm) == ncol(X_lm_beta)
+    , nrow(delta_lm) == ncol(X_lm_beta)
     , nrow(theta_centered_lm_re) == ncol(Z_lm_re)
     , nrow(theta_raw_lm_re) == ncol(Z_lm_re)
+    , nrow(delta_lm_re) == ncol(Z_lm_re)
     , length(lm_group) == n_obs
   )
 
@@ -1616,12 +1648,14 @@ compile_lm_formula <- function(
       , lm_beta_names = lm_beta_names
       , theta_centered_lm = theta_centered_lm
       , theta_raw_lm = theta_raw_lm
+      , delta_lm = delta_lm
 
       # LM random effects
       , Z_lm_re = Z_lm_re
       , lm_re_terms = lm_re_terms
       , theta_centered_lm_re = theta_centered_lm_re
       , theta_raw_lm_re = theta_raw_lm_re
+      , delta_lm_re = delta_lm_re
 
       # LM grouping factor
       , lm_group = lm_group
@@ -1643,7 +1677,8 @@ compile_lm_formula <- function(
       , term_labels = attr(fixed_terms, "term.labels")
 
       # theta() metadata
-      , theta_spec = theta_spec
+      , theta_spec = Filter(function(x) x$type == "theta", theta_spec)
+      , latent_spec = theta_spec
 
       # Reference prediction metadata
       , predictor_names = predictor_names

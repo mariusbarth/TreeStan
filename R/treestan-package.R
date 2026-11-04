@@ -22,7 +22,8 @@
 #'
 #' An optional `lm_formula` jointly models a continuous outcome. Terms such as
 #' `theta(D)` include an MPT process probability as a predictor while accounting
-#' for uncertainty in that probability.
+#' for uncertainty in that probability. Use `delta(D)` instead to predict the
+#' outcome from the correlated latent-normal deviation of that MPT parameter.
 #'
 #' @section Parameterization and interpretation:
 #' By default, `parameterization = "marginal_mean"` defines the regression on

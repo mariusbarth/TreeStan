@@ -12,6 +12,11 @@
 #'   trial. If `NULL`, category counts are expected in separate columns.
 #' @param formula An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).
 #' @param lm_formula Optional formula specifying the continuous-outcome model.
+#'   Use `theta(D)` for a centered process-probability predictor,
+#'   `theta(D, center = FALSE)` for its uncentered value, or `delta(D)` for
+#'   the correlated latent-normal deviation of free MPT parameter `D`.
+#'   These terms can be combined with observed predictors and formula
+#'   interactions. Trial-level models also support them in outcome random slopes.
 #' @param chains Integer. Number of Markov chains to run. Default is 4.
 #' @param cores Integer. Number of CPU cores to use for parallel processing. Default is 4.
 #' @param refresh Integer. Number of sampling iterations between progress updates.
@@ -38,6 +43,24 @@
 #'   containing posterior draws, the model and formula specifications, and the
 #'   data supplied to Stan. Use `summary()` to summarize the fitted model and
 #'   `coef()` to extract posterior draws of model parameters.
+#'
+#' @details
+#' In `lm_formula`, `delta(parameter)` uses the effective random contribution
+#' that enters the probit predictor of the MPT process probability. It includes
+#' correlated random effects and any attenuation induced by `joint_prior`.
+#' For subject-level models this is the subject's latent deviation; for
+#' trial-level models it is the sum of the trial's random-intercept and
+#' random-slope contributions. It is not recentered over the observed sample.
+#' A parameter without trial-level MPT random effects has a zero `delta()`
+#' predictor. Only free MPT parameters can be used in latent predictor terms.
+#'
+#' Outcome coefficients for `delta()` express effects per unit of latent-normal
+#' deviation on the standardized outcome scale. For continuous-outcome plots,
+#' use `plot(fit, component = "lm", pars = "D", predictor = "delta")`.
+#' Conditional plots hold other latent deviations at zero unless specified in
+#' `delta_at`, and hold probability predictors at their draw-wise means unless
+#' specified in `theta_at`. Each plot varies its selected predictor while
+#' holding the other latent predictors fixed.
 #'
 #' @export
 
@@ -193,6 +216,7 @@ fit_mpt <- function(
       , "t1_individual_rep", "t1_individual_observed"
       , "beta"
       , "lm_beta"
+      , if(do_lm) c("theta", "delta", "lm_alpha", "lm_y_predicted", "lm_y_rep")
       # for coef()
       # , "theta"# , "delta", "mean_probability"
     )

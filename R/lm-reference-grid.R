@@ -90,9 +90,9 @@ make_lm_reference_design <- function(
 
   model_data <- reference_grid
 
-  theta_placeholders <- names(
-    formula_frame$theta_spec
-  )
+  latent_spec <- formula_frame$latent_spec
+  if(is.null(latent_spec)) latent_spec <- formula_frame$theta_spec
+  theta_placeholders <- names(latent_spec)
 
   if(length(theta_placeholders)) {
 
@@ -226,10 +226,13 @@ lm_parameter_prediction <- function(
     , type = c("conditional", "bivariate")
     , residuals = c("partial", "predictive", "none")
     , conf.int = .95
-    , theta_range = c(0, 1)
+    , theta_range = NULL
     , n = 100L
+    , predictor = c("theta", "delta")
+    , delta_at = NULL
 ) {
 
+  latent_predictor <- match.arg(predictor)
   type <- match.arg(
     type
     , several.ok = FALSE
@@ -276,11 +279,26 @@ lm_parameter_prediction <- function(
     )
   }
 
-  if(parameter %in% names(theta_at)) {
+  if(latent_predictor == "theta" && parameter %in% names(theta_at)) {
     stop(
       "'theta_at' must not fix the focal parameter."
       , call. = FALSE
     )
+  }
+
+  if(is.null(delta_at)) delta_at <- list()
+  if(
+    length(delta_at)
+    && (
+      is.null(names(delta_at))
+      || any(!names(delta_at) %in% free_parameter_names)
+      || !all(vapply(delta_at, function(z) is.numeric(z) && length(z) == 1L && is.finite(z), logical(1L)))
+    )
+  ) {
+    stop("'delta_at' must be a named list of finite numeric values for free MPT parameters.", call. = FALSE)
+  }
+  if(latent_predictor == "delta" && parameter %in% names(delta_at)) {
+    stop("'delta_at' must not fix the focal parameter.", call. = FALSE)
   }
 
   if(
@@ -301,6 +319,7 @@ lm_parameter_prediction <- function(
 
   pars <- c(
     "theta"
+    , if(latent_predictor == "delta") "delta"
     , if(type == "conditional" && x@standata$n_lm_alpha) {
       "lm_alpha"
     }
@@ -342,6 +361,13 @@ lm_parameter_prediction <- function(
     , nrow = n_draws
     , ncol = n_free_params
   )
+  if(inherits(x@formula_frame, "compiled_trial_formula")) {
+    group <- x@standata$group
+    weights <- 1 / (x@standata$n_groups * tabulate(group)[group])
+    for(j in seq_len(n_free_params)) {
+      theta_mean[, j] <- matrix(theta_free[, , j], nrow = n_draws) %*% weights
+    }
+  }
 
   theta_focal <- matrix(
     theta_free[
@@ -352,6 +378,19 @@ lm_parameter_prediction <- function(
     , nrow = n_draws
     , ncol = n_subjs
   )
+  focal_draws <- if(latent_predictor == "delta") {
+    matrix(draws$delta[, , q], nrow = n_draws, ncol = n_subjs)
+  } else {
+    theta_focal
+  }
+  if(is.null(theta_range)) {
+    theta_range <- if(latent_predictor == "delta") {
+      as.numeric(stats::quantile(focal_draws, c(.025, .975)))
+    } else {
+      c(0, 1)
+    }
+    if(diff(theta_range) == 0) theta_range <- theta_range + c(-1, 1)
+  }
 
 
   # Posterior summary --------------------------------------------------------
@@ -382,11 +421,11 @@ lm_parameter_prediction <- function(
     observed <- x@standata$lm_y
 
     theta_bar <- rowMeans(
-      theta_focal
+      focal_draws
     )
 
     theta_c <- sweep(
-      theta_focal
+      focal_draws
       , MARGIN = 1L
       , STATS = theta_bar
       , FUN = "-"
@@ -431,7 +470,7 @@ lm_parameter_prediction <- function(
 
     theta_summary <- t(
       apply(
-        theta_focal
+        focal_draws
         , MARGIN = 2L
         , FUN = three_stats
       )
@@ -465,6 +504,8 @@ lm_parameter_prediction <- function(
 
   n_lm_alpha <- x@standata$n_lm_alpha
   n_lm_beta <- x@standata$n_lm_beta
+  delta_map <- x@lm_formula_frame$delta_lm
+  if(is.null(delta_map)) delta_map <- matrix(0L, n_lm_beta, n_free_params)
 
   lm_alpha <- if(n_lm_alpha) {
     matrix(
@@ -530,7 +571,7 @@ lm_parameter_prediction <- function(
 
       for(j in seq_len(n_free_params)) {
 
-        raw_theta <- if(j == q) {
+        raw_theta <- if(latent_predictor == "theta" && j == q) {
 
           rep(
             theta_value
@@ -568,6 +609,18 @@ lm_parameter_prediction <- function(
         if(exponent > 0L) {
           multiplier <-
             multiplier * raw_theta^exponent
+        }
+
+        exponent <- delta_map[k, j]
+        if(exponent > 0L) {
+          delta_value <- if(latent_predictor == "delta" && j == q) {
+            theta_value
+          } else if(free_parameter_names[[j]] %in% names(delta_at)) {
+            delta_at[[free_parameter_names[[j]]]]
+          } else {
+            0
+          }
+          multiplier <- multiplier * delta_value^exponent
         }
       }
 
@@ -614,7 +667,7 @@ lm_parameter_prediction <- function(
 
     for(j in seq_len(n_free_params)) {
 
-      raw_theta <- if(j == q) {
+      raw_theta <- if(latent_predictor == "theta" && j == q) {
 
         theta_focal
 
@@ -658,6 +711,18 @@ lm_parameter_prediction <- function(
       if(exponent > 0L) {
         multiplier <-
           multiplier * raw_theta^exponent
+      }
+
+      exponent <- delta_map[k, j]
+      if(exponent > 0L) {
+        delta_value <- if(latent_predictor == "delta" && j == q) {
+          focal_draws
+        } else if(free_parameter_names[[j]] %in% names(delta_at)) {
+          delta_at[[free_parameter_names[[j]]]]
+        } else {
+          0
+        }
+        multiplier <- multiplier * delta_value^exponent
       }
     }
 
@@ -730,7 +795,7 @@ lm_parameter_prediction <- function(
 
   theta_summary <- t(
     apply(
-      theta_focal
+      focal_draws
       , MARGIN = 2L
       , FUN = three_stats
     )

@@ -28,7 +28,8 @@ intercepts and slopes specified with grouping terms such as \code{(1 | subject)}
 
 An optional \code{lm_formula} jointly models a continuous outcome. Terms such as
 \code{theta(D)} include an MPT process probability as a predictor while accounting
-for uncertainty in that probability.
+for uncertainty in that probability. Use \code{delta(D)} instead to predict the
+outcome from the correlated latent-normal deviation of that MPT parameter.
 }
 
 \section{Parameterization and interpretation}{

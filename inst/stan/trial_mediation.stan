@@ -65,6 +65,7 @@ data {
   matrix[n_trials, n_lm_beta] X_lm_beta;
   array[n_lm_beta, n_free_params] int<lower=0> theta_centered_lm;
   array[n_lm_beta, n_free_params] int<lower=0> theta_raw_lm;
+  array[n_lm_beta, n_free_params] int<lower=0> delta_lm;
   vector<lower=0>[n_lm_beta] lm_beta_prior_sd;
 
   // Outcome random effects
@@ -74,6 +75,7 @@ data {
   array[n_trials] int<lower=1, upper=n_lm_groups> lm_group;
   array[n_lm_re, n_free_params] int<lower=0> theta_centered_lm_re;
   array[n_lm_re, n_free_params] int<lower=0> theta_raw_lm_re;
+  array[n_lm_re, n_free_params] int<lower=0> delta_lm_re;
 
   // Options
   int<lower=0, upper=1> do_lm;
@@ -177,6 +179,7 @@ transformed parameters {
   matrix[n_re, n_re] Sigma_re = rep_matrix(0.0, n_re, n_re);
 
   matrix<lower=0, upper=1>[n_trials, n_params] theta;
+  matrix[n_trials, n_free_params] delta;
 
   vector[n_lm_alpha] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
 
@@ -299,6 +302,9 @@ transformed parameters {
     }
 
 
+    // Save the effective latent deviations used by the MPT and outcome model.
+    delta = random_effect;
+
     // Trial-specific MPT parameters ----
 
     for (p in 1:n_params) {
@@ -406,6 +412,11 @@ transformed parameters {
               x_k .*= theta[:, p];
             }
           }
+          if (delta_lm[k, q] > 0) {
+            for (j in 1:delta_lm[k, q]) {
+              x_k .*= random_effect[:, q];
+            }
+          }
         }
 
         lm_predictor +=
@@ -441,6 +452,11 @@ transformed parameters {
             if (theta_raw_lm_re[k, q] > 0) {
               for (j in 1:theta_raw_lm_re[k, q]) {
                 z_k .*= theta[:, p];
+              }
+            }
+            if (delta_lm_re[k, q] > 0) {
+              for (j in 1:delta_lm_re[k, q]) {
+                z_k .*= random_effect[:, q];
               }
             }
           }

@@ -33,7 +33,12 @@ trial. If \code{NULL}, category counts are expected in separate columns.}
 
 \item{formula}{An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).}
 
-\item{lm_formula}{Optional formula specifying the continuous-outcome model.}
+\item{lm_formula}{Optional formula specifying the continuous-outcome model.
+Use \code{theta(D)} for a centered process-probability predictor,
+\code{theta(D, center = FALSE)} for its uncentered value, or \code{delta(D)} for
+the correlated latent-normal deviation of free MPT parameter \code{D}.
+These terms can be combined with observed predictors and formula
+interactions. Trial-level models also support them in outcome random slopes.}
 
 \item{chains}{Integer. Number of Markov chains to run. Default is 4.}
 
@@ -73,4 +78,22 @@ data supplied to Stan. Use \code{summary()} to summarize the fitted model and
 This function fits a latent-trait MPT model to the provided data using Stan.
 It allows for the inclusion of predictors for the latent traits and can also
 perform mediation analysis if an outcome variable is provided.
+}
+\details{
+In \code{lm_formula}, \code{delta(parameter)} uses the effective random contribution
+that enters the probit predictor of the MPT process probability. It includes
+correlated random effects and any attenuation induced by \code{joint_prior}.
+For subject-level models this is the subject's latent deviation; for
+trial-level models it is the sum of the trial's random-intercept and
+random-slope contributions. It is not recentered over the observed sample.
+A parameter without trial-level MPT random effects has a zero \code{delta()}
+predictor. Only free MPT parameters can be used in latent predictor terms.
+
+Outcome coefficients for \code{delta()} express effects per unit of latent-normal
+deviation on the standardized outcome scale. For continuous-outcome plots,
+use \code{plot(fit, component = "lm", pars = "D", predictor = "delta")}.
+Conditional plots hold other latent deviations at zero unless specified in
+\code{delta_at}, and hold probability predictors at their draw-wise means unless
+specified in \code{theta_at}. Each plot varies its selected predictor while
+holding the other latent predictors fixed.
 }
