@@ -5,39 +5,69 @@
 \title{Estimate Latent-Trait Multinomial Processing Tree Models}
 \usage{
 fit_mpt(
-  eqn_file,
+  model,
   restrictions,
   data,
+  response = NULL,
   formula = ~1,
-  lm_y = NULL,
+  lm_formula = NULL,
   chains = 4L,
   cores = 4L,
   refresh = 0L,
-  verbose = FALSE,
-  model = c("latent_trait", "mediation"),
+  verbose = interactive(),
   parameterization = c("marginal_mean", "latent_location"),
-  joint_prior = TRUE,
+  joint_prior = FALSE,
   ...
 )
 }
 \arguments{
-\item{eqn_file}{Character. Path to a file containing the MPT model equations.}
+\item{model}{Character. Path to a file containing the MPT model equations.}
 
 \item{restrictions}{A list of parameter restrictions. See details.}
 
-\item{data}{A data frame containing the observed data. The column names must match the category names in the MPT model}
+\item{data}{A data frame containing the observed data.}
+
+\item{response}{Optional character naming the MPT response column.
+If supplied, \code{data} is interpreted as trial-level data with one row per
+trial. If \code{NULL}, category counts are expected in separate columns.}
 
 \item{formula}{An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).}
 
-\item{lm_y}{An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).}
+\item{lm_formula}{Optional formula specifying the continuous-outcome model.}
 
 \item{chains}{Integer. Number of Markov chains to run. Default is 4.}
 
 \item{cores}{Integer. Number of CPU cores to use for parallel processing. Default is 4.}
 
-\item{verbose}{Logical. If TRUE, prints additional information during processing. Default is FALSE.}
+\item{refresh}{Integer. Number of sampling iterations between progress updates.
+Default is 0, which suppresses sampling progress output.}
+
+\item{verbose}{Logical. If \code{TRUE}, print additional information during
+processing. Defaults to \code{interactive()}.}
+
+\item{parameterization}{Character. Parameterization of the MPT regression.
+With \code{"marginal_mean"} (the default), the standard-normal cumulative
+distribution function applied to the fixed-effects linear predictor gives
+the population mean process probability after integrating over random
+effects. With \code{"latent_location"}, the linear predictor is the location of
+the latent normal distribution; its standard-normal cumulative distribution
+function gives the population median process probability, and the population
+mean also depends on random-effect variance.}
+
+\item{joint_prior}{Logical. Whether to attenuate random-effect standard
+deviations by \code{sqrt(4 * m * (1 - m))}, where \code{m} is the population mean
+process probability. Default is \code{FALSE}. This reduces heterogeneity near
+probabilities of zero and one while preserving the specified population
+mean. Only applies when \code{parameterization = "marginal_mean"}; ignored for
+\code{"latent_location"}.}
 
 \item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
+}
+\value{
+An S4 object of class \code{treestanfit}, extending \link[rstan:stanfit-class]{rstan::stanfit},
+containing posterior draws, the model and formula specifications, and the
+data supplied to Stan. Use \code{summary()} to summarize the fitted model and
+\code{coef()} to extract posterior draws of model parameters.
 }
 \description{
 This function fits a latent-trait MPT model to the provided data using Stan.

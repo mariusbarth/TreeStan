@@ -1,0 +1,664 @@
+---
+title: "The Trial-Level Latent-Trait MPT Model"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The Trial-Level Latent-Trait MPT Model}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE
+  , comment = "#>"
+)
+```
+
+## Overview
+
+The trial-level latent-trait multinomial processing tree (MPT) model combines three components:
+
+1. an MPT that maps process probabilities to category probabilities;
+2. a probit mixed model that allows the process probabilities to vary across trials and grouping
+   units, usually participants;
+3. a categorical likelihood for the response observed on each trial.
+
+The main advantage over the subject-level model is that predictors may vary within a participant.
+The model can therefore represent trial-wise experimental manipulations, continuous trial covariates,
+and random slopes.
+
+Two parameterizations of the MPT mixed model are available:
+
+- the original latent-trait parameterization, in which the fixed predictor is the conditional latent
+  location;
+- the mean-probability parameterization, in which the probit-transformed fixed predictor determines
+  the population mean process probability (i.e., the marginal distribution of trial-level $\theta$).
+
+The distinction matters whenever random-effect variance is nonzero.
+
+## Notation and data structure
+
+Let
+
+- $s=1,\ldots,S$ index MPT parameters;
+- $i=1,\ldots,I$ index MPT branches;
+- $j=1,\ldots,J$ index response categories;
+- $k=1,\ldots,K$ index MPT trees;
+- $\ell=1,\ldots,L$ index trials;
+- $g=1,\ldots,G$ index grouping units.
+
+Trial $\ell$ belongs to grouping unit $g_\ell$, uses tree $k_\ell$, and produces the observed category
+$y_\ell$.
+In the usual application, a grouping unit is a participant.
+
+
+## From MPT parameters to category probabilities
+
+For every branch $i$, the MPT equations specify nonnegative exponents $A_{is}$ and $B_{is}$. Given the
+trial-specific parameter vector
+
+$$
+\boldsymbol\theta_\ell
+=
+(\theta_{\ell 1},\ldots,\theta_{\ell S})^\mathsf{T},
+$$
+
+the probability of branch $i$ is
+
+$$
+p_{\ell i}^{\mathrm{branch}}
+=
+\prod_{s=1}^{S}
+\theta_{\ell s}^{A_{is}}
+(1-\theta_{\ell s})^{B_{is}}.
+$$
+
+The exponents permit repeated occurrences of a parameter on a branch. For example,
+$A_{is}=2$ contributes $\theta_{\ell s}^2$. An exponent of zero contributes one.
+
+Let $\mathcal{I}_j$ denote the set of branches that terminate in category $j$. The probability of
+that category on trial $\ell$ is the sum of its branch probabilities,
+
+$$
+p_{\ell j}
+=
+\sum_{i\in\mathcal{I}_j}
+p_{\ell i}^{\mathrm{branch}}.
+$$
+
+## Trial-specific latent regression model
+
+### Fixed effects
+
+Let $\mathbf{x}_\ell$ be the fixed-effect design row for trial $\ell$.
+Because different design columns may belong to different MPT parameters,
+write $\mathcal{H}^{(x)}_q$ for the columns assigned to free parameter $q$.
+Its fixed predictor is
+
+$$
+\eta_{\ell q}
+=
+\sum_{h\in\mathcal{H}^{(x)}_q}
+x_{\ell h}\beta_h.
+$$
+
+This representation accommodates separate intercepts and slopes for each free MPT parameter while
+retaining one combined design matrix in the implementation.
+
+### Correlated random effects
+
+Let $\boldsymbol\zeta_g$ be a vector of independent standard-normal variables for grouping unit $g$,
+
+$$
+\boldsymbol\zeta_g
+\sim
+\mathcal{N}(\mathbf{0},\mathbf{I}).
+$$
+
+The grouping-unit coefficients are generated non-centrally as
+
+$$
+\mathbf{u}_g
+=
+\mathbf{L}_{\Sigma}\boldsymbol\zeta_g,
+\qquad
+\mathbf{L}_{\Sigma}
+=
+\operatorname{diag}(\boldsymbol\tau)\mathbf{L}_{\Omega},
+$$
+
+where $\boldsymbol\tau$ contains the random-effect standard deviations and
+$\mathbf{L}_{\Omega}$ is the Cholesky factor of the correlation matrix $\boldsymbol\Omega$. Thus,
+
+$$
+\mathbf{u}_g
+\sim
+\mathcal{N}(\mathbf{0},\boldsymbol\Sigma),
+\qquad
+\boldsymbol\Sigma
+=
+\operatorname{diag}(\boldsymbol\tau)
+\boldsymbol\Omega
+\operatorname{diag}(\boldsymbol\tau).
+$$
+
+Let $\mathcal{H}^{(z)}_q$ contain the random-effect columns assigned to free parameter $q$. The random
+contribution to that parameter on trial $\ell$ is
+
+$$
+d_{\ell q}
+=
+\sum_{h\in\mathcal{H}^{(z)}_q}
+z_{\ell h}u_{g_\ell h}.
+$$
+
+Consequently, its marginal variance for the design row $\mathbf{z}_\ell$ is
+
+$$
+v_{\ell q}
+=
+\operatorname{Var}(d_{\ell q})
+=
+\mathbf{z}_{\ell q}^{\mathsf{T}}
+\boldsymbol\Sigma_q
+\mathbf{z}_{\ell q},
+$$
+
+where $\mathbf{z}_{\ell q}$ and $\boldsymbol\Sigma_q$ select the columns and covariance block belonging to
+parameter $q$.
+For a random-intercept-only model, $v_{\ell q}$ is simply the corresponding variance
+With random slopes, it may change from trial to trial.
+
+Correlations in $\boldsymbol\Omega$ allow, for example, a participant's random intercept for one MPT
+parameter to be associated with a random intercept or slope for another parameter.
+
+## Original latent-trait parameterization
+
+In the original parameterization, the fixed predictor is the conditional latent location. Before the
+small numerical boundary adjustment described below, the trial-specific process probability is
+
+$$
+\theta^*_{\ell q}
+=
+\Phi(\eta_{\ell q}+d_{\ell q}),
+$$
+
+where $\Phi$ is the standard-normal cumulative distribution function.
+
+Because $d_{\ell q}$ is normally distributed with variance $v_{\ell q}$, the identity
+
+$$
+E\!\left[\Phi(a+bZ)\right]
+=
+\Phi\!\left(
+  \frac{a}{\sqrt{1+b^2}}
+\right),
+\qquad
+Z\sim\mathcal{N}(0,1),
+$$
+
+gives the population mean
+
+$$
+E(\theta^*_{\ell q}\mid\mathbf{x}_\ell,\mathbf{z}_\ell)
+=
+\Phi\!\left(
+  \frac{\eta_{\ell q}}{\sqrt{1+v_{\ell q}}}
+\right).
+$$
+
+Thus, $\Phi(\eta_{\ell q})$ is the median rather than the arithmetic mean
+of the distribution of process probabilities.
+Increasing random-effect variance pulls the mean toward $.5$ 
+while the conditional latent location remains unchanged.
+
+## Mean-probability parameterization
+
+The alternative parameterization defines
+
+$$
+m_{\ell q}
+=
+\Phi(\eta_{\ell q})
+$$
+
+as the population mean of the trial-specific process probability after integrating over the random
+effects. To preserve this interpretation, the conditional latent location is adjusted to
+
+$$
+\widetilde{\eta}_{\ell q}
+=
+\eta_{\ell q}\sqrt{1+v_{\ell q}}.
+$$
+
+The process probability is then
+
+$$
+\theta^*_{\ell q}
+=
+\Phi(\widetilde{\eta}_{\ell q}+d_{\ell q}).
+$$
+
+Integrating over the random effects shows why the adjustment works:
+
+$$
+\begin{aligned}
+E(\theta^*_{\ell q}\mid\mathbf{x}_\ell,\mathbf{z}_\ell)
+&=
+\Phi\!\left(
+  \frac{\widetilde{\eta}_{\ell q}}
+       {\sqrt{1+v_{\ell q}}}
+\right)
+\\
+&=
+\Phi(\eta_{\ell q})
+\\
+&=
+m_{\ell q}.
+\end{aligned}
+$$
+
+This result applies to random-intercept and random-slope models.
+The variance $v_{\ell s}$ is calculated for the actual random-effect design row of each trial.
+The adjustment therefore changes across trials when the random-slope design changes,
+even if their fixed predictors are identical.
+
+The two parameterizations can be summarized as follows:
+
+| Quantity                         | Original parameterization                   | Mean-probability parameterization                   |
+|----------------------------------|---------------------------------------------|-----------------------------------------------------|
+| Fixed predictor                  | $\eta_{\ell s}$                             | $\eta_{\ell s}$                                     |
+| Conditional latent location      | $\eta_{\ell s}$                             | $\eta_{\ell s}\sqrt{1+v_{\ell s}}$                  |
+| Participant probability          | $\Phi(\eta_{\ell s}+d_{\ell s})$            | $\Phi(\eta_{\ell s}\sqrt{1+v_{\ell s}}+d_{\ell s})$ |
+| Population mean                  | $\Phi\{\eta_{\ell s}/\sqrt{1+v_{\ell s}}\}$ | $\Phi(\eta_{\ell s})$                               |
+| $\Phi(\eta_{\ell s})$ represents | Population median                           | Population mean                                     |
+
+In the mean-probability parameterization, regression coefficients describe effects on the probit
+scale of population mean probabilities. They do not directly equal probability differences.
+
+## Optional joint prior on means and heterogeneity
+
+The mean-probability parameterization optionally attenuates random-effect variation when the marginal
+mean approaches zero or one. Define
+
+$$
+a_{\ell q}
+=
+\sqrt{4m_{\ell q}(1-m_{\ell q})}.
+$$
+
+The factor equals one at $m_{\ell q}=.5$ and approaches zero at either boundary. With this option, the
+effective random contribution and variance are
+
+$$
+d^{\mathrm{eff}}_{\ell q}
+=
+a_{\ell q}d_{\ell q}
+$$
+
+and
+
+$$
+v^{\mathrm{eff}}_{\ell q}
+=
+a_{\ell q}^2v_{\ell q}.
+$$
+
+The conditional latent location becomes
+
+$$
+\widetilde{\eta}_{\ell q}
+=
+\eta_{\ell q}
+\sqrt{1+v^{\mathrm{eff}}_{\ell q}},
+$$
+
+and
+
+$$
+\theta^*_{\ell q}
+=
+\Phi\!\left(
+  \widetilde{\eta}_{\ell q}
+  +d^{\mathrm{eff}}_{\ell q}
+\right).
+$$
+
+The population mean remains
+
+$$
+E(\theta^*_{\ell q}\mid\mathbf{x}_\ell,\mathbf{z}_\ell)
+=
+m_{\ell q}.
+$$
+
+If several random contributions are correlated, multiplying each contribution by its positive
+attenuation factor also multiplies their covariance by the product of the two attenuation factors.
+The underlying correlation parameters remain common across design rows, except in the limiting case
+of zero variance at a boundary.
+
+This option is a prior/modeling assumption about heterogeneity, not a requirement of the
+mean-probability parameterization. In the current model it is applied only together with the
+mean-probability parameterization.
+
+
+
+## Trial-wise likelihood
+
+Conditional on the fixed effects and grouping-unit effects, responses are independent categorical
+observations. The likelihood is
+
+$$
+p(\mathbf{y}\mid\boldsymbol\beta,\mathbf{u},\boldsymbol\tau,
+\boldsymbol\Omega)
+=
+\prod_{\ell=1}^{L}
+p_{\ell,y_\ell},
+$$
+
+or, equivalently,
+
+$$
+\log p(\mathbf{y}\mid\cdot)
+=
+\sum_{\ell=1}^{L}
+\log p_{\ell,y_\ell}.
+$$
+
+Substituting the branch representation gives the contribution of trial $\ell$ used by Stan:
+
+$$
+\log p_{\ell,y_\ell}
+=
+\operatorname{logsumexp}_{i\in\mathcal{I}_{y_\ell}}
+\left[
+  \sum_{s=1}^{S}
+  %\left\{
+    A_{is}\log(\theta_{\ell s})
+    +
+    B_{is}\log(1-\theta_{\ell s})
+  %\right\}
+\right].
+$$
+
+The likelihood is categorical rather than multinomial because each row represents one response.
+If all predictors, tree assignments, and process probabilities are constant across a collection of
+trials, aggregating those trials yields an equivalent multinomial likelihood up to a constant not
+involving the model parameters.
+This equivalence no longer holds after aggregation combines trials with different fixed or random-effect design rows.
+
+## Priors
+
+With the package priors enabled, the trial-level MPT model uses
+
+$$
+\beta_h
+\sim
+\mathcal{N}(0,1),
+$$
+
+$$
+\tau_h
+\sim
+\operatorname{Gamma}(2,3),
+$$
+
+and
+
+$$
+\boldsymbol\Omega
+\sim
+\operatorname{LKJ}(1).
+$$
+
+The gamma distribution is expressed using Stan's shape--rate convention. The LKJ density with
+parameter one is uniform over correlation matrices. For a single random-effect coefficient the
+correlation matrix is the one-by-one identity and requires no correlation prior.
+
+The non-centered variables always receive their defining standard-normal distribution,
+
+$$
+\boldsymbol\zeta_g
+\sim
+\mathcal{N}(\mathbf{0},\mathbf{I}).
+$$
+
+This is part of the hierarchical model rather than an optional regularizing prior. The complete
+posterior is proportional to the trial-wise MPT likelihood multiplied by these population-level and
+grouping-unit distributions.
+
+## Reference-grid predictions
+
+Population summaries are evaluated on a reference grid with fixed-effect rows
+$\mathbf{x}^{\mathrm{ref}}_r$ and random-effect design rows $\mathbf{z}^{\mathrm{ref}}_r$. For every
+reference row $r$ and free parameter $q$, the model calculates
+
+$$
+\eta^{\mathrm{ref}}_{rq}
+=
+\mathbf{x}^{\mathrm{ref}\,\mathsf{T}}_{rq}\boldsymbol\beta_q
+$$
+
+and
+
+$$
+v^{\mathrm{ref}}_{rq}
+=
+\mathbf{z}^{\mathrm{ref}\,\mathsf{T}}_{rq}
+\boldsymbol\Sigma_q
+\mathbf{z}^{\mathrm{ref}}_{rq}.
+$$
+
+In the original parameterization, the reference-grid mean probability is
+
+$$
+E(\theta^*_{rq}\mid\mathbf{x}^{\mathrm{ref}}_r,
+  \mathbf{z}^{\mathrm{ref}}_r)
+=
+\Phi\!\left(
+  \frac{\eta^{\mathrm{ref}}_{rq}}
+       {\sqrt{1+v^{\mathrm{ref}}_{rq}}}
+\right).
+$$
+
+In the mean-probability parameterization it is
+
+$$
+E(\theta^*_{rq}\mid\mathbf{x}^{\mathrm{ref}}_r,
+  \mathbf{z}^{\mathrm{ref}}_r)
+=
+\Phi(\eta^{\mathrm{ref}}_{rq}).
+$$
+
+The reference-grid output also retains the random variance, any joint-prior attenuation, the
+effective random variance, and the conditional latent location. These quantities make it possible to
+distinguish a population mean probability from the latent location used to generate
+grouping-unit-specific probabilities.
+
+With random slopes, the selected reference value of a predictor can affect the random variance as
+well as the fixed predictor. In the original parameterization, both changes affect the population
+mean. In the mean-probability parameterization, the variance instead changes the conditional latent
+location while $\Phi(\eta^{\mathrm{ref}})$ remains the specified population mean.
+
+## Posterior prediction and model checks
+
+For each posterior draw, the model computes category probabilities for every observed trial and
+generates
+
+$$
+y_\ell^{\mathrm{rep}}
+\sim
+\operatorname{Categorical}(\boldsymbol\pi_\ell).
+$$
+
+Let
+
+$$
+O_{gj}
+=
+\sum_{\ell:g_\ell=g}
+\mathbb{1}(y_\ell=j)
+$$
+
+be the observed count for grouping unit $g$ and category $j$. The expected and replicated counts are
+
+$$
+E_{gj}
+=
+\sum_{\ell:g_\ell=g} p_{\ell j}
+$$
+
+and
+
+$$
+R_{gj}
+=
+\sum_{\ell:g_\ell=g}
+\mathbb{1}(y_\ell^{\mathrm{rep}}=j),
+$$
+
+where $p_{\ell j}=0$ for categories that do not belong to the tree used on trial $\ell$.
+
+### Individual Pearson discrepancies
+
+The individual discrepancy for grouping unit $g$ is
+
+$$
+T_{1g}^{\mathrm{obs}}
+=
+\sum_{j=1}^{J}
+\frac{(O_{gj}-E_{gj})^2}{E_{gj}}
+$$
+
+and its replicated counterpart is
+
+$$
+T_{1g}^{\mathrm{rep}}
+=
+\sum_{j=1}^{J}
+\frac{(R_{gj}-E_{gj})^2}{E_{gj}}.
+$$
+
+The implementation adds a tiny constant to the denominators to handle categories with an expected
+count of zero numerically.
+
+### Mean-count discrepancy
+
+Define the category-wise means across grouping units,
+
+$$
+\bar{\mathbf O}
+=
+\frac{1}{G}\sum_{g=1}^{G}\mathbf O_g,
+\qquad
+\bar{\mathbf E}
+=
+\frac{1}{G}\sum_{g=1}^{G}\mathbf E_g,
+\qquad
+\bar{\mathbf R}
+=
+\frac{1}{G}\sum_{g=1}^{G}\mathbf R_g.
+$$
+
+Klauer's first population-level discrepancy is
+
+$$
+T_1^{\mathrm{obs}}
+=
+\sum_{j=1}^{J}
+\frac{(\bar O_j-\bar E_j)^2}{\bar E_j},
+$$
+
+with $T_1^{\mathrm{rep}}$ obtained by replacing $\bar{\mathbf O}$ with
+$\bar{\mathbf R}$. It assesses whether the model reproduces average category counts.
+
+### Covariance discrepancy
+
+Let $\mathbf S_O$, $\mathbf S_E$, and $\mathbf S_R$ denote the category-count covariance matrices
+across grouping units, calculated with divisor $G$. Expected counts alone omit categorical sampling
+variation within grouping units. The expected covariance therefore includes the correction
+
+$$
+\mathbf S_E
+=
+\operatorname{Cov}_G(\mathbf E_g)
++
+\frac{G-1}{G^2}
+\sum_{\ell=1}^{L}
+\left[
+  \operatorname{diag}(\boldsymbol\pi_\ell)
+  -
+  \boldsymbol\pi_\ell\boldsymbol\pi_\ell^\mathsf{T}
+\right].
+$$
+
+Conditional on the trial-specific MPT parameters, each trial-level sampling-covariance matrix is embedded in the full category space. Its nonzero entries are confined to categories belonging to the tree used on that trial. Parameters shared across trees can nevertheless induce cross-tree covariance in the grouping-unit-level expected counts.
+
+Writing $\sigma_{E,j}=\sqrt{S_{E,jj}}$, the second discrepancy is
+
+$$
+T_2^{\mathrm{obs}}
+=
+\sum_{j=1}^{J}
+\sum_{j'=1}^{J}
+\frac{
+  (S_{O,jj'}-S_{E,jj'})^2
+}{\sigma_{E,j}\sigma_{E,j'}},
+$$
+
+with $T_2^{\mathrm{rep}}$ defined analogously using $\mathbf S_R$. Terms involving an expected
+variance of zero are omitted. This discrepancy targets the covariance structure of category counts
+across grouping units.
+
+For any discrepancy $T$, the posterior-predictive probability is estimated by the proportion of
+posterior draws satisfying
+
+$$T^{\mathrm{rep}} \geq T^{\mathrm{obs}}.$$
+
+The replicated data preserve the observed trial structure: the grouping-unit mapping, tree sequence,
+and all fixed- and random-effect design rows remain unchanged.
+
+## What the trial-level extension changes
+
+The MPT branch equations are the same in the subject-level and trial-level models.
+The difference is where the process probabilities are evaluated.
+
+In a subject-level model, one parameter vector is used for an entire participant or design cell and
+category counts follow a multinomial distribution. In the trial-level model,
+$\boldsymbol\theta_\ell$ may change on every trial, and every response contributes one categorical term.
+
+This distinction has several consequences:
+
+- within-participant predictors can enter the process probabilities directly;
+- random slopes can represent individual differences in within-participant effects;
+- trial-specific trees and unequal numbers of trials are handled without constructing separate count
+  arrays;
+- aggregation is lossless only within sets of trials that share the same category probabilities;
+- conditional independence is assumed after accounting for the modeled grouping-unit effects and
+  trial covariates.
+
+## Summary
+
+The trial-level latent-trait MPT model evaluates the usual MPT branch algebra separately for every trial.
+Fixed and correlated random effects determine trial-specific process probabilities on a probit scale,
+and the observed response follows a categorical distribution over the categories of the trial's tree.
+
+Under the original parameterization,
+the fixed predictor is a conditional latent location and the population mean depends on random-effect variance.
+Under the mean-probability parameterization,
+a variance-dependent adjustment makes $\Phi(\eta)$ the population mean process probability.
+The optional joint prior attenuates heterogeneity near the probability boundaries.
+
+The reference-grid quantities integrate over the random-effect distribution,
+whereas fitted trial-level probabilities condition on the sampled grouping-unit effects.
+Keeping these two targets separate is essential when interpreting model coefficients, marginal means, and posterior-predictive
+checks.
+
+## References
+
+Klauer, K. C. (2010).
+Hierarchical multinomial processing tree models: A latent-trait approach.
+*Psychometrika, 75*, 70--98.
+https://doi.org/10.1007/s11336-009-9141-0

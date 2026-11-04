@@ -46,12 +46,12 @@ Separate models can be estimated by fitting the same MPT model to each subset of
 
 ```{r}
 condition_1 <- fit_mpt(
-  eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  model = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
   , data   = subset(kuhlmann, ExpCond == "A")
 )
 
 condition_2 <- fit_mpt(
-  eqn_file = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+  model = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
   , data   = subset(kuhlmann, ExpCond == "B")
 )
 ```
@@ -76,21 +76,21 @@ parameter values within a single model. Here, all model parameters are allowed t
 two experimental conditions.
 
 Main effects and interactions can be specified in the formula in the same way as for `lm()`.
-Currently, formula predictors must be factors; support for continuous predictors is planned.
+It is possible to include both categorical and continuous predictors for MPT parameters.
 
 ```{r}
 # We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
 
 all_conditions <- fit_mpt(
-  data         = kuhlmann
-  , eqn_file   = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  model = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , data = kuhlmann
   , restrictions = list(
       D = c("D1", "D2", "D3")
     , d = c("d1", "d2")
     , g = c("g", "a")
   )
-  , formula    = ~ ExpCond
+  , formula = ~ ExpCond
 )
 ```
 
@@ -117,5 +117,100 @@ coef(all_conditions, pars = "theta")
 ```
 
 
+## Predicting a continuous outcome
+
+```{r}
+# We use sum-to-zero contrasts (i.e., effects coding)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+kuhlmann$dv <- rnorm(nrow(kuhlmann))
+
+continuous_outcome_model <- fit_mpt(
+  model = system.file("extdata/2htsm.eqn", package = "TreeStan")
+  , data = kuhlmann
+  , restrictions = list(
+      D = c("D1", "D2", "D3")
+    , d = c("d1", "d2")
+    , g = c("g", "a")
+  )
+  , formula    = ~ ExpCond
+  , lm_formula = dv ~ 0 + ExpCond + theta(D) + theta(d)
+)
+summary(continuous_outcome_model)
+```
+
+```{r}
+plot(
+  continuous_outcome_model
+  , component = "lm"
+  , pars = "d"
+)
+# TreeStan:::mediation_bayes_factors(all_conditions, term = "ExpCond1")
+```
+
+
+## Trial-level model
+
+```{r}
+# We use sum-to-zero contrasts (i.e., effects coding)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+model <- system.file(
+  "extdata/2htsm.eqn"
+  , package = "TreeStan"
+)
+
+restrictions <- list(
+  D = c("D1", "D2", "D3")
+  , d = c("d1", "d2")
+  , g = c("g", "a")
+)
+
+model_frame <- TreeStan:::mpt_frame(
+  model
+  , restrictions = restrictions
+)
+```
+
+```{r}
+trial_data <- kuhlmann |>
+  tidyr::pivot_longer(
+    cols = tidyselect::all_of(model_frame$category_names)
+    , names_to = "category"
+    , values_to = "n"
+  ) |>
+  tidyr::uncount(
+    weights = n
+  )
+```
+
+```{r}
+all_conditions_trial <- fit_mpt(
+  model = model
+  , data = trial_data
+  , response = "category"
+  , restrictions = restrictions
+  , formula = ~ ExpCond + (1 | Subject)
+  , iter = 5e2
+)
+summary(all_conditions_trial)
+```
+
+## Trial-level model with continuous outcome
+
+```{r}
+trial_data$continuous_outcome <- rnorm(n = nrow(trial_data))
+
+continuous_outcome_trial <- fit_mpt(
+  model = model
+  , data = trial_data
+  , response = "category"
+  , restrictions = restrictions
+  , formula = ~ ExpCond + (1 | Subject)
+  , lm_formula = continuous_outcome ~ theta(D)
+  , iter = 5e2
+)
+summary(continuous_outcome_trial)
+```
 
 

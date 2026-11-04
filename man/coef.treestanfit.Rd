@@ -4,22 +4,64 @@
 \alias{coef.treestanfit}
 \title{Extract Model Coefficients}
 \usage{
-\method{coef}{treestanfit}(
-  object,
-  pars = c("theta", "delta", "delta_raw", "mean_probability", "beta"),
-  ...
-)
+\method{coef}{treestanfit}(object, pars = c("theta", "delta", "delta_raw", "beta"), ...)
 }
 \arguments{
-\item{object}{An object of class \code{treestanfit}.}
+\item{object}{an object for which the extraction of model coefficients is
+    meaningful.}
 
-\item{pars}{A length-one character determining which model parameter to return.}
+\item{pars}{Character. The group of model parameters to extract. One of:
+\itemize{
+\item \code{"theta"} (the default): subject-specific MPT process probabilities,
+arranged as subjects by MPT parameters.
+\item \code{"delta"}: subject-specific deviations on the latent normal scale,
+arranged as subjects by free MPT parameters.
+\item \code{"delta_raw"}: standardized subject effects with independent
+standard-normal priors, arranged as free MPT parameters by subjects.
+\item \code{"beta"}: the vector of MPT fixed-effect regression coefficients.
+}}
+
+\item{...}{Other arguments. Currently ignored.}
 }
 \value{
-An object of class \code{posterior::rvar} that contains the posterior samples of
-the specified model parameters as random variables.
-See \code{\link[posterior:rvar]{posterior::rvar()}} for details.
+Model coefficients extracted from \code{object}, represented as a
+\code{\link[posterior:rvar]{posterior::rvar()}} containing their posterior draws. Each element of this
+random vector or array represents the posterior distribution of one model
+parameter. The dimensions index model parameters; draws are stored
+internally rather than as an additional visible dimension.
 }
 \description{
-Extract posterior samples of model parameters from an object of class \code{treestanfit}.
+Extract model coefficients from an object returned by \code{\link[=fit_mpt]{fit_mpt()}}. This is
+the \code{\link[stats:coef]{stats::coef()}} method for objects of class \code{treestanfit};
+\code{\link[stats:coefficients]{stats::coefficients()}} is an alias for the same generic.
+}
+\details{
+The parameter groups \code{"delta"} and \code{"delta_raw"} refer to the subject-level
+latent-trait model.
+
+The returned random variables support array-style subsetting and draw-wise
+arithmetic; see \code{\link[posterior:rvar]{posterior::rvar()}} for their behavior. Use \code{\link[posterior:E]{posterior::E()}}
+for posterior means, \code{\link[posterior:sd]{posterior::sd()}} for posterior standard deviations,
+and \code{\link[stats:quantile]{stats::quantile()}} for posterior quantiles. Use \code{\link[posterior:draws_of]{posterior::draws_of()}}
+to obtain an ordinary array whose first dimension indexes posterior draws.
+Draws are extracted with \code{\link[rstan:extract]{rstan::extract()}} using its default settings, so
+warmup is excluded and chains are merged.
+}
+\examples{
+\dontrun{
+# Given a fitted subject-level model returned by fit_mpt():
+theta <- coef(fit, pars = "theta")
+coefficients(fit, pars = "theta") # equivalent generic alias
+dim(theta) # subjects by MPT parameters
+posterior::E(theta)
+posterior::sd(theta)
+quantile(theta, probs = c(0.025, 0.975))
+draws <- posterior::draws_of(theta) # draws by subjects by MPT parameters
+}
+
+}
+\seealso{
+\code{\link[stats:coef]{stats::coef()}} for the generic, \code{\link[=fit_mpt]{fit_mpt()}} for model fitting,
+\code{\link[posterior:rvar]{posterior::rvar()}} for the return type, and \code{\link[posterior:draws_of]{posterior::draws_of()}} for
+access to the underlying draws.
 }

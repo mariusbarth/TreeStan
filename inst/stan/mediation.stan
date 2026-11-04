@@ -2,20 +2,20 @@
 
 data {
   int<lower=1> n_subjs;   // subjects
-  int<lower=1> n_preds;   // number of fixed effects (k)
+  int<lower=1> n_beta;    // active parameter-specific fixed effects
   int<lower=1> n_params;  // MPT parameters
   int<lower=1, upper=n_params> n_free_params; // freely estimated MPT parameters
   int<lower=1> n_branches;// branches
   int<lower=1> n_cats;    // categories
   int<lower=1> n_trees;
-  int<lower=0> y[n_subjs, n_cats];
-  // int<lower=1> n_eta;
-  int<lower=1> n_marginal;
-  matrix[n_subjs, n_preds] X;
-  matrix[n_marginal, n_preds] X_marginal;
+  array[n_subjs, n_cats] int<lower=0> y;
+  int<lower=1> n_reference;
+  matrix[n_subjs, n_beta] X_beta;
+  array[n_beta] int<lower=1, upper=n_free_params> beta_param;
+  matrix[n_reference, n_beta] X_beta_reference;
 
-  int n_cats_per_tree[n_trees];
-  int first_cat_per_tree[n_trees];
+  array[n_trees] int n_cats_per_tree;
+  array[n_trees] int first_cat_per_tree;
 
   // real matrix_a[n_branches, n_cats, n_params];
   // real matrix_b[n_branches, n_cats, n_params];
@@ -24,9 +24,10 @@ data {
   matrix<lower=0>[n_branches, n_params] theta_to_branch_b;
   matrix<lower=0>[n_branches, n_cats] branches_to_cats;
 
-  int<lower=0, upper=1> is_constant[n_params];
-  real<lower=0, upper=1> constants[n_params];
+  array[n_params] int<lower=0, upper=1> is_constant;
+  array[n_params] real<lower=0, upper=1> constants;
 
+  int<lower=0, upper=1> do_lm;
   int<lower=0, upper=1> show_data;
   int<lower=0, upper=1> make_predictions;
   int<lower=0, upper=1> set_priors;
@@ -35,23 +36,33 @@ data {
 
   real<lower=0, upper=1> theta_clamp;
 
-  // Continuous outcome ------------------------------------------------------
+  // Continuous outcome ----
   vector[n_subjs] lm_y;
   real lm_y_m;
   real<lower=0> lm_y_sd;
-  vector[n_preds] lm_alpha_scale;
+
+  // Purely observed terms in the outcome regression.
+  int<lower=0> n_lm_alpha;
+  matrix[n_subjs, n_lm_alpha] X_lm_alpha;
+  vector[n_lm_alpha] lm_alpha_scale;
+
+  // Terms containing one or more latent MPT probabilities. X_lm_beta
+  // contains the observed-data multiplier; the two incidence arrays describe
+  // which centered/raw theta values multiply each coefficient.
+  int<lower=0> n_lm_beta;
+  matrix[n_subjs, n_lm_beta] X_lm_beta;
+  array[n_lm_beta, n_free_params] int<lower=0> theta_centered_lm;
+  array[n_lm_beta, n_free_params] int<lower=0> theta_raw_lm;
+
+  real<lower=0> lm_beta_prior_sd;
+  vector<lower=0>[n_beta] beta_prior_sd;
 }
 
 transformed data {
-  // Continuous outcome standardized using values supplied by the calling
-  // package. Supplying the center and scale keeps preprocessing identical
-  // across Stan versions and permits direct transformation back to the
-  // original outcome scale in generated quantities.
-  vector[n_subjs] lm_y_z;
-  real sqrt12 = sqrt(12);
+  vector[n_subjs] lm_y_z = rep_vector(0.0, n_subjs);
 
   matrix[n_subjs, n_cats] observed_counts;
-  int<lower=0> n_trials[n_subjs, n_trees];
+  array[n_subjs, n_trees] int<lower=0> n_trials;
   row_vector[n_cats] mean_observed;
   matrix[n_subjs, n_cats] centered_observed;
   matrix[n_cats, n_cats] covariance_observed;
@@ -115,10 +126,9 @@ transformed data {
   // Klauer's covariance convention uses divisor T rather than T - 1.
   covariance_observed = crossprod(centered_observed) / n_subjs;
 
-  if (lm_y_sd > 0) {
+  // Standardize the continuous outcome using center and scale supplied by R.
+  if (do_lm) {
     lm_y_z = (lm_y - lm_y_m) / lm_y_sd;
-  } else {
-    lm_y_z = rep_vector(0.0, n_subjs);
   }
 }
 
@@ -127,12 +137,12 @@ parameters {
   matrix[n_free_params, n_subjs] delta_raw;
   cholesky_factor_corr[n_free_params] L_Omega;
   vector<lower=0>[n_free_params] sigma;
-  matrix[n_preds, n_free_params] beta;
+  vector[n_beta] beta_raw;
 
   // Continuous-outcome regression
-  vector[n_preds] lm_alpha_tilde;
-  vector[n_free_params] lm_beta;
-  real<lower=0> lm_sigma;
+  vector[n_lm_alpha] lm_alpha_tilde;
+  vector[n_lm_beta] lm_beta;
+  vector<lower=0>[do_lm] lm_sigma;
 }
 
 transformed parameters {
@@ -145,24 +155,23 @@ transformed parameters {
     , delta;
 
   // Level 1 parameter estimates
-  vector<lower = 0, upper = 1>[n_params] theta[n_subjs];
+  array[n_subjs] vector<lower = 0, upper = 1>[n_params] theta;
 
   // Probability of category
-  vector<lower=0, upper=1>[n_cats] probabilities[n_subjs];
+  array[n_subjs] vector<lower=0, upper=1>[n_cats] probabilities;
 
-  // Continuous-outcome regression
-  matrix[n_subjs, n_free_params] theta_c;
-  vector[n_free_params] theta_m;
-  vector[n_free_params] theta_sd;
-  vector[n_preds] lm_alpha;
-  vector[n_subjs] v_alpha;
-  vector[n_subjs] lm_y_z_predicted;
+  vector[n_beta] beta = beta_raw .* beta_prior_sd;
 
 
-  // Rescale parameters --------------------------------------------------------
-  // X * beta is mu in the original parameterization and eta in the
-  // mean-probability parameterization.
-  linear_predictor = X * beta;
+  // Rescale parameters ----
+  // Assemble parameter-specific fixed effects. beta_param maps each active
+  // coefficient to one freely estimated MPT parameter.
+  linear_predictor = rep_matrix(0.0, n_subjs, n_free_params);
+
+  for (k in 1:n_beta) {
+    int p = beta_param[k];
+    linear_predictor[:, p] += X_beta[:, k] * beta[k];
+  }
 
   // Start with condition-independent participant-effect scales.
   effective_sigma = rep_matrix(sigma', n_subjs);
@@ -201,7 +210,7 @@ transformed parameters {
 
 
 
-  // Probitize parameters ------------------------------------------------------
+  // Probitize parameters ----
   for (p in 1:n_params) {
     if (is_constant[p]) {
       for (s in 1:n_subjs) {
@@ -219,35 +228,7 @@ transformed parameters {
     }
   }
 
-  // Extract and mean-center the freely estimated MPT parameters for use as
-  // predictors of the continuous outcome. The q indexing is identical to
-  // beta, sigma, delta, and all other estimated MPT quantities.
-  for (p in 1:n_params) {
-    if (is_constant[p] == 0) {
-      int q = param_to_free[p];
-
-      for (s in 1:n_subjs) {
-        theta_c[s, q] = theta[s, p];
-      }
-
-      theta_m[q] = mean(theta_c[:, q]);
-      theta_c[:, q] =
-        theta_c[:, q] - rep_vector(theta_m[q], n_subjs);
-
-      if (n_subjs > 1) {
-        theta_sd[q] = sd(theta_c[:, q]);
-      } else {
-        theta_sd[q] = 0;
-      }
-    }
-  }
-
-  // Continuous-outcome regression -----------------------------------------
-  lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
-  v_alpha = X * lm_alpha;
-  lm_y_z_predicted = theta_c * lm_beta + v_alpha;
-
-  // Data generating model ---------------------------------------------------
+  // Data generating model ----
   for(s in 1:n_subjs) {
     vector [n_branches] branch_probabilities;
     branch_probabilities = exp(theta_to_branch_a * log(theta[s]) + theta_to_branch_b * log1m(theta[s]));
@@ -256,11 +237,11 @@ transformed parameters {
 }
 
 model {
-  // Level 2 prior -----------------------------------------------------------
+  // Level 2 prior ----
 
     if (set_priors && n_free_params > 0) {
       // Means of multivariate normal
-      target += std_normal_lpdf(to_vector(beta));
+      target += std_normal_lpdf(beta_raw);
 
       // Correlations of multivariate normal
       target += lkj_corr_cholesky_lpdf(L_Omega | 1); // L_Omega ~ lkj_corr_cholesky(1);
@@ -274,7 +255,7 @@ model {
   }
 
 
-  // Likelihood --------------------------------------------------------------
+  // Likelihood ----
   if(show_data) {
     for(s in 1:n_subjs) {
       for (t in 1:n_trees) {
@@ -287,34 +268,95 @@ model {
   }
 
 
-  // Continuous-outcome model -----------------------------------------------
-  target += normal_id_glm_lpdf(
-    lm_y_z | theta_c, v_alpha, lm_beta, lm_sigma
-  );
+  // Continuous-outcome model ----
+  if(do_lm){
+    matrix[n_subjs, n_free_params] theta_free;
+    matrix[n_subjs, n_free_params] theta_centered;
+    vector[n_lm_alpha] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
+    vector[n_subjs] lm_predictor = rep_vector(0.0, n_subjs);
 
-  // Slopes for predictors represented in X
-  target += std_normal_lpdf(lm_alpha_tilde);
+    // Extract free theta parameters and center them draw-by-draw. theta() in
+    // the R formula uses theta_centered by default; theta(..., center = FALSE)
+    // uses theta_free.
+    for (p in 1:n_params) {
+      if (!is_constant[p]) {
+        int q = param_to_free[p];
 
-  // Slopes for freely estimated MPT parameters
-  target += normal_lpdf(lm_beta | 0, sqrt12);
+        for (s in 1:n_subjs) {
+          theta_free[s, q] = theta[s, p];
+        }
 
-  // Residual standard deviation
-  target += student_t_lpdf(lm_sigma | 3, 0, 0.5);
-  target += student_t_lcdf(0 | 3, 0, 0.5);
+        theta_centered[:, q] = theta_free[:, q] - rep_vector(
+          mean(theta_free[:, q])
+          , n_subjs
+        );
+      }
+    }
+
+    if (n_lm_alpha > 0) {
+      lm_predictor += X_lm_alpha * lm_alpha;
+    }
+
+    // Each latent-containing regression column is the ordinary design
+    // multiplier in X_lm_beta times all theta quantities encoded for it.
+    // Multiple theta multipliers therefore implement theta-by-theta
+    // interactions without introducing special cases in Stan.
+    if (n_lm_beta > 0) {
+      for (k in 1:n_lm_beta) {
+        vector[n_subjs] x_k = X_lm_beta[:, k];
+
+        for (q in 1:n_free_params) {
+          if (theta_centered_lm[k, q] > 0) {
+            for (j in 1:theta_centered_lm[k, q]) {
+              x_k .*= theta_centered[:, q];
+            }
+          }
+
+          if (theta_raw_lm[k, q] > 0) {
+            for (j in 1:theta_raw_lm[k, q]) {
+              x_k .*= theta_free[:, q];
+            }
+          }
+        }
+
+        lm_predictor += x_k * lm_beta[k];
+      }
+    }
+
+    if (show_data) {
+      target += normal_lpdf(lm_y_z | lm_predictor, lm_sigma[1]);
+    }
+    if (set_priors) {
+      // Slopes for predictors represented in X
+      target += std_normal_lpdf(lm_alpha_tilde);
+
+      // Slopes for freely estimated MPT parameters
+      target += normal_lpdf(lm_beta | 0, lm_beta_prior_sd);
+
+      // Residual standard deviation: half-Student-t(3, 0, 0.5).
+      target += student_t_lpdf(lm_sigma[1] | 3, 0, 0.5);
+      target += - student_t_lccdf(0 | 3, 0, 0.5);
+    }
+  }
 }
 
 
 generated quantities {
-  matrix[n_marginal, n_free_params] marginal_predictor =
-    X_marginal * beta;
-  matrix[n_marginal, n_free_params] mean_probability;
+  matrix[n_reference, n_free_params] reference_predictor =
+    rep_matrix(0.0, n_reference, n_free_params);
+  matrix[n_reference, n_free_params] reference_mean_probability;
+
+  for (k in 1:n_beta) {
+    int p = beta_param[k];
+    reference_predictor[:, p] += X_beta_reference[:, k] * beta[k];
+  }
 
   if (mean_probability_parameterization) {
-    mean_probability = Phi(marginal_predictor);
+    reference_mean_probability = Phi(reference_predictor);
   } else {
-    mean_probability = Phi(
-      marginal_predictor ./ sqrt(
-        1 + rep_matrix(square(sigma)', n_marginal)
+    reference_mean_probability = Phi(
+      reference_predictor ./ sqrt(
+        1 + rep_matrix(square(sigma)', n_reference)
       )
     );
   }
@@ -335,29 +377,74 @@ generated quantities {
   }
 
 
-  // Continuous-outcome summaries ------------------------------------------
-  vector[n_subjs] residuals =
-    (lm_y_z - lm_y_z_predicted) * lm_y_sd;
+  // Continuous-outcome summaries ----
+  vector[n_lm_alpha] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
+  vector[n_subjs] lm_y_predicted = rep_vector(0.0, n_subjs);
+  vector[n_subjs] lm_y_rep = rep_vector(0.0, n_subjs);
 
-  matrix[n_subjs, n_free_params] predictions =
-    diag_post_multiply(theta_c, lm_beta) * lm_y_sd + lm_y_m;
+  if(do_lm){
+    matrix[n_subjs, n_free_params] theta_free;
+    matrix[n_subjs, n_free_params] theta_centered;
+    vector[n_subjs] lm_predictor = rep_vector(0.0, n_subjs);
 
-  matrix[n_subjs, n_free_params] y_marginalized =
-    predictions + rep_matrix(residuals, n_free_params);
+    for (p in 1:n_params) {
+      if (!is_constant[p]) {
+        int q = param_to_free[p];
 
-  // This retains the original mediation-model definition. beta is on the
-  // probit scale, whereas lm_beta multiplies centered probability-scale MPT
-  // parameters; ab is therefore not a probability-scale marginal indirect
-  // effect when mean_probability_parameterization is enabled.
-  matrix[n_preds, n_free_params] ab =
-    beta .* rep_matrix(lm_beta', n_preds);
+        for (s in 1:n_subjs) {
+          theta_free[s, q] = theta[s, p];
+        }
 
-  vector[n_free_params] lm_beta_star = lm_beta .* theta_sd;
+        theta_centered[:, q] = theta_free[:, q] - rep_vector(
+          mean(theta_free[:, q])
+          , n_subjs
+        );
+      }
+    }
+
+    if (n_lm_alpha > 0) {
+      lm_predictor += X_lm_alpha * lm_alpha;
+    }
+
+    if (n_lm_beta > 0) {
+      for (k in 1:n_lm_beta) {
+        vector[n_subjs] x_k = X_lm_beta[:, k];
+
+        for (q in 1:n_free_params) {
+          if (theta_centered_lm[k, q] > 0) {
+            for (j in 1:theta_centered_lm[k, q]) {
+              x_k .*= theta_centered[:, q];
+            }
+          }
+
+          if (theta_raw_lm[k, q] > 0) {
+            for (j in 1:theta_raw_lm[k, q]) {
+              x_k .*= theta_free[:, q];
+            }
+          }
+        }
+
+        lm_predictor += x_k * lm_beta[k];
+      }
+    }
+
+    lm_y_predicted =
+      lm_predictor * lm_y_sd + rep_vector(lm_y_m, n_subjs);
+
+    if (make_predictions) {
+      for (s in 1:n_subjs) {
+        lm_y_rep[s] = normal_rng(
+          lm_y_predicted[s]
+          , lm_sigma[1] * lm_y_sd
+        );
+      }
+    }
+  }
 
 
   // corr_matrix[n_params] rho = multiply_lower_tri_self_transpose(L_Omega);
 
-  // Klauer's posterior-predictive model checks ------------------------------
+  // Klauer's posterior-predictive model checks ----
   real<lower=0> t1_observed = 0;
   real<lower=0> t1_rep      = 0;
   real<lower=0> t2_observed = 0;

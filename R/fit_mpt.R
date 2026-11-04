@@ -4,196 +4,238 @@
 #' It allows for the inclusion of predictors for the latent traits and can also
 #' perform mediation analysis if an outcome variable is provided.
 #'
-#' @param eqn_file Character. Path to a file containing the MPT model equations.
+#' @param model Character. Path to a file containing the MPT model equations.
 #' @param restrictions A list of parameter restrictions. See details.
-#' @param data A data frame containing the observed data. The column names must match the category names in the MPT model
+#' @param data A data frame containing the observed data.
+#' @param response Optional character naming the MPT response column.
+#'   If supplied, `data` is interpreted as trial-level data with one row per
+#'   trial. If `NULL`, category counts are expected in separate columns.
 #' @param formula An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).
-#' @param lm_y An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).
+#' @param lm_formula Optional formula specifying the continuous-outcome model.
 #' @param chains Integer. Number of Markov chains to run. Default is 4.
 #' @param cores Integer. Number of CPU cores to use for parallel processing. Default is 4.
-#'
-#' @param verbose Logical. If TRUE, prints additional information during processing. Default is FALSE.
+#' @param refresh Integer. Number of sampling iterations between progress updates.
+#'   Default is 0, which suppresses sampling progress output.
+#' @param verbose Logical. If `TRUE`, print additional information during
+#'   processing. Defaults to `interactive()`.
+#' @param parameterization Character. Parameterization of the MPT regression.
+#'   With `"marginal_mean"` (the default), the standard-normal cumulative
+#'   distribution function applied to the fixed-effects linear predictor gives
+#'   the population mean process probability after integrating over random
+#'   effects. With `"latent_location"`, the linear predictor is the location of
+#'   the latent normal distribution; its standard-normal cumulative distribution
+#'   function gives the population median process probability, and the population
+#'   mean also depends on random-effect variance.
+#' @param joint_prior Logical. Whether to attenuate random-effect standard
+#'   deviations by `sqrt(4 * m * (1 - m))`, where `m` is the population mean
+#'   process probability. Default is `FALSE`. This reduces heterogeneity near
+#'   probabilities of zero and one while preserving the specified population
+#'   mean. Only applies when `parameterization = "marginal_mean"`; ignored for
+#'   `"latent_location"`.
 #' @param ... Further arguments passed to [rstan::sampling()].
 #'
+#' @returns An S4 object of class `treestanfit`, extending [rstan::stanfit-class],
+#'   containing posterior draws, the model and formula specifications, and the
+#'   data supplied to Stan. Use `summary()` to summarize the fitted model and
+#'   `coef()` to extract posterior draws of model parameters.
 #'
 #' @export
 
 fit_mpt <- function(
-  eqn_file
+  model
   , restrictions
   , data
+  , response = NULL
   , formula = ~ 1
-  , lm_y = NULL
+  , lm_formula = NULL
   , chains = 4L
   , cores  = 4L
   , refresh = 0L
-  , verbose = FALSE
-  , model = c("latent_trait", "mediation")
+  , verbose = interactive()
   , parameterization = c("marginal_mean", "latent_location")
-  , joint_prior = TRUE
+  , joint_prior = FALSE
   , ...
 ) {
 
   args <- list(...)
 
+  beta_prior_sd <- args$beta_prior_sd # intermediate, non-documented interface
+
+  # Filter deprecated arguments
+  if(length(args$lm_y)) stop("Argument 'lm_y' is deprecated. Please check ?fit_mpt for remedies.")
+  if(length(args$eqn_file)) stop("Argument 'eqn_file' is deprecated. Please use 'model' instead.")
+
   # Input validation ----
-  if(missing(eqn_file) || is.null(eqn_file)) stop("Argument 'eqn_file' not set.")
   if(missing(data)     || is.null(data    )) stop("Argument 'data' not set.")
+  data <- as.data.frame(data, make.names = FALSE)
+
+  if(
+    !is.null(response)
+    && (
+      !is.character(response)
+      || length(response) != 1L
+      || is.na(response)
+      || !nzchar(response)
+    )
+  ) {
+    stop(
+      "Argument 'response' must be NULL or a length-one character."
+      , call. = FALSE
+    )
+  }
+
   if(missing(restrictions)) restrictions <- NULL
 
-  model <- match.arg(model, several.ok = FALSE) # ensures length one
   parameterization <- match.arg(parameterization, several.ok = FALSE)
+  joint_prior <- isTRUE(joint_prior)
+  do_lm <- !is.null(lm_formula)
+  trial_level <- !is.null(response)
 
-  do_lm <-as.integer(model == "mediation")
-  joint_prior <- as.integer(isTRUE(joint_prior))
 
 
-
-  # process eqn file ----
+  # Process eqn file ----
   model_frame <- mpt_frame(
-    eqn_file = eqn_file
-    # , restrictions = restrictions
-  ) |>
-    add_restrictions(restrictions = restrictions, verbose = verbose)
-
-  which_column <- function(x, data) {
-    y <- rep(NA, length(x))
-    for (i in seq_along(x)) {
-      y[i] <- which(colnames(data) == x[i])
-    }
-    y
-  }
-
-  # process data ----
-
-  if(TRUE) {
-    agg_data <- data[, colnames(model_frame$a), drop = FALSE]
-
-    tree_indices <- lapply(
-      X = model_frame$trees
-      , FUN = which_column
-      , data = agg_data
-    )
-
-    X <- model.matrix(object = formula, data = data)
-    mf <- model.frame(formula = formula, data = data)
-
-    if( ncol(mf) > 0L ) {
-      marginal_means <- mf |>
-        lapply(levels) |>
-        do.call(what = "expand.grid")
-      for (i in colnames(mf)) {
-        contrasts(marginal_means[[i]]) <- attr(data[[i]], "contrasts")
-      }
-      X_marginal <- model.matrix(object = formula, data = marginal_means)
-    } else {
-      marginal_means <- data.frame()
-      X_marginal <- matrix(1, nrow = 1L, ncol = 1L)
-    }
-
-    fake_constants <- model_frame$constants
-    fake_constants[is.na(fake_constants)] <- 0
-
-    standata <- list(
-      n_subjs = nrow(agg_data)
-      , n_preds = ncol(X)
-      , n_params      = length(model_frame$constants)
-      , n_free_params = sum(is.na(model_frame$constants))
-      , n_branches = nrow(model_frame$a)
-      , n_cats = length(unlist(tree_indices))
-      , n_trees = length(tree_indices)
-      , y = agg_data
-      , X = X
-      , X_marginal = X_marginal
-      , n_marginal = nrow(X_marginal)
-      # , matrix_a = model_frame$a
-      # , matrix_b = model_frame$b
-      , theta_to_branch_a = apply(X = model_frame$a, c(1, 3), FUN = sum)
-      , theta_to_branch_b = apply(X = model_frame$b, c(1, 3), FUN = sum)
-      , branches_to_cats = model_frame$c
-      , show_data = 1
-      , make_predictions = 1
-      , set_priors = 1
-      , joint_prior = joint_prior
-      , is_constant = as.integer(!is.na(model_frame$constants))
-      , constants = fake_constants
-      , theta_clamp = 1e-12
-      , mean_probability_parameterization = as.integer(parameterization == "marginal_mean")
-    )
-
-    if(do_lm) {
-      standata <- c(standata, list(
-          lm_y = unname(unlist(lm_y))
-        , lm_y_m = mean(lm_y)
-        , lm_y_sd = sd(lm_y)
-        , lm_alpha_scale = array(c(0, rep(1/4, length.out = standata$n_preds - 1)), dim = standata$n_preds)
-      ))
-    }
-
-    # create empty indices
-    # for(i in 1:9) {
-    #   standata[[paste0("n_cats", i)]] <- 2
-    #   standata[[paste0("idx", i)]] <- 1:2
-    # }
-
-    standata$n_cats_per_tree <- vector(mode = "integer", length = length(tree_indices))
-    for(i in seq_along(tree_indices)) {
-      standata$n_cats_per_tree[i] <- length(tree_indices[[i]])
-      standata$first_cat_per_tree[i] <- as.integer(min(tree_indices[[i]]))
-    }
-  }
-  # print(tree_indices)
-
-  init_list <- lapply(
-    X = seq_len(chains)
-    , function(chain_id) {
-
-      with(standata, {
-        y <- list(
-          beta       = matrix(runif(n_preds * n_free_params, -1, 1), n_preds, n_free_params)
-          , sigma    = runif(n = n_free_params, min =  0.1, max = 0.8)
-        )
-
-        if(do_lm) {
-          y$lm_beta  <- runif(n = n_free_params, min = -1  , max = 1  )
-          y$lm_sigma <- runif(n = 1       , min =  0.2, max = 1  )
-        }
-        y
-      })
-    }
+    eqn_file = model
+    , restrictions = restrictions
+    , verbose = verbose
   )
 
-  out <- rstan::sampling(
-    object = stanmodels[[model]]
-    , data = standata
-    , init = init_list
-    , include = FALSE
-    , pars = c(
-      "eta"
-      , if(model == "latent_trait") "phi_eta" else NULL
+
+  # Process MPT formulas ----
+  parsed_formula <- parse_mpt_formula(
+    formula
+    , model_frame = model_frame
+  )
+
+  has_random_terms <- any(
+    lengths(
+      lapply(parsed_formula$formulas, FUN = reformulas::findbars)
+    ) > 0L
+  )
+
+  if(!trial_level && has_random_terms) {
+    stop(
+      "Random effects in 'formula' require trial-level data. ",
+      "Specify the MPT response column via 'response'."
+      , call. = FALSE
+    )
+  }
+
+  if(trial_level) {
+    formula_frame <- compile_trial_formula(parsed_formula, data = data)
+  } else {
+    formula_frame <- compile_latent_trait_formula(parsed_formula, data = data)
+  }
+
+
+  # Process continuous-outcome formula ----
+  if(do_lm) {
+    lm_formula_frame <- compile_lm_formula(
+      lm_formula
+      , data = data
+      , model_frame = model_frame
+    )
+  } else {
+    lm_formula_frame <- NULL
+  }
+
+  # Stan data ----
+  if(trial_level) {
+    standata <- make_trial_standata(
+      model_frame = model_frame
+      , formula_frame = formula_frame
+      , data = data
+      , response = response
+      , lm_formula_frame = lm_formula_frame
+      , show_data = TRUE
+      , make_predictions = TRUE
+      , set_priors = TRUE
+      , joint_prior = joint_prior
+      , mean_probability_parameterization = (parameterization == "marginal_mean")
+      , theta_clamp = 1e-12
+      # , beta_prior_sd = beta_prior_sd
+    )
+  } else {
+    standata <- make_latent_trait_standata(
+      model_frame = model_frame
+      , formula_frame = formula_frame
+      , data = data
+      , lm_formula_frame = lm_formula_frame
+      , show_data = TRUE
+      , make_predictions = TRUE
+      , set_priors = TRUE
+      , joint_prior = joint_prior
+      , mean_probability_parameterization = (parameterization == "marginal_mean")
+      , theta_clamp = 1e-12
+      , beta_prior_sd = beta_prior_sd
+    )
+  }
+
+  # Initial values ----
+  init_list <- make_mpt_inits(
+    standata
+    , n_chains = chains
+    , trial_level = trial_level
+    , do_lm = do_lm
+  )
+
+  # Stan backend ----
+  compiled_model <- if(trial_level) "trial_mediation" else "mediation"
+
+  # Included/excluded parameters ----
+  pars <- if(trial_level) {
+
+    c(
+      # For summary() method
+      "reference_mean_probability", "reference_predictor", "re_sigma"
+      # , "rho_lower"
+      , "t1_observed", "t1_rep", "t2_observed", "t2_rep"
+      , "t1_individual_rep", "t1_individual_observed"
+      , "beta"
+      , "lm_beta"
+      # for coef()
+      # , "theta"# , "delta", "mean_probability"
+    )
+
+  } else {
+
+    c(
+      "linear_predictor"
+      , "mean_probability_s"
       , "L_Omega"
       , "probabilities"
-      , "branch_probabilities"
     )
+  }
+
+
+
+
+  out <- rstan::sampling(
+    object = stanmodels[[compiled_model]]
+    , data = standata
+    , init = init_list
+    , include = if(trial_level) TRUE else FALSE # whitelist for trial-level, blacklist for subject-level m
+    , pars = pars
     , chains = chains
     , cores  = cores
     , refresh = refresh
     , ...
   )
 
+
   # Post-processing ----
-  parameter_index <- seq_along(colnames(apply(X = model_frame$a, c(1, 3), FUN = sum)))
-  names(parameter_index) <- colnames(apply(X = model_frame$a, c(1, 3), FUN = sum))
+  parameter_index <- seq_along(model_frame$parameter_names)
+  names(parameter_index) <- model_frame$parameter_names
 
 
   # return object ----
   new(
-    "treestanfit"
+  "treestanfit"
     , out
     , parameter_index = parameter_index
-    # , X_marginal = X_marginal
-    , marginal_means = marginal_means
+    , model_frame = model_frame
+    , formula_frame = formula_frame
+    , lm_formula_frame = lm_formula_frame
     , standata = standata
-    , model_frame = mf
   )
 }

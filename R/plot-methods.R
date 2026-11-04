@@ -144,3 +144,230 @@ plot.p_spike <- function(x, ylim = c(0, 1), tolerance = 1e-2, ...) {
   axis(side = 2)
   title(xlab = "subject", ylab = expression(italic(P)(paste(italic(d), "'")== 0)))
 }
+
+
+#' @method plot treestanfit
+#' @export
+
+plot.treestanfit <- function(
+    x
+    , pars
+    , component = c("mpt", "lm")
+    , type = c("conditional", "bivariate")
+    , at = NULL
+    , theta_at = NULL
+    , residuals = c("partial", "predictive", "none")
+    , conf.int = .95
+    , pt.col = "black"
+    , xlim = NULL
+    , ylim = NULL
+    , xlab = NULL
+    , ylab = NULL
+    , main = NULL
+    , ...
+) {
+
+  if(
+    length(conf.int) != 1L
+    || anyNA(conf.int)
+    || !inherits(conf.int, "numeric")
+  ) {
+    stop(
+      "Argument 'conf.int' must be a length-one numeric."
+    )
+  }
+
+  component <- match.arg(
+    component
+    , several.ok = FALSE
+  )
+
+  type <- match.arg(
+    type
+    , several.ok = FALSE
+  )
+
+  residuals <- match.arg(
+    residuals
+    , several.ok = FALSE
+  )
+
+  if(component == "mpt") {
+    stop(
+      "Plots of the MPT model component are not yet implemented."
+    )
+  }
+
+
+  # Parameter indexing -------------------------------------------------------
+
+  free_parameter_names <- x@model_frame$parameter_names[
+    x@model_frame$free_param_idx
+  ]
+
+  if(missing(pars)) {
+    pars <- free_parameter_names
+  }
+
+  constant_pars <- setdiff(
+    pars
+    , free_parameter_names
+  )
+
+  if(length(constant_pars)) {
+
+    warning(
+      "Ignoring constant parameters: "
+      , paste(constant_pars, collapse = ", ")
+      , call. = FALSE
+    )
+
+    pars <- intersect(
+      pars
+      , free_parameter_names
+    )
+  }
+
+
+  # Plot ---------------------------------------------------------------------
+
+  for(j in seq_along(pars)) {
+
+    p <- pars[[j]]
+
+    prediction <- lm_parameter_prediction(
+      x
+      , parameter = p
+      , at = at
+      , theta_at = theta_at
+      , type = type
+      , residuals = residuals
+      , conf.int = conf.int
+      , theta_range = if(is.null(xlim)) {
+        c(0, 1)
+      } else {
+        xlim
+      }
+    )
+
+    ylim_p <- if(is.null(ylim)) {
+
+      range(
+        prediction$line$lower
+        , prediction$line$upper
+        , prediction$points$y_lower
+        , prediction$points$y_upper
+        , finite = TRUE
+      )
+
+    } else {
+
+      ylim
+    }
+
+    plot.new()
+
+    plot.window(
+      xlim = if(is.null(xlim)) {
+        c(0, 1)
+      } else {
+        xlim
+      }
+      , ylim = ylim_p
+      , ...
+    )
+
+
+    # Participant-level uncertainty -----------------------------------------
+
+    arrows(
+      x0 = prediction$points$theta_lower
+      , x1 = prediction$points$theta_upper
+      , y0 = prediction$points$y
+      , length = .02
+      , code = 3
+      , angle = 90
+      , col = "grey70"
+    )
+
+    if(type == "conditional") {
+
+      arrows(
+        x0 = prediction$points$theta
+        , y0 = prediction$points$y_lower
+        , y1 = prediction$points$y_upper
+        , length = .02
+        , code = 3
+        , angle = 90
+        , col = "grey70"
+      )
+    }
+
+
+    # Regression relationship ------------------------------------------------
+
+    lines(
+      x = prediction$line$theta
+      , y = prediction$line$mean
+    )
+
+    lines(
+      x = prediction$line$theta
+      , y = prediction$line$lower
+      , lty = "dashed"
+    )
+
+    lines(
+      x = prediction$line$theta
+      , y = prediction$line$upper
+      , lty = "dashed"
+    )
+
+
+    # Participant points -----------------------------------------------------
+
+    points(
+      x = prediction$points$theta
+      , y = prediction$points$y
+      , pch = 21
+      , col = pt.col
+      , bg = pt.col
+    )
+
+
+    # Axes and labels --------------------------------------------------------
+
+    axis(side = 1)
+    axis(side = 2)
+
+    xlab_p <- if(is.null(xlab)) {
+      p
+    } else if(length(xlab) > 1L) {
+      xlab[[j]]
+    } else {
+      xlab
+    }
+
+    ylab_p <- if(is.null(ylab)) {
+      deparse(x@lm_formula_frame$formula[[2L]])
+    } else {
+      ylab
+    }
+
+    main_p <- if(is.null(main)) {
+      p
+    } else if(length(main) > 1L) {
+      main[[j]]
+    } else {
+      main
+    }
+
+    title(
+      xlab = xlab_p
+      , ylab = ylab_p
+      , main = main_p
+    )
+  }
+
+  invisible(NULL)
+}
