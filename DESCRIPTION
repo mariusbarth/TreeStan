@@ -12,12 +12,15 @@ BugReports: https://github.com/mariusbarth/TreeStan/issues
 Depends:
   R (>= 3.4.0)
 Imports:
+  graphics,
+  grDevices,
   methods,
   Rcpp (>= 0.12.0),
+  reformulas,
   rstan (>= 2.18.1),
   rstantools (>= 2.0.0),
-  posterior (>= 1.7.0),
-  papaja
+  papaja,
+  posterior (>= 1.7.0)
 Suggests: 
   knitr,
   rmarkdown,
