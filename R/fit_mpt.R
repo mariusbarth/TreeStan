@@ -14,10 +14,30 @@
 #' @param lm_formula Optional formula specifying the continuous-outcome model.
 #' @param chains Integer. Number of Markov chains to run. Default is 4.
 #' @param cores Integer. Number of CPU cores to use for parallel processing. Default is 4.
-#'
-#' @param verbose Logical. If TRUE, print additional information during processing. Default is FALSE.
+#' @param refresh Integer. Number of sampling iterations between progress updates.
+#'   Default is 0, which suppresses sampling progress output.
+#' @param verbose Logical. If `TRUE`, print additional information during
+#'   processing. Defaults to `interactive()`.
+#' @param parameterization Character. Parameterization of the MPT regression.
+#'   With `"marginal_mean"` (the default), the standard-normal cumulative
+#'   distribution function applied to the fixed-effects linear predictor gives
+#'   the population mean process probability after integrating over random
+#'   effects. With `"latent_location"`, the linear predictor is the location of
+#'   the latent normal distribution; its standard-normal cumulative distribution
+#'   function gives the population median process probability, and the population
+#'   mean also depends on random-effect variance.
+#' @param joint_prior Logical. Whether to attenuate random-effect standard
+#'   deviations by `sqrt(4 * m * (1 - m))`, where `m` is the population mean
+#'   process probability. Default is `FALSE`. This reduces heterogeneity near
+#'   probabilities of zero and one while preserving the specified population
+#'   mean. Only applies when `parameterization = "marginal_mean"`; ignored for
+#'   `"latent_location"`.
 #' @param ... Further arguments passed to [rstan::sampling()].
 #'
+#' @returns An S4 object of class `treestanfit`, extending [rstan::stanfit-class],
+#'   containing posterior draws, the model and formula specifications, and the
+#'   data supplied to Stan. Use `summary()` to summarize the fitted model and
+#'   `coef()` to extract posterior draws of model parameters.
 #'
 #' @export
 
@@ -33,7 +53,7 @@ fit_mpt <- function(
   , refresh = 0L
   , verbose = interactive()
   , parameterization = c("marginal_mean", "latent_location")
-  , joint_prior = TRUE
+  , joint_prior = FALSE
   , ...
 ) {
 

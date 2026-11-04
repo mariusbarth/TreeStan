@@ -4,20 +4,89 @@
 \name{TreeStan-package}
 \alias{TreeStan-package}
 \alias{TreeStan}
-\title{The 'TreeStan' package.}
+\title{TreeStan: Hierarchical Multinomial Processing Tree Models Using Stan}
 \description{
-A DESCRIPTION OF THE PACKAGE
+Estimate hierarchical multinomial processing tree (MPT) models using
+Hamiltonian Monte Carlo through \link[rstan:rstan-package]{rstan}. TreeStan
+combines MPT model equations with regression formulas to describe variation
+in process probabilities across experimental conditions and individuals.
+The original latent-trait MPT model is described by Klauer (2010).
 }
-\references{
-Stan Development Team (2020). RStan: the R interface to Stan. R package version 2.19.3. https://mc-stan.org
-}
-\seealso{
-Useful links:
-\itemize{
-  \item \url{https://github.com/mariusbarth/TreeStan}
-  \item Report bugs at \url{https://github.com/mariusbarth/TreeStan/issues}
+\section{Fitting models}{
+
+\code{\link[=fit_mpt]{fit_mpt()}} is the main entry point. Supply an equation file defining the
+MPT branches and a data frame containing either subject-level category
+counts or one response per trial. Setting \code{response} to the name of the
+response column selects the trial-level model.
+
+Use \code{restrictions} to equate parameters or fix them to constants, and
+\code{formula} to specify predictors for the MPT parameters. A single one-sided
+formula applies to all free parameters. A formula list can combine a
+one-sided default with parameter-specific formulas, such as
+\code{list(~ 1, D ~ condition)}. Trial-level models also support random
+intercepts and slopes specified with grouping terms such as \code{(1 | subject)}.
+
+An optional \code{lm_formula} jointly models a continuous outcome. Terms such as
+\code{theta(D)} include an MPT process probability as a predictor while accounting
+for uncertainty in that probability.
 }
 
+\section{Parameterization and interpretation}{
+
+By default, \code{parameterization = "marginal_mean"} defines the regression on
+the probit scale of population mean process probabilities, integrating over
+random effects. The alternative \code{"latent_location"} defines the regression
+on the location of the latent normal distribution; population mean
+probabilities then also depend on random-effect variance.
+
+The optional \code{joint_prior} attenuates latent heterogeneity near probability
+boundaries when using the marginal-mean parameterization. It is disabled
+by default. See \code{\link[=fit_mpt]{fit_mpt()}} for the available arguments and defaults.
+}
+
+\section{Summaries and posterior draws}{
+
+Fitted models have class \code{treestanfit}, extending \link[rstan:stanfit-class]{rstan::stanfit}.
+The \link[=summary,treestanfit-method]{summary method} reports population mean
+probabilities on a reference grid, latent predictors, random-effect
+summaries, regression effects with Bayes factors, and posterior predictive
+checks. Regression coefficients describe effects on the probit predictor
+scale.
+
+The \link[=coef.treestanfit]{coef method} (also available through
+\code{\link[stats:coefficients]{stats::coefficients()}}) extracts posterior draws as \code{\link[posterior:rvar]{posterior::rvar()}}
+objects. These random vectors and arrays support subsetting and draw-wise
+arithmetic. Use \code{\link[posterior:E]{posterior::E()}} for posterior means and
+\code{\link[posterior:draws_of]{posterior::draws_of()}} to access the underlying arrays of draws.
+}
+
+\section{Vignettes}{
+
+\itemize{
+\item \code{vignette("estimating-latent-trait", package = "TreeStan")} introduces
+model fitting, experimental conditions, and continuous outcomes.
+\item \code{vignette("trial-level-model", package = "TreeStan")} describes the
+trial-level model, random effects, priors, and model checks.
+\item \code{vignette("marginal-means-and-effect-scales", package = "TreeStan")}
+explains the parameterizations and contrasts on probability, log-probability,
+logit, and probit scales.
+}
+}
+
+\references{
+Klauer, K. C. (2010). Hierarchical multinomial processing tree models:
+A latent-trait approach. \emph{Psychometrika, 75}, 70--98.
+\doi{10.1007/s11336-009-9141-0}.
+
+Stan Development Team. RStan: the R interface to Stan.
+\url{https://mc-stan.org/rstan/}.
+}
+\seealso{
+\code{\link[=fit_mpt]{fit_mpt()}}, \link[=summary,treestanfit-method]{summary()},
+\link[=coef.treestanfit]{coef()}, \code{\link[posterior:rvar]{posterior::rvar()}}.
+
+Source code: \url{https://github.com/mariusbarth/TreeStan}.
+Report bugs: \url{https://github.com/mariusbarth/TreeStan/issues}.
 }
 \author{
 \strong{Maintainer}: Marius Barth \email{marius.barth@uni-koeln.de} (\href{https://orcid.org/0000-0002-3421-6665}{ORCID})
@@ -29,4 +98,5 @@ Authors:
 }
 
 }
-\keyword{internal}
+\keyword{models}
+\keyword{package}

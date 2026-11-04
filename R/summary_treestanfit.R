@@ -1,4 +1,96 @@
-
+#' Summarize a Fitted Latent-Trait MPT Model
+#'
+#' Produce summaries of posterior distributions, regression effects, and
+#' posterior predictive checks for a model returned by [fit_mpt()]. This is
+#' the [base::summary()] method for objects of class `treestanfit`.
+#'
+#' @inheritParams base::summary object
+#' @param pars Currently unused. The method summarizes a fixed set of model
+#'   quantities.
+#' @param probs Numeric vector of probabilities in `[0, 1]` specifying the
+#'   posterior quantiles to compute. Defaults to `c(0.025, 0.975)`.
+#' @param ... Additional arguments. Currently unused.
+#'
+#' @returns An object of class `summary_treestanfit`, a named list with the
+#'   following components. Components that do not apply are omitted.
+#'   \describe{
+#'     \item{mean}{A data frame of population mean process probabilities for
+#'       each reference-grid row and free MPT parameter.}
+#'     \item{mu}{A data frame of fixed-effects linear predictors on the probit
+#'       scale, evaluated on the same reference grid.}
+#'     \item{sigma}{A data frame of base random-effect standard deviations on
+#'       the latent normal scale, identified by MPT parameter and random-effect
+#'       term. With the joint prior active, effective standard deviations also
+#'       depend on the population mean process probability.}
+#'     \item{rho}{A matrix summarizing random-effect correlations between free
+#'       MPT parameters in subject-level models.}
+#'     \item{model_adequacy}{A list of data frames named `T1`, `T2`, and
+#'       `individual_T1`. Each contains posterior mean observed and replicated
+#'       discrepancies (`observed` and `replicated`), and the posterior
+#'       predictive probability that the replicated discrepancy exceeds the
+#'       observed discrepancy (`p.value`). `T1` checks mean category counts,
+#'       `T2` checks their covariance structure, and `individual_T1` contains
+#'       checks for individual subjects or grouping units.}
+#'     \item{fixed_effects}{A data frame of non-intercept MPT regression
+#'       effects, with columns `term`, `parameter`, `estimate`, `logBF`,
+#'       `BF_10`, and `BF_01`. Estimates are posterior means of the MPT
+#'       regression coefficients `beta` on the probit predictor scale.}
+#'     \item{b_path}{A data frame of continuous-outcome regression effects
+#'       when an `lm_formula` was supplied, with columns `term`, `estimate`,
+#'       `logBF`, `BF_10`, and `BF_01`. Estimates are posterior means of the
+#'       outcome slope coefficients `lm_beta`.}
+#'   }
+#'   The `mean`, `mu`, `sigma`, and `rho` tables contain posterior means,
+#'   Monte Carlo standard errors (`se_mean`), posterior standard deviations
+#'   (`sd`), the requested quantiles, effective sample sizes (`n_eff`), and
+#'   convergence diagnostics (`Rhat`), as computed by
+#'   [RStan's summary method][rstan::summary,stanfit-method].
+#'   The `parameterization` attribute is `"mean_probability"` or
+#'   `"latent_location"`, according to the fitted model.
+#'
+#' @details
+#' The reference grid contains all combinations of factor levels, with numeric
+#' predictors held at their observed means. The `mean` component summarizes
+#' population mean probabilities after integrating over random effects.
+#' The `mu` component summarizes the fixed-effects linear predictor: the probit
+#' of the population mean under `parameterization = "marginal_mean"`, or the
+#' latent normal location under `parameterization = "latent_location"`.
+#'
+#' Bayes factors are computed using the Savage--Dickey density ratio for a
+#' zero-coefficient null hypothesis. `BF_10` compares the unrestricted effect
+#' with the zero effect, `BF_01` is its reciprocal, and `logBF` is the natural
+#' logarithm of `BF_10`.
+#'
+#' With a two-level factor coded `+1` and `-1` (as in [stats::contr.sum()]),
+#' its coefficient is half the difference between the two probit predictors,
+#' in the direction of the `+1` level minus the `-1` level. In models with
+#' interactions, this interpretation applies where the other interacting
+#' predictors are zero.
+#'
+#' The print method displays the outermost requested quantiles and omits
+#' Monte Carlo standard errors. Use `print(x, individual = TRUE)` to display the individual
+#' posterior predictive checks, where `x` is the returned summary.
+#'
+#' @seealso [base::summary()] for the generic, [fit_mpt()] for model fitting,
+#'   [RStan's summary method][rstan::summary,stanfit-method] for the underlying
+#'   posterior summaries,
+#'   and [coef.treestanfit()] for extracting posterior draws as
+#'   [posterior::rvar()] objects.
+#'
+#' @examples
+#' \dontrun{
+#' # Given a fitted model returned by fit_mpt():
+#' s <- summary(fit)
+#' s$mean
+#' s$fixed_effects
+#' s$model_adequacy
+#' print(s, individual = TRUE)
+#'
+#' # Request a central 90% interval and the posterior median:
+#' s <- summary(fit, probs = c(0.05, 0.5, 0.95))
+#' s$mean
+#' }
+#'
 #' @exportMethod summary
 
 setMethod(
@@ -142,19 +234,19 @@ setMethod(
     )
 
     # Fixed effects: a paths -----------------------------------------------------
-    beta <- as.data.frame(object, pars = "beta_raw")
-
-    beta_BF <- savage_dickey(
-      beta
-      , prior_sd = 1
-    )
+    beta <- as.data.frame(object, pars = "beta")
 
     beta_idx <- gsub(
       colnames(beta)
-      , pattern = "beta_raw\\[|\\]"
+      , pattern = "beta\\[|\\]"
       , replacement = ""
     ) |>
       as.integer()
+
+    beta_BF <- savage_dickey(
+      beta
+      , prior_sd = if(trial_level) 1 else object@standata$beta_prior_sd[beta_idx]
+    )
 
     fixed_effects <- list2DF(list(
       term = object@formula_frame$beta_terms[beta_idx]
