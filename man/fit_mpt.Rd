@@ -35,8 +35,9 @@ trial. If \code{NULL}, category counts are expected in separate columns.}
 
 \item{lm_formula}{Optional formula specifying the continuous-outcome model.
 Use \code{theta(D)} for a centered process-probability predictor,
-\code{theta(D, center = FALSE)} for its uncentered value, or \code{delta(D)} for
-the correlated latent-normal deviation of free MPT parameter \code{D}.
+\code{theta(D, center = FALSE)} for its uncentered value, \code{delta(D)} for
+the correlated latent-normal deviation of free MPT parameter \code{D}, or
+\code{mu(D)} for its latent normal location before adding that deviation.
 These terms can be combined with observed predictors and formula
 interactions. Trial-level models also support them in outcome random slopes.}
 
@@ -89,11 +90,24 @@ random-slope contributions. It is not recentered over the observed sample.
 A parameter without trial-level MPT random effects has a zero \code{delta()}
 predictor. Only free MPT parameters can be used in latent predictor terms.
 
-Outcome coefficients for \code{delta()} express effects per unit of latent-normal
-deviation on the standardized outcome scale. For continuous-outcome plots,
+The \code{mu(parameter)} predictor always uses \code{latent_location}, under either
+MPT parameterization. Under \code{"marginal_mean"}, this includes the variance
+adjustment that preserves the specified population mean probability and
+any dependence of that adjustment on \code{joint_prior}. Under \code{"latent_location"},
+it is the fixed-effects linear predictor. Thus, apart from the numerical
+boundary adjustment, \code{theta(D, center = FALSE) = pnorm(mu(D) + delta(D))}.
+The \code{mu()} term is not empirically centered. Its value under \code{"marginal_mean"}
+differs from \code{summary(fit)$mu}, which reports the unadjusted reference-grid
+fixed-effects predictor. For example, \code{lm_formula = y ~ mu(D) + delta(D)}
+includes the latent location and individual deviation as separate predictors.
+
+Outcome coefficients for \code{mu()} and \code{delta()} express effects per unit on
+their latent-normal scale, with the outcome standardized. For continuous-outcome plots,
 use \code{plot(fit, component = "lm", pars = "D", predictor = "delta")}.
 Conditional plots hold other latent deviations at zero unless specified in
 \code{delta_at}, and hold probability predictors at their draw-wise means unless
 specified in \code{theta_at}. Each plot varies its selected predictor while
-holding the other latent predictors fixed.
+holding the other latent predictors fixed. Use \code{predictor = "mu"} to plot
+latent locations. Other latent locations are held at their draw-wise means
+unless specified in \code{mu_at}.
 }

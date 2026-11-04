@@ -66,6 +66,7 @@ data {
   array[n_lm_beta, n_free_params] int<lower=0> theta_centered_lm;
   array[n_lm_beta, n_free_params] int<lower=0> theta_raw_lm;
   array[n_lm_beta, n_free_params] int<lower=0> delta_lm;
+  array[n_lm_beta, n_free_params] int<lower=0> mu_lm;
   vector<lower=0>[n_lm_beta] lm_beta_prior_sd;
 
   // Outcome random effects
@@ -76,6 +77,7 @@ data {
   array[n_lm_re, n_free_params] int<lower=0> theta_centered_lm_re;
   array[n_lm_re, n_free_params] int<lower=0> theta_raw_lm_re;
   array[n_lm_re, n_free_params] int<lower=0> delta_lm_re;
+  array[n_lm_re, n_free_params] int<lower=0> mu_lm_re;
 
   // Options
   int<lower=0, upper=1> do_lm;
@@ -180,6 +182,7 @@ transformed parameters {
 
   matrix<lower=0, upper=1>[n_trials, n_params] theta;
   matrix[n_trials, n_free_params] delta;
+  matrix[n_trials, n_free_params] latent_location;
 
   vector[n_lm_alpha] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
 
@@ -304,6 +307,7 @@ transformed parameters {
 
     // Save the effective latent deviations used by the MPT and outcome model.
     delta = random_effect;
+    latent_location = linear_predictor;
 
     // Trial-specific MPT parameters ----
 
@@ -324,8 +328,8 @@ transformed parameters {
 
         theta[:, p] =
           Phi(
-            linear_predictor[:, q]
-            + random_effect[:, q]
+            latent_location[:, q]
+            + delta[:, q]
           )
           * theta_shrink
           + theta_low;
@@ -417,6 +421,11 @@ transformed parameters {
               x_k .*= random_effect[:, q];
             }
           }
+          if (mu_lm[k, q] > 0) {
+            for (j in 1:mu_lm[k, q]) {
+              x_k .*= latent_location[:, q];
+            }
+          }
         }
 
         lm_predictor +=
@@ -457,6 +466,11 @@ transformed parameters {
             if (delta_lm_re[k, q] > 0) {
               for (j in 1:delta_lm_re[k, q]) {
                 z_k .*= random_effect[:, q];
+              }
+            }
+            if (mu_lm_re[k, q] > 0) {
+              for (j in 1:mu_lm_re[k, q]) {
+                z_k .*= latent_location[:, q];
               }
             }
           }

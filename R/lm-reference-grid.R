@@ -228,8 +228,9 @@ lm_parameter_prediction <- function(
     , conf.int = .95
     , theta_range = NULL
     , n = 100L
-    , predictor = c("theta", "delta")
+    , predictor = c("theta", "delta", "mu")
     , delta_at = NULL
+    , mu_at = NULL
 ) {
 
   latent_predictor <- match.arg(predictor)
@@ -300,6 +301,20 @@ lm_parameter_prediction <- function(
   if(latent_predictor == "delta" && parameter %in% names(delta_at)) {
     stop("'delta_at' must not fix the focal parameter.", call. = FALSE)
   }
+  if(is.null(mu_at)) mu_at <- list()
+  if(
+    length(mu_at)
+    && (
+      is.null(names(mu_at))
+      || any(!names(mu_at) %in% free_parameter_names)
+      || !all(vapply(mu_at, function(z) is.numeric(z) && length(z) == 1L && is.finite(z), logical(1L)))
+    )
+  ) {
+    stop("'mu_at' must be a named list of finite numeric values for free MPT parameters.", call. = FALSE)
+  }
+  if(latent_predictor == "mu" && parameter %in% names(mu_at)) {
+    stop("'mu_at' must not fix the focal parameter.", call. = FALSE)
+  }
 
   if(
     length(theta_at)
@@ -317,9 +332,11 @@ lm_parameter_prediction <- function(
 
   # Posterior draws ----------------------------------------------------------
 
+  need_mu <- latent_predictor == "mu" || any(x@lm_formula_frame$mu_lm > 0L)
   pars <- c(
     "theta"
     , if(latent_predictor == "delta") "delta"
+    , if(need_mu) "latent_location"
     , if(type == "conditional" && x@standata$n_lm_alpha) {
       "lm_alpha"
     }
@@ -368,6 +385,17 @@ lm_parameter_prediction <- function(
       theta_mean[, j] <- matrix(theta_free[, , j], nrow = n_draws) %*% weights
     }
   }
+  mu_mean <- matrix(0, nrow = n_draws, ncol = n_free_params)
+  if(need_mu) {
+    observation_weights <- if(inherits(x@formula_frame, "compiled_trial_formula")) {
+      weights
+    } else {
+      rep(1 / n_subjs, n_subjs)
+    }
+    for(j in seq_len(n_free_params)) {
+      mu_mean[, j] <- matrix(draws$latent_location[, , j], nrow = n_draws) %*% observation_weights
+    }
+  }
 
   theta_focal <- matrix(
     theta_free[
@@ -380,11 +408,13 @@ lm_parameter_prediction <- function(
   )
   focal_draws <- if(latent_predictor == "delta") {
     matrix(draws$delta[, , q], nrow = n_draws, ncol = n_subjs)
+  } else if(latent_predictor == "mu") {
+    matrix(draws$latent_location[, , q], nrow = n_draws, ncol = n_subjs)
   } else {
     theta_focal
   }
   if(is.null(theta_range)) {
-    theta_range <- if(latent_predictor == "delta") {
+    theta_range <- if(latent_predictor != "theta") {
       as.numeric(stats::quantile(focal_draws, c(.025, .975)))
     } else {
       c(0, 1)
@@ -506,6 +536,8 @@ lm_parameter_prediction <- function(
   n_lm_beta <- x@standata$n_lm_beta
   delta_map <- x@lm_formula_frame$delta_lm
   if(is.null(delta_map)) delta_map <- matrix(0L, n_lm_beta, n_free_params)
+  mu_map <- x@lm_formula_frame$mu_lm
+  if(is.null(mu_map)) mu_map <- matrix(0L, n_lm_beta, n_free_params)
 
   lm_alpha <- if(n_lm_alpha) {
     matrix(
@@ -622,6 +654,17 @@ lm_parameter_prediction <- function(
           }
           multiplier <- multiplier * delta_value^exponent
         }
+        exponent <- mu_map[k, j]
+        if(exponent > 0L) {
+          mu_value <- if(latent_predictor == "mu" && j == q) {
+            rep(theta_value, n_draws)
+          } else if(free_parameter_names[[j]] %in% names(mu_at)) {
+            rep(mu_at[[free_parameter_names[[j]]]], n_draws)
+          } else {
+            mu_mean[, j]
+          }
+          multiplier <- multiplier * mu_value^exponent
+        }
       }
 
       predictor <-
@@ -723,6 +766,17 @@ lm_parameter_prediction <- function(
           0
         }
         multiplier <- multiplier * delta_value^exponent
+      }
+      exponent <- mu_map[k, j]
+      if(exponent > 0L) {
+        mu_value <- if(latent_predictor == "mu" && j == q) {
+          focal_draws
+        } else if(free_parameter_names[[j]] %in% names(mu_at)) {
+          mu_at[[free_parameter_names[[j]]]]
+        } else {
+          matrix(mu_mean[, j], nrow = n_draws, ncol = n_subjs)
+        }
+        multiplier <- multiplier * mu_value^exponent
       }
     }
 

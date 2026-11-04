@@ -119,6 +119,8 @@ coef(all_conditions, pars = "theta")
 
 ## Predicting a continuous outcome
 
+In this example, we predict the continuous outcome with subject-level process probabilities $\theta$.
+
 ```{r}
 # We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
@@ -148,6 +150,10 @@ plot(
 # TreeStan:::mediation_bayes_factors(all_conditions, term = "ExpCond1")
 ```
 
+In the following example, we use probit-space predictors:
+$\mu$ for condition means and $\delta$ for subject-specific deviations from the condition means.
+Note that $\delta$ represents deviations from the model-implied condition means on the probit scale, analogous to group-mean centering.
+Including $\mu$ alongside $\delta$ allows separate associations of the condition means and the subject-specific deviations with the outcome.
 
 ```{r}
 # We use sum-to-zero contrasts (i.e., effects coding)
@@ -164,7 +170,7 @@ continuous_outcome_model <- fit_mpt(
     , g = c("g", "a")
   )
   , formula    = ~ ExpCond
-  , lm_formula = dv ~ 0 + ExpCond + delta(D) + delta(d)
+  , lm_formula = dv ~ 0 + mu(D) + delta(D) + delta(d)
 )
 summary(continuous_outcome_model)
 ```
@@ -174,7 +180,7 @@ plot(
   continuous_outcome_model
   , component = "lm"
   , pars = "d"
-  , predictor = "theta"
+  , predictor = "delta"
 )
 # TreeStan:::mediation_bayes_factors(all_conditions, term = "ExpCond1")
 ```

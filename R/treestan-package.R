@@ -24,6 +24,9 @@
 #' `theta(D)` include an MPT process probability as a predictor while accounting
 #' for uncertainty in that probability. Use `delta(D)` instead to predict the
 #' outcome from the correlated latent-normal deviation of that MPT parameter.
+#' The `mu(D)` term uses its latent normal location, including the variance
+#' adjustment under the marginal-mean parameterization. The uncentered process
+#' probability is approximately `pnorm(mu(D) + delta(D))`.
 #'
 #' @section Parameterization and interpretation:
 #' By default, `parameterization = "marginal_mean"` defines the regression on

@@ -13,8 +13,9 @@
 #' @param formula An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).
 #' @param lm_formula Optional formula specifying the continuous-outcome model.
 #'   Use `theta(D)` for a centered process-probability predictor,
-#'   `theta(D, center = FALSE)` for its uncentered value, or `delta(D)` for
-#'   the correlated latent-normal deviation of free MPT parameter `D`.
+#'   `theta(D, center = FALSE)` for its uncentered value, `delta(D)` for
+#'   the correlated latent-normal deviation of free MPT parameter `D`, or
+#'   `mu(D)` for its latent normal location before adding that deviation.
 #'   These terms can be combined with observed predictors and formula
 #'   interactions. Trial-level models also support them in outcome random slopes.
 #' @param chains Integer. Number of Markov chains to run. Default is 4.
@@ -54,13 +55,26 @@
 #' A parameter without trial-level MPT random effects has a zero `delta()`
 #' predictor. Only free MPT parameters can be used in latent predictor terms.
 #'
-#' Outcome coefficients for `delta()` express effects per unit of latent-normal
-#' deviation on the standardized outcome scale. For continuous-outcome plots,
+#' The `mu(parameter)` predictor always uses `latent_location`, under either
+#' MPT parameterization. Under `"marginal_mean"`, this includes the variance
+#' adjustment that preserves the specified population mean probability and
+#' any dependence of that adjustment on `joint_prior`. Under `"latent_location"`,
+#' it is the fixed-effects linear predictor. Thus, apart from the numerical
+#' boundary adjustment, `theta(D, center = FALSE) = pnorm(mu(D) + delta(D))`.
+#' The `mu()` term is not empirically centered. Its value under `"marginal_mean"`
+#' differs from `summary(fit)$mu`, which reports the unadjusted reference-grid
+#' fixed-effects predictor. For example, `lm_formula = y ~ mu(D) + delta(D)`
+#' includes the latent location and individual deviation as separate predictors.
+#'
+#' Outcome coefficients for `mu()` and `delta()` express effects per unit on
+#' their latent-normal scale, with the outcome standardized. For continuous-outcome plots,
 #' use `plot(fit, component = "lm", pars = "D", predictor = "delta")`.
 #' Conditional plots hold other latent deviations at zero unless specified in
 #' `delta_at`, and hold probability predictors at their draw-wise means unless
 #' specified in `theta_at`. Each plot varies its selected predictor while
-#' holding the other latent predictors fixed.
+#' holding the other latent predictors fixed. Use `predictor = "mu"` to plot
+#' latent locations. Other latent locations are held at their draw-wise means
+#' unless specified in `mu_at`.
 #'
 #' @export
 
@@ -216,7 +230,7 @@ fit_mpt <- function(
       , "t1_individual_rep", "t1_individual_observed"
       , "beta"
       , "lm_beta"
-      , if(do_lm) c("theta", "delta", "lm_alpha", "lm_y_predicted", "lm_y_rep")
+      , if(do_lm) c("theta", "delta", "latent_location", "lm_alpha", "lm_y_predicted", "lm_y_rep")
       # for coef()
       # , "theta"# , "delta", "mean_probability"
     )

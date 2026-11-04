@@ -30,6 +30,9 @@ An optional \code{lm_formula} jointly models a continuous outcome. Terms such as
 \code{theta(D)} include an MPT process probability as a predictor while accounting
 for uncertainty in that probability. Use \code{delta(D)} instead to predict the
 outcome from the correlated latent-normal deviation of that MPT parameter.
+The \code{mu(D)} term uses its latent normal location, including the variance
+adjustment under the marginal-mean parameterization. The uncentered process
+probability is approximately \code{pnorm(mu(D) + delta(D))}.
 }
 
 \section{Parameterization and interpretation}{

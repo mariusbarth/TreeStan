@@ -54,6 +54,7 @@ data {
   array[n_lm_beta, n_free_params] int<lower=0> theta_centered_lm;
   array[n_lm_beta, n_free_params] int<lower=0> theta_raw_lm;
   array[n_lm_beta, n_free_params] int<lower=0> delta_lm;
+  array[n_lm_beta, n_free_params] int<lower=0> mu_lm;
 
   real<lower=0> lm_beta_prior_sd;
   vector<lower=0>[n_beta] beta_prior_sd;
@@ -323,6 +324,11 @@ model {
               x_k .*= delta[:, q];
             }
           }
+          if (mu_lm[k, q] > 0) {
+            for (j in 1:mu_lm[k, q]) {
+              x_k .*= latent_location[:, q];
+            }
+          }
         }
 
         lm_predictor += x_k * lm_beta[k];
@@ -431,6 +437,11 @@ generated quantities {
           if (delta_lm[k, q] > 0) {
             for (j in 1:delta_lm[k, q]) {
               x_k .*= delta[:, q];
+            }
+          }
+          if (mu_lm[k, q] > 0) {
+            for (j in 1:mu_lm[k, q]) {
+              x_k .*= latent_location[:, q];
             }
           }
         }

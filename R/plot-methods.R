@@ -164,8 +164,9 @@ plot.treestanfit <- function(
     , xlab = NULL
     , ylab = NULL
     , main = NULL
-    , predictor = c("theta", "delta")
+    , predictor = c("theta", "delta", "mu")
     , delta_at = NULL
+    , mu_at = NULL
     , ...
 ) {
 
@@ -245,6 +246,7 @@ plot.treestanfit <- function(
       , theta_at = theta_at
       , predictor = predictor
       , delta_at = delta_at
+      , mu_at = mu_at
       , type = type
       , residuals = residuals
       , conf.int = conf.int
@@ -346,7 +348,7 @@ plot.treestanfit <- function(
     axis(side = 2)
 
     xlab_p <- if(is.null(xlab)) {
-      if(predictor == "delta") paste0("delta(", p, ")") else p
+      if(predictor == "theta") p else paste0(predictor, "(", p, ")")
     } else if(length(xlab) > 1L) {
       xlab[[j]]
     } else {
