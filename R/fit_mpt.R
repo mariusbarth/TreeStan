@@ -225,7 +225,7 @@ fit_mpt <- function(
     c(
       # For summary() method
       "reference_mean_probability", "reference_predictor", "re_sigma"
-      # , "rho_lower"
+      , "rho_lower"
       , "t1_observed", "t1_rep", "t2_observed", "t2_rep"
       , "t1_individual_rep", "t1_individual_observed"
       , "beta"
