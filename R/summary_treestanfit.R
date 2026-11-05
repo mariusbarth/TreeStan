@@ -38,6 +38,10 @@
 #'       effects, with columns `term`, `parameter`, `estimate`, `logBF`,
 #'       `BF_10`, and `BF_01`. Estimates are posterior means of the MPT
 #'       regression coefficients `beta` on the probit predictor scale.}
+#'     \item{lm_alpha}{A data frame of continuous-outcome intercept and
+#'       observed-predictor effects when an `lm_formula` was supplied, with
+#'       columns `term`, `estimate`, `logBF`, `BF_10`, and `BF_01`. Estimates
+#'       are posterior means of `lm_alpha` on the standardized-outcome scale.}
 #'     \item{b_path}{A data frame of continuous-outcome regression effects
 #'       when an `lm_formula` was supplied, with columns `term`, `estimate`,
 #'       `logBF`, `BF_10`, and `BF_01`. Estimates are posterior means of the
@@ -86,6 +90,7 @@
 #' s <- summary(fit)
 #' s$mean
 #' s$fixed_effects
+#' s$lm_alpha
 #' s$model_adequacy
 #' print(s, individual = TRUE)
 #'
@@ -261,11 +266,41 @@ setMethod(
       subset(term != "(Intercept)")
 
 
+    # Outcome effects: observed predictors -------------------------------------
+
+    lm_alpha <- NULL
+
+    if(object@standata$do_lm && object@standata$n_lm_alpha > 0L) {
+
+      lm_alpha_draws <- as.data.frame(object, pars = "lm_alpha")
+
+      lm_alpha_index <- gsub(
+        colnames(lm_alpha_draws)
+        , pattern = "lm_alpha\\[|\\]"
+        , replacement = ""
+      ) |>
+        as.integer()
+
+      lm_alpha_BF <- savage_dickey(
+        lm_alpha_draws
+        , prior_sd = object@standata$lm_alpha_scale[lm_alpha_index]
+      )
+
+      lm_alpha <- list2DF(list(
+        term = object@lm_formula_frame$lm_alpha_names[lm_alpha_index]
+        , estimate = colMeans(lm_alpha_draws)
+        , logBF = lm_alpha_BF$logBF
+        , BF_10 = lm_alpha_BF$BF_10
+        , BF_01 = lm_alpha_BF$BF_01
+      ))
+    }
+
+
     # Outcome effects: b paths --------------------------------------------------
 
     b_path <- NULL
 
-    if(object@standata$do_lm) {
+    if(object@standata$do_lm && object@standata$n_lm_beta > 0L) {
 
       lm_beta <- as.data.frame(
         object
@@ -304,6 +339,7 @@ setMethod(
       , "rho" = rho
       , model_adequacy = adequacy
       , fixed_effects = fixed_effects
+      , lm_alpha = lm_alpha
       , b_path = b_path
     ) |>
       Filter(f = Negate(is.null)) |>

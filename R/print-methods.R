@@ -81,6 +81,7 @@ print.summary_treestanfit <- function(x, digits = 3L, individual = FALSE, ...) {
     , sigma = "Random-effect standard deviations \u03C3"
     , rho = "Random-effect correlations \u03C1"
     , fixed_effects = "MPT regression coefficients \u03B2"
+    , lm_alpha = "Outcome intercept and observed-predictor coefficients"
     , b_path = "Outcome regression coefficients"
   )
 
