@@ -567,6 +567,23 @@ model {
 
 
 generated quantities {
+  // Lower triangle of the MPT random-effect correlation matrix ----
+  vector[n_re * (n_re - 1) / 2] rho_lower;
+
+  if (n_re > 1) {
+    matrix[n_re, n_re] Omega =
+      multiply_lower_tri_self_transpose(L_re);
+    int k = 1;
+
+    for (j in 1:(n_re - 1)) {
+      for (i in (j + 1):n_re) {
+        rho_lower[k] = Omega[i, j];
+        k += 1;
+      }
+    }
+  }
+
+
   // Reference-grid MPT predictions ----
 
   matrix[n_reference, n_free_params] reference_predictor =

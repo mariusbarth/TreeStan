@@ -22,8 +22,11 @@
 #'       the latent normal scale, identified by MPT parameter and random-effect
 #'       term. With the joint prior active, effective standard deviations also
 #'       depend on the population mean process probability.}
-#'     \item{rho}{A matrix summarizing random-effect correlations between free
-#'       MPT parameters in subject-level models.}
+#'     \item{rho}{A matrix summarizing MPT random-effect correlations. In
+#'       subject-level models, rows identify pairs of free MPT parameters.
+#'       In trial-level models, rows identify pairs of random-effect
+#'       coefficients by MPT parameter and term. Omitted when fewer than two
+#'       random-effect coefficients are present.}
 #'     \item{model_adequacy}{A list of data frames named `T1`, `T2`, and
 #'       `individual_T1`. Each contains posterior mean observed and replicated
 #'       discrepancies (`observed` and `replicated`), and the posterior
@@ -103,8 +106,6 @@ setMethod(
 
     parameter_names <- names(object@parameter_index)
     free_parameter_names <- parameter_names[object@standata$is_constant == 0L]
-    pnames_matrix <- outer(free_parameter_names, free_parameter_names, FUN = paste, sep = ",")
-    pnames <- pnames_matrix[lower.tri(pnames_matrix)]
 
 
     means_summary <- as.data.frame(
@@ -190,13 +191,12 @@ setMethod(
     }
     rownames(sigma) <- NULL
 
-    # Variances/Covariances ----
-    # Sigma <- callNextMethod(object, pars = "Sigma")$summary
-    # rownames(Sigma) <- paste0("[", pnames_matrix, "]")
-
     # Correlations ----
     rho <- NULL
-    if(!trial_level) {
+    re_names <- if(trial_level) object@formula_frame$re_names else free_parameter_names
+    if(length(re_names) > 1L) {
+      pnames_matrix <- outer(re_names, re_names, FUN = paste, sep = ",")
+      pnames <- pnames_matrix[lower.tri(pnames_matrix)]
       rho <- callNextMethod(
         object
         , pars = "rho_lower"
