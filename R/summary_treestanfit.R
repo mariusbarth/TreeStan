@@ -33,7 +33,11 @@
 #'       predictive probability that the replicated discrepancy exceeds the
 #'       observed discrepancy (`p.value`). `T1` checks mean category counts,
 #'       `T2` checks their covariance structure, and `individual_T1` contains
-#'       checks for individual subjects or grouping units.}
+#'       checks for individual subjects or grouping units. Additional tables
+#'       `w`, `d_cov`, `d_cov_diag`, and `d_cov_offdiag` contain observed and
+#'       replicated draw medians and the requested `probs` quantiles. Unavailable
+#'       draws are omitted; all-unavailable quantities and older fits without
+#'       saved effect sizes return `NA` summaries.}
 #'     \item{fixed_effects}{A data frame of non-intercept MPT regression
 #'       effects, with columns `term`, `parameter`, `estimate`, `logBF`,
 #'       `BF_10`, and `BF_01`. Estimates are posterior means of the MPT
@@ -56,6 +60,22 @@
 #'   `"latent_location"`, according to the fitted model.
 #'
 #' @details
+#' Cohen's `w` is the square root of the pooled Pearson discrepancy divided
+#' by the total number of responses, reusing T1's denominator floor.
+#' `d_cov` is the RMS covariance residual standardized by the product of
+#' expected standard deviations before squaring. It uses each upper-triangle
+#' entry once, including cross-tree pairs. `d_cov_diag` uses only variances;
+#' `d_cov_offdiag` uses only covariances. Expected nonpositive variances are
+#' excluded. Covariance summaries require at least two participants or grouping
+#' units; `w` requires a positive total response count. All require predictions.
+#'
+#' Observed effect sizes are descriptive discrepancies. Their draw quantiles
+#' describe variation over fitted draws. Replicated values use the existing PPC
+#' replicate and provide the model's sampling baseline at the observed design.
+#' No automatic fit cutoffs are applied. The covariance measure is a
+#' model-standardized adaptation of RMS residuals, not a correlation difference
+#' unless observed and expected marginal variances agree.
+#'
 #' The reference grid contains all combinations of factor levels, with numeric
 #' predictors held at their observed means. The `mean` component summarizes
 #' population mean probabilities after integrating over random effects.
@@ -237,6 +257,8 @@ setMethod(
         , p.value    = colMeans(individual_t$t1_individual_observed < individual_t$t1_individual_rep)
       ))
     )
+
+    adequacy <- c(adequacy, summarize_count_effect_sizes(object, probs = probs))
 
     # Fixed effects: a paths -----------------------------------------------------
     beta <- as.data.frame(object, pars = "beta")

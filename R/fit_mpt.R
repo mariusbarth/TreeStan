@@ -228,6 +228,7 @@ fit_mpt <- function(
       , "rho_lower"
       , "t1_observed", "t1_rep", "t2_observed", "t2_rep"
       , "t1_individual_rep", "t1_individual_observed"
+      , count_effect_size_pars()
       , "beta"
       , "lm_beta"
       , if(do_lm) c("theta", "delta", "latent_location", "lm_alpha", "lm_y_predicted", "lm_y_rep")

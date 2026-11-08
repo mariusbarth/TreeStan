@@ -34,7 +34,7 @@ print.summary_treestanfit <- function(x, digits = 3L, individual = FALSE, ...) {
 
     posterior_columns <- intersect(
       names(table)
-      , c("mean", "sd", "estimate", "logBF", "Rhat")
+      , c("mean", "median", "sd", "estimate", "logBF", "Rhat")
     )
     posterior_columns <- union(
       posterior_columns
@@ -96,6 +96,12 @@ print.summary_treestanfit <- function(x, digits = 3L, individual = FALSE, ...) {
       overall <- do.call(rbind, overall)
       print_table(overall, "Posterior predictive checks", row_names = TRUE)
       # cat("p.value = Pr(T_rep > T_observed | data)\n")
+    }
+
+    effects <- Filter(Negate(is.null), adequacy[c("w", "d_cov", "d_cov_diag", "d_cov_offdiag")])
+    if (length(effects)) {
+      print_table(do.call(rbind, effects),
+                  "Descriptive effect sizes and replicated sampling baseline", row_names = TRUE)
     }
 
     if (individual) {

@@ -1,5 +1,9 @@
 // Trial-Level Latent-Trait MPT Model with Continuous Outcome -----------------
 
+functions {
+  #include include/count_discrepancies.stan
+}
+
 data {
   int<lower=1> n_trials;
   int<lower=1> n_groups;
@@ -698,6 +702,16 @@ generated quantities {
   real<lower=0> t2_observed = 0;
   real<lower=0> t2_rep = 0;
 
+  // Negative sentinels remain when predictions or a discrepancy are unavailable.
+  real w_observed = -1;
+  real w_rep = -1;
+  real d_cov_observed = -1;
+  real d_cov_rep = -1;
+  real d_cov_diag_observed = -1;
+  real d_cov_diag_rep = -1;
+  real d_cov_offdiag_observed = -1;
+  real d_cov_offdiag_rep = -1;
+
   vector<lower=0>[n_groups] t1_individual_observed = rep_vector(0.0, n_groups);
 
   vector<lower=0>[n_groups] t1_individual_rep = rep_vector(0.0, n_groups);
@@ -850,6 +864,9 @@ generated quantities {
 
       // T2 ----
 
+      w_observed = count_cohen_w(t1_observed, n_groups, sum(observed_counts));
+      w_rep = count_cohen_w(t1_rep, n_groups, sum(observed_counts));
+
       if (n_groups > 1) {
         matrix[n_groups, n_cats] centered_expected =
           expected_counts
@@ -921,6 +938,21 @@ generated quantities {
           )
           .* covariance_weights
         );
+
+        {
+          vector[3] rms_observed = count_covariance_rms(
+            covariance_observed, covariance_expected, inverse_sd_expected
+          );
+          vector[3] rms_rep = count_covariance_rms(
+            covariance_rep, covariance_expected, inverse_sd_expected
+          );
+          d_cov_observed = rms_observed[1];
+          d_cov_diag_observed = rms_observed[2];
+          d_cov_offdiag_observed = rms_observed[3];
+          d_cov_rep = rms_rep[1];
+          d_cov_diag_rep = rms_rep[2];
+          d_cov_offdiag_rep = rms_rep[3];
+        }
       }
     }
   }
