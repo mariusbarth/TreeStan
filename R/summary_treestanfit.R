@@ -39,9 +39,10 @@
 #'       draws are omitted; all-unavailable quantities and older fits without
 #'       saved effect sizes return `NA` summaries.}
 #'     \item{fixed_effects}{A data frame of non-intercept MPT regression
-#'       effects, with columns `term`, `parameter`, `estimate`, `logBF`,
-#'       `BF_10`, and `BF_01`. Estimates are posterior means of the MPT
-#'       regression coefficients `beta` on the probit predictor scale.}
+#'       effects, with columns `term`, `parameter`, `mean`, the requested
+#'       `probs` quantiles, `logBF`, `BF10`, and `BF_01`. Means and quantiles
+#'       summarize the MPT regression coefficients `beta` on the probit
+#'       predictor scale.}
 #'     \item{lm_alpha}{A data frame of continuous-outcome intercept and
 #'       observed-predictor effects when an `lm_formula` was supplied, with
 #'       columns `term`, `estimate`, `logBF`, `BF_10`, and `BF_01`. Estimates
@@ -84,9 +85,9 @@
 #' latent normal location under `parameterization = "latent_location"`.
 #'
 #' Bayes factors are computed using the Savage--Dickey density ratio for a
-#' zero-coefficient null hypothesis. `BF_10` compares the unrestricted effect
-#' with the zero effect, `BF_01` is its reciprocal, and `logBF` is the natural
-#' logarithm of `BF_10`.
+#' zero-coefficient null hypothesis. `BF10` (`BF_10` in the outcome tables)
+#' compares the unrestricted effect with the zero effect, `BF_01` is its
+#' reciprocal, and `logBF` is the natural logarithm of this Bayes factor.
 #'
 #' With a two-level factor coded `+1` and `-1` (as in [stats::contr.sum()]),
 #' its coefficient is half the difference between the two probit predictors,
@@ -275,17 +276,26 @@ setMethod(
       , prior_sd = if(trial_level) 1 else object@standata$beta_prior_sd[beta_idx]
     )
 
-    fixed_effects <- list2DF(list(
-      term = object@formula_frame$beta_terms[beta_idx]
-      , parameter = free_parameter_names[
-        object@formula_frame$beta_param[beta_idx]
+    beta_summary <- as.data.frame(
+      callNextMethod(object, pars = "beta", probs = probs)$summary
+      , check.names = FALSE
+    )
+
+    fixed_effects <- cbind(
+      list2DF(list(
+        term = object@formula_frame$beta_terms[beta_idx]
+      ))
+      , beta_summary[
+        , c("mean", grep("%$", names(beta_summary), value = TRUE))
+        , drop = FALSE
       ]
-      , estimate = colMeans(beta)
-      , logBF    = beta_BF$logBF
-      , BF_10    = beta_BF$BF_10
-      , BF_01    = beta_BF$BF_01
-    )) |>
+      , logBF = beta_BF$logBF
+      , BF10 = beta_BF$BF_10
+      , BF_01 = beta_BF$BF_01
+    ) |>
       subset(term != "(Intercept)")
+    rownames(fixed_effects) <- NULL
+
 
 
     # Outcome effects: observed predictors -------------------------------------

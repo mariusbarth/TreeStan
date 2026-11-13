@@ -1,6 +1,3 @@
-# At the end of summary(), extend the existing return pipeline with:
-#   |> structure(class = c("summary_treestanfit", "list"))
-#
 # This print() method is AI-derived from HMMTreeC and can be overwritten without
 # any bad feelings.
 
@@ -20,15 +17,20 @@ print.summary_treestanfit <- function(x, digits = 3L, individual = FALSE, ...) {
     if (is.null(table) || NROW(table) == 0L) return(invisible(NULL))
     table <- as.data.frame(table, optional = TRUE)
 
+    quantiles <- grep("^[0-9]+([.][0-9]+)?%$", names(table), value = TRUE)
+    quantiles <- quantiles[order(as.numeric(sub("%$", "", quantiles)))]
+    limits <- unique(c(head(quantiles, 1L), tail(quantiles, 1L)))
+
     if (all(c("mean", "sd", "n_eff", "Rhat") %in% names(table))) {
-      quantiles <- grep("^[0-9]+([.][0-9]+)?%$", names(table), value = TRUE)
-      quantiles <- quantiles[order(as.numeric(sub("%$", "", quantiles)))]
-      limits <- unique(c(head(quantiles, 1L), tail(quantiles, 1L)))
       labels <- setdiff(
         names(table), c("mean", "se_mean", "sd", quantiles, "n_eff", "Rhat")
       )
       table <- table[
         , c(labels, "mean", "sd", limits, "n_eff", "Rhat"), drop = FALSE
+      ]
+    } else if ("mean" %in% names(table)) {
+      table <- table[
+        , !names(table) %in% setdiff(quantiles, limits), drop = FALSE
       ]
     }
 
@@ -58,7 +60,7 @@ print.summary_treestanfit <- function(x, digits = 3L, individual = FALSE, ...) {
         , open.interval = c(.001, .999)
       )
 
-    bf_columns <- intersect(names(table), c("BF_10", "BF_01"))
+    bf_columns <- intersect(names(table), c("BF10", "BF_10", "BF_01"))
     table[bf_columns] <- lapply(
       table[bf_columns], fmt, format = "g", digits = digits
     )
@@ -81,6 +83,7 @@ print.summary_treestanfit <- function(x, digits = 3L, individual = FALSE, ...) {
     , sigma = "Random-effect standard deviations \u03C3"
     , rho = "Random-effect correlations \u03C1"
     , fixed_effects = "MPT regression coefficients \u03B2"
+    , fixed_effects_posterior = "MPT coefficient posterior probabilities (p_gt_zero = Pr(beta > 0), p_lt_zero = Pr(beta < 0))"
     , lm_alpha = "Outcome intercept and observed-predictor coefficients"
     , b_path = "Outcome regression coefficients"
   )
