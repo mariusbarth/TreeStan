@@ -8,7 +8,7 @@
 
 apa_print.treestanfit <- function(
     x
-    , pars = c("mean", "adequacy")
+    , pars = c("mean", "model_adequacy")
     , wide = FALSE
     , conf.int = .95
     , digits = 3L
@@ -46,7 +46,7 @@ apa_print.treestanfit <- function(
   est_label <- switch(
     pars
     , "mean" = "$\\hat{E}(\\theta)$"
-    , "posterior_differences" = "$\Delta \mu$"
+    , "posterior_differences" = "$\\Delta \\mu$"
   )
 
   tinylabels::variable_labels(z) <- list(
