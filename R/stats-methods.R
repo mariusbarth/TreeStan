@@ -54,7 +54,7 @@
 
 coef.treestanfit <- function(
     object
-    , pars = c("theta", "delta", "delta_raw", "beta")
+    , pars = c("theta", "delta", "delta_raw", "beta", "sigma")
     , ...
   ) {
 
@@ -88,6 +88,9 @@ coef.treestanfit <- function(
       , parameter = names(object@parameter_index)[free_param_idx]
     )
     , "beta" = list(
+      term = object@formula_frame$term_names
+    )
+    , "sigma" = list(
       term = object@formula_frame$term_names
     )
   )
