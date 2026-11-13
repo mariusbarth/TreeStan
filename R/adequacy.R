@@ -1,24 +1,29 @@
 #' Graphical Posterior Predictive Checks of Category Counts
 #'
-#' Compare observed category-count standard deviations and correlations with
+#' Compare observed category-count means, standard deviations, and correlations with
 #' posterior predictive replications from [fit_mpt()]. All categories are kept,
 #' including the redundant last category of every tree.
+#' **These functions are not yet reviewed by a human.**
 #'
 #' @param object A fitted `treestanfit` model.
 #' @param ndraws Maximum number of posterior draws to use. Defaults to 1000.
 #' @param seed Optional random seed for reproducible replicated counts. When
 #'   supplied, the caller's random-number state is restored on exit.
-#' @param ... Further arguments. For `plot()`, graphical arguments passed to
-#'   [graphics::boxplot()] for `"sd"`, or [graphics::plot.default()] for
-#'   `"correlations"`.
+#' @param ... Further arguments. For `plot()`, arguments passed to
+#'   [papaja::apa_violinplot()], such as `ylim`, `ylab`, or `args_violins`.
 #' @return `adequacy()` returns a `treestan_adequacy` list containing `observed`
-#'   and `replicated` statistics (`sd` and `correlations`), and category labels.
-#'   Replicated SDs are a draws-by-categories matrix; replicated correlations
+#'   and `replicated` statistics (`mean`, `sd`, and `correlations`), category
+#'   labels, and tree names. Replicated means and SDs are draws-by-categories
+#'   matrices; replicated correlations
 #'   are a draws-by-categories-by-categories array. The plot method returns
 #'   the object invisibly and draws on the current graphics device.
+#'   `as.data.frame()` returns one row per replication and quantity, with columns
+#'   `draw`, `quantity` (a factor with unique full category or pair names),
+#'   `label` (a shortened display label), `group` (tree or tree pair), `observed`,
+#'   `replicated`, and `type`. Undefined values remain `NA` in this table.
 #' @details
 #' Statistics are computed across subjects for subject-level models. They
-#' describe absolute counts, so differences in numbers of trials contribute to both
+#' describe absolute counts, so differences in numbers of trials contribute to all
 #' statistics. SDs use the sample denominator (number of units minus one).
 #'
 #' Category probabilities are reconstructed from saved subject-specific `theta`
@@ -31,26 +36,27 @@
 #' are available, all are used; otherwise draws are selected at evenly spaced
 #' indices from the extracted, permuted draws.
 #'
-#' Correlation panels show regressions of standardized counts: the intercept
-#' is zero and the slope equals the Pearson correlation. The blue line is the
-#' posterior predictive mean correlation; shading is a pointwise equal-tailed
-#' posterior predictive interval for the replicated lines. The red dashed line
-#' is the observed correlation. These intervals describe replicated sample
-#' correlations, rather than uncertainty in a population regression coefficient.
-#' Only off-diagonal panels in the lower triangle are shown. Categories follow
-#' their model order, grouped by tree, with extra space between trees.
-#' Correlations involving zero-variance
-#' categories are undefined, stored as `NA`, and omitted from summaries. Panels
-#' with undefined observed correlations are labeled accordingly. SD boxplots
-#' show replicated SDs with observed SDs overlaid as red triangles.
+#' All three plot types use the same data preparation as `as.data.frame()`.
+#' Violins show posterior predictive distributions, black horizontal marks show
+#' equal-tailed predictive intervals, and red triangles show observed statistics.
+#' The intervals are quantiles of the replications, not confidence intervals for
+#' their means. Draw IDs identify replications, not participants.
+#' Correlations use exactly one entry per unordered category pair, excluding
+#' the diagonal. Correlations involving zero-variance categories are undefined.
+#' Only finite values enter densities and intervals; a density requires at least
+#' two finite replications. Quantities without a density appear after the others,
+#' retaining their observed points and labels. With no remaining pairs, an empty
+#' plot is drawn. Display labels omit a shared tree prefix when possible; full
+#' category names remain available in `quantity`.
 #'
 #' @examples
 #' \dontrun{
 #' model |> adequacy() |> plot("correlations")
 #' model |> adequacy() |> plot("sd")
 #' checks <- adequacy(model)
-#' plot(checks, "correlations", categories = c("A", "B", "C"), conf.int = .90)
-#' plot(checks, "correlations", panel.spacing = .5, tree.spacing = .4)
+#' plot(checks, "mean", include_redundant = FALSE)
+#' plot(checks, "correlations", conf.int = .90)
+#' report_data <- as.data.frame(checks, type = "sd", include_redundant = FALSE)
 #' }
 #' @export
 adequacy <- function(object, ...) {
@@ -88,7 +94,13 @@ adequacy.treestanfit <- function(object, ndraws = 1000L, seed = NULL, ...) {
   theta <- adequacy_theta_draws(object)
   n <- dim(theta)[1L]
   idx <- unique(as.integer(seq(1L, n, length.out = min(ndraws, n))))
-  covariances <- array(NA_real_, c(length(idx), k, k))
+  observed <- adequacy_count_statistics(counts, categories)
+  replicated <- list(
+    mean = matrix(NA_real_, length(idx), k, dimnames = list(NULL, categories)),
+    sd = matrix(NA_real_, length(idx), k, dimnames = list(NULL, categories)),
+    correlations = array(NA_real_, c(length(idx), k, k),
+                          dimnames = list(NULL, categories, categories))
+  )
   trees <- lapply(seq_along(data$first_cat_per_tree), function(t) {
     seq.int(data$first_cat_per_tree[t], length.out = data$n_cats_per_tree[t])
   })
@@ -97,19 +109,27 @@ adequacy.treestanfit <- function(object, ndraws = 1000L, seed = NULL, ...) {
     probabilities <- adequacy_category_probabilities(
       matrix(theta[idx[i], , ], nrow = nrow(counts)), object@model_frame
     )
-    replicated <- matrix(0, nrow(counts), k)
+    y <- matrix(0, nrow(counts), k)
     for(t in seq_along(trees)) {
       cats <- trees[[t]]
       for(s in seq_len(nrow(counts))) {
-        replicated[s, cats] <- stats::rmultinom(
+        y[s, cats] <- stats::rmultinom(
           1L, size = totals[[t]][s], prob = probabilities[s, cats]
         )[, 1L]
       }
     }
-    covariances[i, , ] <- stats::cov(replicated)
+    statistics <- adequacy_count_statistics(y, categories)
+    replicated$mean[i, ] <- statistics$mean
+    replicated$sd[i, ] <- statistics$sd
+    replicated$correlations[i, , ] <- statistics$correlations
   }
-  category_count_adequacy(counts, covariances, categories,
-                          object@model_frame$category_tree)
+  structure(list(
+    categories = categories,
+    category_tree = stats::setNames(object@model_frame$category_tree, categories),
+    tree_names = stats::setNames(object@model_frame$tree_names,
+                                 seq_along(object@model_frame$tree_names)),
+    observed = observed, replicated = replicated
+  ), class = "treestan_adequacy")
 }
 
 # Kept separate so extraction errors do not mask errors in the statistics.
@@ -130,61 +150,33 @@ adequacy_category_probabilities <- function(theta, model_frame) {
   branches %*% model_frame$c
 }
 
-category_count_adequacy <- function(counts, covariances, categories,
-                                     category_tree = rep(1L, length(categories))) {
-  k <- length(categories)
-  if(length(dim(covariances)) != 3L ||
-     !identical(as.integer(dim(covariances)[2:3]), c(k, k)) ||
-     dim(covariances)[1L] < 1L) {
-    stop("Expected posterior covariance draws for every category.", call. = FALSE)
-  }
-  observed_cov <- stats::cov(counts)
-  observed_sd <- sqrt(diag(observed_cov))
-  observed_cor <- observed_cov / outer(observed_sd, observed_sd)
-  observed_cor[!is.finite(observed_cor)] <- NA_real_
-  n <- dim(covariances)[1L]
-  replicated_sd <- matrix(NA_real_, n, k, dimnames = list(NULL, categories))
-  replicated_cor <- array(NA_real_, c(n, k, k),
-                          dimnames = list(NULL, categories, categories))
-  for(d in seq_len(n)) {
-    covariance <- matrix(covariances[d, , ], k, k)
-    sds <- sqrt(pmax(0, diag(covariance)))
-    correlations <- covariance / outer(sds, sds)
-    correlations[!is.finite(correlations)] <- NA_real_
-    replicated_sd[d, ] <- sds
-    replicated_cor[d, , ] <- pmax(-1, pmin(1, correlations))
-  }
-  names(observed_sd) <- categories
-  dimnames(observed_cor) <- list(categories, categories)
-  structure(list(
-    categories = categories,
-    category_tree = stats::setNames(category_tree, categories),
-    observed = list(sd = observed_sd, correlations = observed_cor),
-    replicated = list(sd = replicated_sd, correlations = replicated_cor)
-  ), class = "treestan_adequacy")
+adequacy_count_statistics <- function(counts, categories) {
+  covariance <- stats::cov(counts)
+  sds <- sqrt(pmax(0, diag(covariance)))
+  correlations <- covariance / outer(sds, sds)
+  correlations[!is.finite(correlations)] <- NA_real_
+  correlations[] <- pmax(-1, pmin(1, correlations))
+  dimnames(correlations) <- list(categories, categories)
+  list(mean = stats::setNames(colMeans(counts), categories),
+       sd = stats::setNames(sds, categories), correlations = correlations)
 }
 
 #' @rdname adequacy
 #' @param x An object returned by `adequacy()`.
-#' @param type Plot type: `"correlations"` (default) or `"sd"`.
-#' @param categories Category names to include. Defaults to all categories from
-#'   all trees. Correlation panels follow the fitted model's category order,
-#'   grouped by tree. At least two categories are required for correlations.
-#' @param conf.int Probability covered by the correlation bands; default `.95`.
-#' @param observed.col Color for the observed statistics.
-#' @param replicated.col Color for replicated lines and SD boxplots.
-#' @param panel.spacing Nonnegative multiplier for the margins between
-#'   correlation panels. Defaults to `0` (no interior margins); larger values
-#'   add space between panels. Overall margins and space for axis labels are
-#'   independent of this setting. Ignored for `"sd"`.
-#' @param tree.spacing Extra gap between trees in correlation plots, relative
-#'   to a panel's layout cell size. Defaults to `.25`; `0` removes the extra
-#'   gap. Must be a finite nonnegative number. Ignored for `"sd"`.
+#' @param type Statistic to prepare or plot: `"correlations"` (default),
+#'   `"sd"`, or `"mean"`.
+#' @param categories Unique category names to include. Defaults to all categories.
+#'   Selection preserves model order.
+#' @param include_redundant Keep the last category of each tree? Defaults to
+#'   `TRUE`. If `FALSE`, remove each tree's last category from the full model,
+#'   even when `categories` selects a subset.
+#' @param row.names Optional row names for the data frame.
+#' @param optional Passed to [base::as.data.frame()].
 #' @export
-plot.treestan_adequacy <- function(
-    x, type = c("correlations", "sd"), categories = x$categories,
-    conf.int = .95, observed.col = "firebrick", replicated.col = "steelblue",
-    panel.spacing = 0, tree.spacing = .25, ...
+as.data.frame.treestan_adequacy <- function(
+    x, row.names = NULL, optional = FALSE,
+    type = c("correlations", "sd", "mean"), categories = x$categories,
+    include_redundant = TRUE, ...
 ) {
   type <- match.arg(type)
   if(!is.character(categories) || !length(categories) || anyNA(categories) ||
@@ -192,122 +184,192 @@ plot.treestan_adequacy <- function(
     stop("'categories' must contain unique category names from the fitted model.",
          call. = FALSE)
   }
+  if(!is.logical(include_redundant) || length(include_redundant) != 1L ||
+     is.na(include_redundant)) {
+    stop("'include_redundant' must be TRUE or FALSE.", call. = FALSE)
+  }
+  if(is.null(x$replicated[[type]])) {
+    stop("Replicated ", type, " unavailable; recompute adequacy() from the fit.",
+         call. = FALSE)
+  }
+  metadata <- adequacy_category_labels(x)
+  keep <- metadata$category %in% categories
+  if(!include_redundant) {
+    keep <- keep & duplicated(metadata$tree, fromLast = TRUE)
+  }
+  metadata <- metadata[keep, , drop = FALSE]
+  categories <- metadata$category
+  k <- length(categories)
+  n <- dim(x$replicated[[type]])[1L]
+  if(type == "correlations") {
+    pairs <- which(lower.tri(matrix(0, k, k)), arr.ind = TRUE)
+    pairs <- pairs[order(metadata$tree[pairs[, 1L]], metadata$tree[pairs[, 2L]],
+                         pairs[, 1L], pairs[, 2L]), , drop = FALSE]
+    pair_labels <- function(values) {
+      paste(values[pairs[, 1L]], values[pairs[, 2L]], sep = " \u00d7 ")
+    }
+    quantities <- pair_labels(categories)
+    labels <- pair_labels(metadata$label)
+    groups <- pair_labels(metadata$group)
+    indices <- cbind(match(categories[pairs[, 1L]], x$categories),
+                     match(categories[pairs[, 2L]], x$categories))
+    observed <- x$observed$correlations[indices]
+    # Flatten only the category dimensions; the first dimension stays draws.
+    columns <- indices[, 1L] + (indices[, 2L] - 1L) * length(x$categories)
+    replicated <- matrix(x$replicated$correlations, nrow = n)[, columns, drop = FALSE]
+  } else {
+    quantities <- categories
+    labels <- metadata$label
+    groups <- metadata$group
+    observed <- x$observed[[type]][categories]
+    replicated <- x$replicated[[type]][, categories, drop = FALSE]
+  }
+  quantity <- rep(seq_along(quantities), each = n)
+  as.data.frame(list(
+    draw = rep(seq_len(n), times = length(quantities)),
+    quantity = factor(quantity, levels = seq_along(quantities),
+                      labels = make.unique(quantities)),
+    label = labels[quantity], group = groups[quantity],
+    observed = unname(observed[quantity]), replicated = as.vector(replicated),
+    type = rep(type, length(quantity))
+  ), row.names = row.names, optional = optional, stringsAsFactors = FALSE)
+}
+
+# Compute display labels before subsetting so they do not change with selection.
+adequacy_category_labels <- function(x) {
+  categories <- x$categories
+  tree <- if(is.null(x$category_tree)) rep(1L, length(categories)) else
+    unname(x$category_tree[categories])
+  groups <- if(is.null(x$tree_names)) paste("Tree", tree) else
+    unname(x$tree_names[as.character(tree)])
+  labels <- categories
+  for(t in unique(tree)) {
+    i <- which(tree == t)
+    prefix <- groups[i[1L]]
+    if(!all(startsWith(categories[i], prefix))) {
+      prefix <- if(length(i) > 1L) categories[i[1L]] else ""
+      while(nzchar(prefix) && !all(startsWith(categories[i], prefix))) {
+        prefix <- substr(prefix, 1L, nchar(prefix) - 1L)
+      }
+    }
+    labels[i] <- substring(categories[i], nchar(prefix) + 1L)
+  }
+  labels[!nzchar(labels)] <- categories[!nzchar(labels)]
+  data.frame(category = categories, tree = tree, label = labels,
+             group = groups, stringsAsFactors = FALSE)
+}
+
+#' @rdname adequacy
+#' @param conf.int Probability covered by the predictive intervals; default `.95`.
+#' @param observed.col Color for the observed statistics.
+#' @param replicated.col Color for replicated violins.
+#' @param observed.cex Size of observed triangles.
+#' @export
+plot.treestan_adequacy <- function(
+    x, type = c("correlations", "sd", "mean"), categories = x$categories,
+    conf.int = .95, observed.col = "firebrick", replicated.col = "steelblue",
+    include_redundant = TRUE, observed.cex = 1.4, ...
+) {
+  type <- match.arg(type)
   if(!is.numeric(conf.int) || length(conf.int) != 1L ||
      !is.finite(conf.int) || conf.int <= 0 || conf.int >= 1) {
     stop("'conf.int' must be a number strictly between zero and one.", call. = FALSE)
   }
-  if(type == "correlations") {
-    for(argument in c("panel.spacing", "tree.spacing")) {
-      value <- get(argument)
-      if(!is.numeric(value) || length(value) != 1L ||
-         !is.finite(value) || value < 0) {
-        stop("'", argument, "' must be a finite nonnegative number.", call. = FALSE)
-      }
-    }
-    categories <- x$categories[x$categories %in% categories]
-    if(length(categories) < 2L) {
-      stop("Correlation plots require at least two categories.", call. = FALSE)
-    }
-  }
-  if(type == "sd") {
-    args <- utils::modifyList(list(
-      x = x$replicated$sd[, categories, drop = FALSE],
-      col = replicated.col, ylab = "Category-count standard deviation",
-      main = "Replicated SDs (boxes) and observed SDs (triangles)",
-      ylim = range(c(0, x$replicated$sd[, categories], x$observed$sd[categories]),
-                   finite = TRUE)
-    ), list(...))
-    do.call(graphics::boxplot, args)
-    graphics::points(seq_along(categories), x$observed$sd[categories],
-                     col = observed.col, pch = 17)
+  d <- as.data.frame(x, type = type, categories = categories,
+                     include_redundant = include_redundant)
+  if(!nrow(d)) {
+    graphics::plot.new()
+    graphics::text(.5, .5, if(type == "correlations")
+      "No category pairs remain after category selection." else
+      "No categories remain after category selection.")
     return(invisible(x))
   }
-
-  old_par <- graphics::par(c("mfrow", "mar", "oma", "cex", "mex"))
+  quantities <- d[!duplicated(d$quantity), , drop = FALSE]
+  values <- lapply(split(d$replicated, d$quantity), function(z) z[is.finite(z)])
+  drawable <- lengths(values) >= 2L
+  varying <- vapply(values, function(z) {
+    length(z) > 1L && !isTRUE(all.equal(min(z), max(z)))
+  }, logical(1))
+  # Roundoff in an otherwise constant statistic can produce a near-zero
+  # bandwidth and squeeze every other violin under papaja's shared scaling.
+  # Collapse it only for density estimation; quantiles retain the original draws.
+  density_values <- Map(function(z, varies) {
+    if(length(z) && !varies) z[] <- mean(z)
+    z
+  }, values, varying)
+  n <- nrow(quantities)
+  # papaja drops unused factor levels. Keep observations without densities in
+  # their own slots after the violins, rather than silently dropping them.
+  display_order <- c(which(drawable), which(!drawable))
+  positions <- numeric(n)
+  positions[display_order] <- seq_len(n) - .5
+  dat <- d[is.finite(d$replicated) & drawable[as.integer(d$quantity)], , drop = FALSE]
+  for(i in which(drawable & !varying)) {
+    dat$replicated[as.integer(dat$quantity) == i] <- density_values[[i]]
+  }
+  ylab <- switch(type, correlations = "Category-count correlation",
+                  sd = "Category-count standard deviation", mean = "Mean category count")
+  ylim <- if(type == "correlations") c(-1, 1) else
+    range(c(0, d$replicated, d$observed), finite = TRUE)
+  old_par <- graphics::par(mar = c(13, 4.5, 3, 1), mgp = c(2.7, .7, 0))
   on.exit(graphics::par(old_par), add = TRUE)
-  k <- length(categories)
-  tree <- if(is.null(x$category_tree)) rep(1L, k) else x$category_tree[categories]
-  panel_layout <- adequacy_correlation_layout(tree, tree.spacing = tree.spacing)
-  graphics::layout(panel_layout$matrix, widths = panel_layout$widths,
-                   heights = panel_layout$heights)
-  # Reserve axis-label space around the entire matrix, so changing interior
-  # margins cannot move the outside edges or shrink the surrounding margins.
-  graphics::par(oma = c(5.8, 5.8, 3.5, .5))
-  grid <- seq(-2, 2, length.out = 101L)
-  probs <- c((1 - conf.int) / 2, (1 + conf.int) / 2)
-  for(i in seq.int(2L, k)) {
-    for(j in seq_len(i - 1L)) {
-      graphics::par(mar = c(
-        if(i == k) 0 else 2.8 * panel.spacing,
-        if(j == 1L) 0 else 2.8 * panel.spacing,
-        if(i == 2L) 0 else .5 * panel.spacing,
-        if(j == k - 1L) 0 else .5 * panel.spacing
-      ))
-      args <- utils::modifyList(list(
-        x = grid, y = grid, type = "n", xlim = c(-2, 2), ylim = c(-2, 2),
-        xlab = "", ylab = "", axes = FALSE
-      ), list(...))
-      do.call(graphics::plot, args)
-      graphics::box()
-      r <- x$replicated$correlations[, categories[i], categories[j]]
-      r <- r[is.finite(r)]
-      if(length(r)) {
-        interval <- stats::quantile(r, probs = probs, names = FALSE)
-        band <- outer(grid, interval)
-        lower <- apply(band, 1L, min)
-        upper <- apply(band, 1L, max)
-        graphics::polygon(c(grid, rev(grid)), c(lower, rev(upper)),
-                          col = grDevices::adjustcolor(replicated.col, .2),
-                          border = NA)
-        graphics::lines(grid, grid * mean(r), col = replicated.col, lwd = 2)
-      } else {
-        graphics::text(0, 1.5, "Replicated r undefined", cex = .65)
-      }
-      observed <- x$observed$correlations[categories[i], categories[j]]
-      if(is.finite(observed)) {
-        graphics::lines(grid, grid * observed, col = observed.col,
-                        lty = 2, lwd = 2)
-      } else {
-        graphics::text(0, -1.5, "Observed r undefined", cex = .65)
-      }
-      if(i == k) graphics::axis(1, at = c(-2, 0, 2), cex.axis = .7, xpd = NA)
-      if(j == 1L) graphics::axis(2, at = c(-2, 0, 2), cex.axis = .7, xpd = NA)
-      if(i == k) graphics::mtext(categories[j], side = 1, line = 1.8, cex = .7,
-                                xpd = NA)
-      if(j == 1L) graphics::mtext(categories[i], side = 2, line = 1.8, cex = .7,
-                                 xpd = NA)
-    }
+  args <- utils::modifyList(list(
+    xlim = c(0, n), ylim = ylim, xaxs = "i", xlab = "", ylab = ylab,
+    jit = .4, args_x_axis = list(xaxt = "n"),
+    args_violins = list(col = replicated.col, border = replicated.col),
+    args_density = list(na.rm = TRUE, cut = 0)
+  ), list(...))
+  if(nrow(dat)) {
+    # With one remaining quantity, omit the factor to avoid papaja's warning
+    # about a factor with only one level. Its position is still .5.
+    # Quote the dispersion function because papaja inspects its expression.
+    do.call(papaja::apa_violinplot, c(list(
+      data = dat, id = "draw", dv = "replicated",
+      factors = if(sum(drawable) > 1L) "quantity" else NULL,
+      dispersion = quote(function(z, ...) 0), plot = "violins"
+    ), args))
+  } else {
+    graphics::plot(NA, xlim = args$xlim, ylim = args$ylim, xaxt = "n",
+                    xlab = args$xlab, ylab = args$ylab)
   }
-  graphics::mtext("Standardized category counts", side = 1, outer = TRUE,
-                  line = 3.8, xpd = NA)
-  graphics::mtext("Standardized category counts", side = 2, outer = TRUE,
-                  line = 3.8, xpd = NA)
-  graphics::mtext(paste0("Replicated: solid + ", format(100 * conf.int),
-                        "% band; observed: dashed"), side = 3,
-                  outer = TRUE, line = 1.5, xpd = NA)
+  graphics::points(positions, quantities$observed, col = observed.col,
+                    pch = 17, cex = observed.cex)
+  if(any(drawable)) {
+    densities <- lapply(density_values[drawable], function(z) {
+      do.call(stats::density, utils::modifyList(args$args_density, list(x = z)))
+    })
+    max_density <- max(vapply(densities, function(z) max(z$y), numeric(1)))
+    intervals <- vapply(values[drawable], stats::quantile, numeric(2),
+                         probs = c((1 - conf.int) / 2, (1 + conf.int) / 2),
+                         names = FALSE)
+    half_widths <- vapply(densities, function(z) max(z$y), numeric(1)) /
+      max_density * args$jit
+    # Numerically constant statistics have no vertical interval to mark.
+    mark <- varying[drawable]
+    at <- positions[drawable][mark]
+    widths <- half_widths[mark]
+    graphics::segments(rep(at - widths, each = 2L), intervals[, mark],
+                        rep(at + widths, each = 2L), intervals[, mark],
+                        col = "black", lwd = 1.2, lend = "butt")
+  }
+  graphics::axis(1, at = positions[display_order],
+                  labels = quantities$label[display_order], las = 2, cex.axis = .65)
+  runs <- rle(quantities$group[display_order])
+  ends <- cumsum(runs$lengths)
+  starts <- c(1L, head(ends, -1L) + 1L)
+  for(g in seq_along(ends)) {
+    at <- range(seq.int(starts[g], ends[g]) - .5)
+    graphics::axis(1, at = at + c(-.35, .35), labels = FALSE, line = 9, tck = 0)
+    graphics::mtext(runs$values[g], side = 1, at = mean(at), line = 10,
+                     cex = .7, font = 2)
+  }
+  graphics::legend("topright", legend = c("Posterior predictive", "Observed"),
+                    pch = c(15, 17), col = c(replicated.col, observed.col),
+                    bty = "n", cex = .8, pt.cex = c(1, observed.cex / .8))
+  if(any(!drawable) || any(!is.finite(d$replicated)) ||
+     any(!is.finite(quantities$observed))) {
+    graphics::mtext("Undefined statistics omitted; violins require two finite replications.",
+                     side = 3, line = .5, cex = .7)
+  }
   invisible(x)
-}
-
-# Leave the diagonal and upper triangle empty. Spacer rows/columns separate
-# trees independently on the two axes (whose first/last categories differ).
-adequacy_correlation_layout <- function(category_tree, tree.spacing = .25) {
-  k <- length(category_tree)
-  positions <- function(tree) {
-    seq_along(tree) + cumsum(c(0L, as.integer(tree[-1L] != tree[-length(tree)])))
-  }
-  rows <- positions(category_tree[-1L])
-  cols <- positions(category_tree[-k])
-  panels <- matrix(0L, max(rows), max(cols))
-  panel <- 0L
-  for(i in seq.int(2L, k)) {
-    for(j in seq_len(i - 1L)) {
-      panel <- panel + 1L
-      panels[rows[i - 1L], cols[j]] <- panel
-    }
-  }
-  widths <- rep(tree.spacing, ncol(panels))
-  heights <- rep(tree.spacing, nrow(panels))
-  widths[cols] <- 1
-  heights[rows] <- 1
-  list(matrix = panels, widths = widths, heights = heights)
 }

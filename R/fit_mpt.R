@@ -276,5 +276,6 @@ fit_mpt <- function(
     , formula_frame = formula_frame
     , lm_formula_frame = lm_formula_frame
     , standata = standata
+    , data = data
   )
 }
