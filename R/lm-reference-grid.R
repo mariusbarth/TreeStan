@@ -351,6 +351,17 @@ lm_parameter_prediction <- function(
     }
   )
 
+  if(
+    inherits(x@formula_frame, "compiled_trial_formula")
+    && length(setdiff(pars, x@sim$pars_oi))
+  ) {
+    stop(
+      "Trial-specific posterior draws are required for continuous-outcome plots. ",
+      "Refit with 'save_trial_parameters = TRUE'."
+      , call. = FALSE
+    )
+  }
+
   draws <- rstan::extract(
     x
     , pars = pars

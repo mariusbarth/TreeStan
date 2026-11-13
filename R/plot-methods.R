@@ -223,6 +223,9 @@ plot.p_spike <- function(x, ylim = c(0, 1), tolerance = 1e-2, ...) {
 #' @returns `NULL`, invisibly. Plots are drawn on the current graphics device.
 #'
 #' @details
+#' For trial-level models, fit with `save_trial_parameters = TRUE` to retain
+#' the trial-specific posterior draws required by these plots.
+#'
 #' Conditional plots evaluate the fixed-effects part of the fitted outcome
 #' model at the values specified by `at`, `theta_at`, `delta_at`, and `mu_at`.
 #' Interactions in `lm_formula` are respected. The selected predictor varies

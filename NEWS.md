@@ -1,5 +1,10 @@
 # TreeStan 0.1
 
+* Trial-level models omit posterior draws of `theta`, `delta`, and
+  `latent_location` by default to reduce memory use. Use
+  `save_trial_parameters = TRUE` in `fit_mpt()` to retain these draws for
+  extraction and continuous-outcome plots.
+
 * Added observed and replicated Cohen's `w` and standardized RMS covariance
   discrepancies (overall, diagonal, and off-diagonal) to model-check summaries
   for subject-level and trial-level models. Existing PPC statistics are preserved.

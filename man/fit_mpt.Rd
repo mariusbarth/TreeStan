@@ -17,6 +17,7 @@ fit_mpt(
   verbose = interactive(),
   parameterization = c("marginal_mean", "latent_location"),
   joint_prior = FALSE,
+  save_trial_parameters = FALSE,
   ...
 )
 }
@@ -66,6 +67,13 @@ process probability. Default is \code{FALSE}. This reduces heterogeneity near
 probabilities of zero and one while preserving the specified population
 mean. Only applies when \code{parameterization = "marginal_mean"}; ignored for
 \code{"latent_location"}.}
+
+\item{save_trial_parameters}{Logical. Save posterior draws of trial-specific
+\code{theta}, \code{delta}, and \code{latent_location}? Default is \code{FALSE} to reduce memory
+use. Set to \code{TRUE} to extract these draws or plot continuous-outcome
+relationships from a trial-level fit. These quantities are still computed
+during sampling and can be used in \code{lm_formula} regardless of this option.
+Only applies to trial-level models.}
 
 \item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
 }

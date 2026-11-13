@@ -38,6 +38,12 @@
 #'   probabilities of zero and one while preserving the specified population
 #'   mean. Only applies when `parameterization = "marginal_mean"`; ignored for
 #'   `"latent_location"`.
+#' @param save_trial_parameters Logical. Save posterior draws of trial-specific
+#'   `theta`, `delta`, and `latent_location`? Default is `FALSE` to reduce memory
+#'   use. Set to `TRUE` to extract these draws or plot continuous-outcome
+#'   relationships from a trial-level fit. These quantities are still computed
+#'   during sampling and can be used in `lm_formula` regardless of this option.
+#'   Only applies to trial-level models.
 #' @param ... Further arguments passed to [rstan::sampling()].
 #'
 #' @returns An S4 object of class `treestanfit`, extending [rstan::stanfit-class],
@@ -91,6 +97,7 @@ fit_mpt <- function(
   , verbose = interactive()
   , parameterization = c("marginal_mean", "latent_location")
   , joint_prior = FALSE
+  , save_trial_parameters = FALSE
   , ...
 ) {
 
@@ -124,6 +131,9 @@ fit_mpt <- function(
   if(missing(restrictions)) restrictions <- NULL
 
   parameterization <- match.arg(parameterization, several.ok = FALSE)
+  if(!is.logical(save_trial_parameters) || length(save_trial_parameters) != 1L || is.na(save_trial_parameters)) {
+    stop("Argument 'save_trial_parameters' must be TRUE or FALSE.", call. = FALSE)
+  }
   joint_prior <- isTRUE(joint_prior)
   do_lm <- !is.null(lm_formula)
   trial_level <- !is.null(response)
@@ -231,9 +241,8 @@ fit_mpt <- function(
       , count_effect_size_pars()
       , "beta"
       , "lm_beta"
-      , if(do_lm) c("theta", "delta", "latent_location", "lm_alpha", "lm_y_predicted", "lm_y_rep")
-      # for coef()
-      # , "theta"# , "delta", "mean_probability"
+      , if(save_trial_parameters) c("theta", "delta", "latent_location")
+      , if(do_lm) c("lm_alpha", "lm_y_predicted", "lm_y_rep")
     )
 
   } else {
