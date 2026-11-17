@@ -1,8 +1,8 @@
-#' Graphical Posterior Predictive Checks of Category Counts
+#' Posterior Predictive Checks of Category Counts
 #'
 #' Compare observed category-count means, standard deviations, and correlations with
-#' posterior predictive replications from [fit_mpt()]. All categories are kept,
-#' including the redundant last category of every tree.
+#' posterior predictive replications from [fit_mpt()].
+#'
 #' **These functions are not yet reviewed by a human.**
 #'
 #' @param object A fitted `treestanfit` model.
@@ -68,7 +68,6 @@ adequacy <- function(object, ...) {
 adequacy.treestanfit <- function(object, ndraws = 1000L, seed = NULL, ...) {
   data <- object@standata
   categories <- object@model_frame$category_names
-  k <- length(categories)
   if(inherits(object@formula_frame, "compiled_trial_formula")) {
     stop("Adequacy plots currently support subject-level models only.", call. = FALSE)
   }
@@ -91,38 +90,16 @@ adequacy.treestanfit <- function(object, ndraws = 1000L, seed = NULL, ...) {
     }, add = TRUE)
     set.seed(seed)
   }
-  theta <- adequacy_theta_draws(object)
-  n <- dim(theta)[1L]
-  idx <- unique(as.integer(seq(1L, n, length.out = min(ndraws, n))))
   observed <- adequacy_count_statistics(counts, categories)
-  replicated <- list(
-    mean = matrix(NA_real_, length(idx), k, dimnames = list(NULL, categories)),
-    sd = matrix(NA_real_, length(idx), k, dimnames = list(NULL, categories)),
-    correlations = array(NA_real_, c(length(idx), k, k),
-                          dimnames = list(NULL, categories, categories))
-  )
-  trees <- lapply(seq_along(data$first_cat_per_tree), function(t) {
-    seq.int(data$first_cat_per_tree[t], length.out = data$n_cats_per_tree[t])
-  })
-  totals <- lapply(trees, function(cats) rowSums(counts[, cats, drop = FALSE]))
-  for(i in seq_along(idx)) {
-    probabilities <- adequacy_category_probabilities(
-      matrix(theta[idx[i], , ], nrow = nrow(counts)), object@model_frame
-    )
-    y <- matrix(0, nrow(counts), k)
-    for(t in seq_along(trees)) {
-      cats <- trees[[t]]
-      for(s in seq_len(nrow(counts))) {
-        y[s, cats] <- stats::rmultinom(
-          1L, size = totals[[t]][s], prob = probabilities[s, cats]
-        )[, 1L]
-      }
+  replicated_counts <- adequacy_replicated_counts(object, ndraws = ndraws)
+  replicated <- lapply(
+    adequacy_count_statistics(replicated_counts, categories),
+    function(x) {
+      draws <- posterior::draws_of(x)
+      dimnames(draws)[1L] <- list(NULL)
+      draws
     }
-    statistics <- adequacy_count_statistics(y, categories)
-    replicated$mean[i, ] <- statistics$mean
-    replicated$sd[i, ] <- statistics$sd
-    replicated$correlations[i, , ] <- statistics$correlations
-  }
+  )
   structure(list(
     categories = categories,
     category_tree = stats::setNames(object@model_frame$category_tree, categories),
@@ -132,33 +109,88 @@ adequacy.treestanfit <- function(object, ndraws = 1000L, seed = NULL, ...) {
   ), class = "treestan_adequacy")
 }
 
+# Interface for future extraction of saved counts: a subjects-by-categories rvar.
+# For now, generate these counts from the saved process probabilities.
+adequacy_replicated_counts <- function(object, ndraws) {
+  data <- object@standata
+  counts <- as.matrix(data$y)
+  categories <- object@model_frame$category_names
+  k <- length(categories)
+  theta <- adequacy_theta_draws(object)
+  n <- posterior::ndraws(theta)
+  idx <- unique(as.integer(seq(1L, n, length.out = min(ndraws, n))))
+  theta <- posterior::subset_draws(theta, draw = idx)
+  probabilities <- posterior::draws_of(
+    adequacy_category_probabilities(theta, object@model_frame)
+  )
+  replicated <- array(NA_real_, c(length(idx), nrow(counts), k),
+                      dimnames = list(NULL, rownames(counts), categories))
+  trees <- lapply(seq_along(data$first_cat_per_tree), function(t) {
+    seq.int(data$first_cat_per_tree[t], length.out = data$n_cats_per_tree[t])
+  })
+  totals <- lapply(trees, function(cats) rowSums(counts[, cats, drop = FALSE]))
+  for(i in seq_along(idx)) {
+    y <- matrix(0, nrow(counts), k)
+    for(t in seq_along(trees)) {
+      cats <- trees[[t]]
+      for(s in seq_len(nrow(counts))) {
+        y[s, cats] <- stats::rmultinom(
+          1L, size = totals[[t]][s], prob = probabilities[i, s, cats]
+        )[, 1L]
+      }
+    }
+    replicated[i, , ] <- y
+  }
+  posterior::rvar(replicated)
+}
+
 # Kept separate so extraction errors do not mask errors in the statistics.
 adequacy_theta_draws <- function(object) {
   if(!"theta" %in% object@sim$pars_oi) {
-    stop("Saved subject-specific 'theta' draws are required for adequacy plots.",
-         call. = FALSE)
+    stop(
+      "Saved subject-specific 'theta' draws are required for adequacy plots."
+      , call. = FALSE
+    )
   }
-  rstan::extract(object, pars = "theta")$theta
+  stats::coef(object, pars = "theta")
 }
 
 adequacy_category_probabilities <- function(theta, model_frame) {
-  branches <- matrix(1, nrow(theta), nrow(model_frame$a))
-  for(p in seq_len(ncol(theta))) {
-    branches <- branches * outer(theta[, p], model_frame$a[, p], `^`) *
-      outer(1 - theta[, p], model_frame$b[, p], `^`)
-  }
-  branches %*% model_frame$c
+  # Saved theta draws are clamped strictly inside (0, 1) by the Stan model.
+  log_branches <-
+    posterior::`%**%`(log  ( theta), t(model_frame$a)) +
+    posterior::`%**%`(log1p(-theta), t(model_frame$b))
+
+  posterior::`%**%`(exp(log_branches), model_frame$c)
 }
 
 adequacy_count_statistics <- function(counts, categories) {
-  covariance <- stats::cov(counts)
-  sds <- sqrt(pmax(0, diag(covariance)))
-  correlations <- covariance / outer(sds, sds)
-  correlations[!is.finite(correlations)] <- NA_real_
-  correlations[] <- pmax(-1, pmin(1, correlations))
+  random <- posterior::is_rvar(counts)
+  if(!random) counts <- posterior::as_rvar(counts)
+  dimnames(counts) <- list(rownames(counts), categories)
+
+  means <- posterior::rvar_apply(counts, 2L, posterior::rvar_mean)
+  sds <- sqrt(posterior::rvar_apply(counts, 2L, posterior::rvar_var))
+
+  # Broadcast the category means and SDs along the subject dimension.
+  mean_row <- means
+  dim(mean_row) <- c(1L, ncol(counts))
+  centered <- counts - mean_row
+  covariance <- posterior::`%**%`(t(centered), centered) / (nrow(counts) - 1L)
+  sd_row <- sds
+  dim(sd_row) <- c(1L, ncol(counts))
+  correlations <- covariance / posterior::`%**%`(t(sd_row), sd_row)
+  correlations <- posterior::rvar_ifelse(
+    posterior::rvar_is_finite(correlations), correlations, NA_real_
+  )
+  correlations <- posterior::rvar_ifelse(
+    abs(correlations) > 1, sign(correlations), correlations
+  )
   dimnames(correlations) <- list(categories, categories)
-  list(mean = stats::setNames(colMeans(counts), categories),
-       sd = stats::setNames(sds, categories), correlations = correlations)
+  statistics <- list(mean = means, sd = sds, correlations = correlations)
+  # Observations are constants with one draw; keep their public numeric format.
+  if(!random) statistics <- lapply(statistics, posterior::E)
+  statistics
 }
 
 #' @rdname adequacy
