@@ -1,5 +1,10 @@
 # TreeStan 0.1
 
+* Added `check_identifiability()` for subject-level mean-probability models.
+  It evaluates analytical category-probability Jacobian ranks at every saved
+  population mean draw and reference-grid row, retaining draw-specific ranks
+  and summarizing evidence for local identifiability.
+
 * Trial-level models omit posterior draws of `theta`, `delta`, and
   `latent_location` by default to reduce memory use. Use
   `save_trial_parameters = TRUE` in `fit_mpt()` to retain these draws for

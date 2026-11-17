@@ -93,6 +93,10 @@ coef.treestanfit <- function(
     , "sigma" = list(
       term = object@formula_frame$term_names
     )
+    , "reference_mean_probabiliy" = list(
+      reference = rownames(object@formula_frame)
+      , parameter = names(object@parameter_index)[free_param_idx]
+    )
   )
 
   posterior::rvar(

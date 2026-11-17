@@ -37,4 +37,5 @@ rsconnect/
 inst/doc
 src/*.o
 src/*.so
-man
+man/*
+!man/check_identifiability.Rd
