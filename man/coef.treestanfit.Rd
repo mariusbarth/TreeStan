@@ -4,7 +4,7 @@
 \alias{coef.treestanfit}
 \title{Extract Model Coefficients}
 \usage{
-\method{coef}{treestanfit}(object, pars = c("theta", "delta", "delta_raw", "beta"), ...)
+\method{coef}{treestanfit}(object, pars = c("theta", "delta", "delta_raw", "beta", "sigma"), ...)
 }
 \arguments{
 \item{object}{an object for which the extraction of model coefficients is

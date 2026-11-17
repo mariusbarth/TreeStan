@@ -9,10 +9,12 @@ editor_options:
   chunk_output_type: console
 ---
 
-```{r, include = FALSE}
+```{r  include = FALSE}
 knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
+  collapse = TRUE
+  , comment = "#>"
+  , fig.width = 18
+  , fig.height = 8
 )
 ```
 
@@ -48,6 +50,7 @@ all_conditions <- fit_mpt(
 
 ```{r}
 summ <- summary(all_conditions)
+summ
 ```
 
 Section `Posterior predictive checks` reports Klauer's $T_1$ and $T_2$.
@@ -55,7 +58,7 @@ Section `Posterior predictive checks` reports Klauer's $T_1$ and $T_2$.
 Moreover, for graphical posterior predictive checks, use `adequacy()` and
 then plot means, standard deviations, and correlations of category counts.
 
-Note that the following functions are not yet reviewed.
+**Note that the following functions are not yet reviewed.**
 
 ```{r}
 model_adequacy <- adequacy(all_conditions)
@@ -68,6 +71,6 @@ plot(model_adequacy, "sd")
 ```
 
 ```{r}
-plot(model_adequacy, "correlations")
+plot(model_adequacy, "correlations", include_redundant = FALSE)
 ```
 

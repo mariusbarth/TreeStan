@@ -60,21 +60,6 @@ coef.treestanfit <- function(
 
   pars <- match.arg(pars, several.ok = FALSE)
 
-  # x <- as.data.frame(object, pars = pars, ...) |>
-  #   vapply(FUN = FUN, FUN.VALUE = numeric(1L))
-  #
-  # idx <- get_idx(names(x))
-  # sizes <- apply(idx, MARGIN = 2L, FUN = max)
-  # stopifnot(prod(sizes) == length(x))
-  #
-  # as.data.frame(
-  #   matrix(x, nrow = sizes[[1L]], ncol = sizes[[2L]], dimnames = list(
-  #     subject = rownames(object@standata$y)
-  #     , parameter = names(object@parameter_index)
-  #   ))
-  #   , make.names = FALSE
-  # )
-
   free_param_idx <- object@standata$is_constant == 0L
 
   dimnames <- switch(
