@@ -20,7 +20,7 @@
 
 apa_print.treestanfit <- function(
     x
-    , pars = c("mean", "model_adequacy")
+    , pars = c("mean", "model_adequacy", "rho")
     , wide = FALSE
     , conf.int = .95
     , digits = NULL
@@ -35,11 +35,15 @@ apa_print.treestanfit <- function(
     digits <- if(pars == "mean") 3L else 2L
   }
 
-  stopifnot(is.numeric(conf.int), length(conf.int) == 1L,
-            is.finite(conf.int), conf.int > 0, conf.int < 1)
+  stopifnot(
+    is.numeric(conf.int)
+    , length(conf.int) == 1L
+    , is.finite(conf.int)
+    , conf.int > 0
+    , conf.int < 1
+  )
   probs <- c((1 - conf.int) / 2, (1 + conf.int) / 2)
   ci_label <- paste0(100 * conf.int, "\\% CI")
-
 
 
   summ <- summary(x, probs = probs)
@@ -72,8 +76,63 @@ apa_print.treestanfit <- function(
     return(zz)
   }
 
+  if(pars == "rho") {
+    z <- rownames(y) |>
+      gsub(pattern = "\\[|\\]", replacement = "") |>
+      strsplit(split = ",", fixed = TRUE)
+
+    y <- cbind(
+      parameter_1 = vapply(z, FUN = `[[`, i = 2L, FUN.VALUE = character(1L))
+      , parameter_2 = vapply(z, FUN = `[[`, i = 1L, FUN.VALUE = character(1L))
+      , as.data.frame(y, make.names = FALSE, row.names = FALSE, optional = FALSE)
+    )
+    colnames_y <- colnames(y)
+    ci_columns <- grep(pattern = "%$", colnames_y)
+
+    z <- y[, paste0("parameter_", 1:2), drop = FALSE]
+    term_names <-papaja::sanitize_terms(as.character(interaction(z, sep = "_")))
+
+    z$estimate <- papaja::apa_num(y$mean, digits = digits, gt1 = FALSE, ...)
+    z$conf.int <- papaja::apa_interval(
+      y[, ci_columns, drop = FALSE]
+      , digits = digits
+      , conf.int = conf.int
+      , gt1 = FALSE
+      , ...
+    )
+    est_label <- "$\\rho$"
+
+    tinylabels::variable_labels(z) <- list(
+      estimate = est_label
+      , conf.int = ci_label
+      , parameter_1 = "Parameter 1"
+      , parameter_2 = "Parameter 2"
+    )
+
+    zz <- papaja::glue_apa_results(
+      z
+      , term_names = term_names
+      , est_glue = papaja:::est_glue(z)
+      , stat_glue = NULL
+      , simplify = FALSE
+    )
+    if(!wide) return(zz)
+
+    parameters <- union(zz$table$parameter_1, zz$table$parameter_2)
+    n_parameters <- length(parameters)
+
+    zzz <- matrix(character(1L), nrow = n_parameters, ncol = n_parameters)
+
+    zzz[lower.tri(zzz, diag = FALSE)] <- paste(zz$table$estimate, zz$table$conf.int, sep = " ")
+    # diag(zzz) <- 1
+    rownames(zzz) <- colnames(zzz) <- parameters
+    zz$table <- zzz[-1, -n_parameters]
+    return(zz)
+  }
+
+
   colnames_y <- colnames(y)
-  parameter_column <- which(colnames_y == "parameter")
+  parameter_column <- which(colnames_y ==  "parameter")
   ci_columns <- grep(pattern = "%$", colnames_y)
   ci_columns <- ci_columns[ci_columns > parameter_column]
   stopifnot(
