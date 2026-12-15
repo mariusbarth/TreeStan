@@ -1,6 +1,6 @@
 Package: TreeStan
 Title: Hierarchical Multinomial Processing Tree Models using Stan
-Version: 0.1.1.9002
+Version: 0.1.2
 Description: Estimate and compare hierarchical multinomial processing tree models
     using Hamiltonian Monte Carlo and Bridge Sampling.
 Authors@R: c(
@@ -12,10 +12,16 @@ BugReports: https://github.com/mariusbarth/TreeStan/issues
 Depends:
   R (>= 3.4.0)
 Imports:
+  graphics,
+  grDevices,
   methods,
+  stats,
+  utils,
   Rcpp (>= 0.12.0),
+  reformulas,
   rstan (>= 2.18.1),
   rstantools (>= 2.0.0),
+  papaja (>= 0.1.3),
   posterior (>= 1.7.0)
 Suggests: 
   knitr,
@@ -35,4 +41,4 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr
 Language: en-US
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

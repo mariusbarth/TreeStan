@@ -36,6 +36,7 @@ make_latent_trait_standata <- function(
     , mean_probability_parameterization = TRUE
     , theta_clamp = 1e-12
     , lm_beta_prior_sd = 2
+    , beta_prior_sd = NULL
 ) {
 
   stopifnot(
@@ -88,6 +89,17 @@ make_latent_trait_standata <- function(
   constants[is.na(constants)] <- 0
 
 
+  # Prior scale for MPT parameters
+  if(is.null(beta_prior_sd)) {
+    beta_prior_sd <- .25
+  }
+  if(length(beta_prior_sd) == 1L) {
+    beta_prior_sd <- ifelse(formula_frame$beta_terms == "(Intercept)", 1, beta_prior_sd)
+  } else {
+    stop("Currently, only a single value may be supplied as the scale of beta -- this one only applies to non-intercept terms.")
+  }
+
+
   # Latent-trait model -------------------------------------------------------
 
   standata <- list(
@@ -103,6 +115,7 @@ make_latent_trait_standata <- function(
     , n_beta = formula_frame$n_beta
     , X_beta = formula_frame$X_beta
     , beta_param = as.integer(formula_frame$beta_param)
+    , beta_prior_sd = beta_prior_sd
 
     # Reference-grid predictions
     , n_reference = formula_frame$n_reference
@@ -174,6 +187,8 @@ make_latent_trait_standata <- function(
       # Which latent probabilities enter each lm_beta term
       , theta_centered_lm = theta_centered_lm
       , theta_raw_lm = theta_raw_lm
+      , delta_lm = unname(lm_formula_frame$delta_lm)
+      , mu_lm = unname(lm_formula_frame$mu_lm)
 
       # Priors
       , lm_beta_prior_sd = lm_beta_prior_sd
@@ -215,6 +230,13 @@ make_latent_trait_standata <- function(
 
       , lm_beta_prior_sd = lm_beta_prior_sd
     )
+  }
+
+  if(!do_lm) {
+    lm_standata$delta_lm <- matrix(
+      integer(0L), nrow = 0L, ncol = length(model_frame$free_param_idx)
+    )
+    lm_standata$mu_lm <- lm_standata$delta_lm
   }
 
   c(standata, lm_standata)
@@ -477,7 +499,12 @@ make_trial_standata <- function(
       , theta_raw_lm = unname(
         lm_formula_frame$theta_raw_lm
       )
-      , lm_beta_prior_sd = lm_beta_prior_sd
+      , delta_lm = unname(lm_formula_frame$delta_lm)
+      , mu_lm = unname(lm_formula_frame$mu_lm)
+      , lm_beta_prior_sd = array(
+        rep(lm_beta_prior_sd, length.out = lm_formula_frame$n_lm_beta)
+        , dim = lm_formula_frame$n_lm_beta
+      )
 
       # LM random effects
       , n_lm_re = lm_formula_frame$n_lm_re
@@ -492,6 +519,8 @@ make_trial_standata <- function(
       , theta_raw_lm_re = unname(
         lm_formula_frame$theta_raw_lm_re
       )
+      , delta_lm_re = unname(lm_formula_frame$delta_lm_re)
+      , mu_lm_re = unname(lm_formula_frame$mu_lm_re)
     )
 
   } else {
@@ -559,6 +588,14 @@ make_trial_standata <- function(
     )
   }
 
+  if(!do_lm) {
+    lm_standata$delta_lm <- matrix(integer(0L), nrow = 0L, ncol = n_free_params)
+    lm_standata$delta_lm_re <- matrix(integer(0L), nrow = 0L, ncol = n_free_params)
+    lm_standata$mu_lm <- lm_standata$delta_lm
+    lm_standata$mu_lm_re <- lm_standata$delta_lm_re
+    lm_standata$lm_beta_prior_sd <- array(numeric(0L), dim = 0L)
+  }
+
   standata <- c(
     standata
     , lm_standata
@@ -608,6 +645,8 @@ make_trial_standata <- function(
       standata$n_lm_beta
     , nrow(standata$theta_raw_lm) ==
       standata$n_lm_beta
+    , identical(dim(standata$delta_lm), c(standata$n_lm_beta, n_free_params))
+    , identical(dim(standata$mu_lm), c(standata$n_lm_beta, n_free_params))
 
     , nrow(standata$Z_lm_re) == n_trials
     , ncol(standata$Z_lm_re) == standata$n_lm_re
@@ -617,6 +656,8 @@ make_trial_standata <- function(
       standata$n_lm_re
     , nrow(standata$theta_raw_lm_re) ==
       standata$n_lm_re
+    , identical(dim(standata$delta_lm_re), c(standata$n_lm_re, n_free_params))
+    , identical(dim(standata$mu_lm_re), c(standata$n_lm_re, n_free_params))
   )
 
   standata

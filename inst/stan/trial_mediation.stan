@@ -1,5 +1,9 @@
 // Trial-Level Latent-Trait MPT Model with Continuous Outcome -----------------
 
+functions {
+  #include include/count_discrepancies.stan
+}
+
 data {
   int<lower=1> n_trials;
   int<lower=1> n_groups;
@@ -65,7 +69,9 @@ data {
   matrix[n_trials, n_lm_beta] X_lm_beta;
   array[n_lm_beta, n_free_params] int<lower=0> theta_centered_lm;
   array[n_lm_beta, n_free_params] int<lower=0> theta_raw_lm;
-  real<lower=0> lm_beta_prior_sd;
+  array[n_lm_beta, n_free_params] int<lower=0> delta_lm;
+  array[n_lm_beta, n_free_params] int<lower=0> mu_lm;
+  vector<lower=0>[n_lm_beta] lm_beta_prior_sd;
 
   // Outcome random effects
   int<lower=0> n_lm_re;
@@ -74,6 +80,8 @@ data {
   array[n_trials] int<lower=1, upper=n_lm_groups> lm_group;
   array[n_lm_re, n_free_params] int<lower=0> theta_centered_lm_re;
   array[n_lm_re, n_free_params] int<lower=0> theta_raw_lm_re;
+  array[n_lm_re, n_free_params] int<lower=0> delta_lm_re;
+  array[n_lm_re, n_free_params] int<lower=0> mu_lm_re;
 
   // Options
   int<lower=0, upper=1> do_lm;
@@ -177,6 +185,8 @@ transformed parameters {
   matrix[n_re, n_re] Sigma_re = rep_matrix(0.0, n_re, n_re);
 
   matrix<lower=0, upper=1>[n_trials, n_params] theta;
+  matrix[n_trials, n_free_params] delta;
+  matrix[n_trials, n_free_params] latent_location;
 
   vector[n_lm_alpha] lm_alpha = lm_alpha_tilde .* lm_alpha_scale;
 
@@ -299,6 +309,10 @@ transformed parameters {
     }
 
 
+    // Save the effective latent deviations used by the MPT and outcome model.
+    delta = random_effect;
+    latent_location = linear_predictor;
+
     // Trial-specific MPT parameters ----
 
     for (p in 1:n_params) {
@@ -318,8 +332,8 @@ transformed parameters {
 
         theta[:, p] =
           Phi(
-            linear_predictor[:, q]
-            + random_effect[:, q]
+            latent_location[:, q]
+            + delta[:, q]
           )
           * theta_shrink
           + theta_low;
@@ -406,6 +420,16 @@ transformed parameters {
               x_k .*= theta[:, p];
             }
           }
+          if (delta_lm[k, q] > 0) {
+            for (j in 1:delta_lm[k, q]) {
+              x_k .*= random_effect[:, q];
+            }
+          }
+          if (mu_lm[k, q] > 0) {
+            for (j in 1:mu_lm[k, q]) {
+              x_k .*= latent_location[:, q];
+            }
+          }
         }
 
         lm_predictor +=
@@ -441,6 +465,16 @@ transformed parameters {
             if (theta_raw_lm_re[k, q] > 0) {
               for (j in 1:theta_raw_lm_re[k, q]) {
                 z_k .*= theta[:, p];
+              }
+            }
+            if (delta_lm_re[k, q] > 0) {
+              for (j in 1:delta_lm_re[k, q]) {
+                z_k .*= random_effect[:, q];
+              }
+            }
+            if (mu_lm_re[k, q] > 0) {
+              for (j in 1:mu_lm_re[k, q]) {
+                z_k .*= latent_location[:, q];
               }
             }
           }
@@ -537,6 +571,23 @@ model {
 
 
 generated quantities {
+  // Lower triangle of the MPT random-effect correlation matrix ----
+  vector[n_re * (n_re - 1) / 2] rho_lower;
+
+  if (n_re > 1) {
+    matrix[n_re, n_re] Omega =
+      multiply_lower_tri_self_transpose(L_re);
+    int k = 1;
+
+    for (j in 1:(n_re - 1)) {
+      for (i in (j + 1):n_re) {
+        rho_lower[k] = Omega[i, j];
+        k += 1;
+      }
+    }
+  }
+
+
   // Reference-grid MPT predictions ----
 
   matrix[n_reference, n_free_params] reference_predictor =
@@ -650,6 +701,16 @@ generated quantities {
   real<lower=0> t1_rep = 0;
   real<lower=0> t2_observed = 0;
   real<lower=0> t2_rep = 0;
+
+  // Negative sentinels remain when predictions or a discrepancy are unavailable.
+  real w_observed = -1;
+  real w_rep = -1;
+  real d_cov_observed = -1;
+  real d_cov_rep = -1;
+  real d_cov_diag_observed = -1;
+  real d_cov_diag_rep = -1;
+  real d_cov_offdiag_observed = -1;
+  real d_cov_offdiag_rep = -1;
 
   vector<lower=0>[n_groups] t1_individual_observed = rep_vector(0.0, n_groups);
 
@@ -803,6 +864,9 @@ generated quantities {
 
       // T2 ----
 
+      w_observed = count_cohen_w(t1_observed, n_groups, sum(observed_counts));
+      w_rep = count_cohen_w(t1_rep, n_groups, sum(observed_counts));
+
       if (n_groups > 1) {
         matrix[n_groups, n_cats] centered_expected =
           expected_counts
@@ -874,6 +938,21 @@ generated quantities {
           )
           .* covariance_weights
         );
+
+        {
+          vector[3] rms_observed = count_covariance_rms(
+            covariance_observed, covariance_expected, inverse_sd_expected
+          );
+          vector[3] rms_rep = count_covariance_rms(
+            covariance_rep, covariance_expected, inverse_sd_expected
+          );
+          d_cov_observed = rms_observed[1];
+          d_cov_diag_observed = rms_observed[2];
+          d_cov_offdiag_observed = rms_observed[3];
+          d_cov_rep = rms_rep[1];
+          d_cov_diag_rep = rms_rep[2];
+          d_cov_offdiag_rep = rms_rep[3];
+        }
       }
     }
   }

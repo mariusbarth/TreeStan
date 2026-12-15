@@ -1,5 +1,9 @@
 // Latent-Trait MPT Mediation Model ------------------------------------------
 
+functions {
+  #include include/count_discrepancies.stan
+}
+
 data {
   int<lower=1> n_subjs;   // subjects
   int<lower=1> n_beta;    // active parameter-specific fixed effects
@@ -53,8 +57,11 @@ data {
   matrix[n_subjs, n_lm_beta] X_lm_beta;
   array[n_lm_beta, n_free_params] int<lower=0> theta_centered_lm;
   array[n_lm_beta, n_free_params] int<lower=0> theta_raw_lm;
+  array[n_lm_beta, n_free_params] int<lower=0> delta_lm;
+  array[n_lm_beta, n_free_params] int<lower=0> mu_lm;
 
   real<lower=0> lm_beta_prior_sd;
+  vector<lower=0>[n_beta] beta_prior_sd;
 }
 
 transformed data {
@@ -136,7 +143,7 @@ parameters {
   matrix[n_free_params, n_subjs] delta_raw;
   cholesky_factor_corr[n_free_params] L_Omega;
   vector<lower=0>[n_free_params] sigma;
-  vector[n_beta] beta;
+  vector[n_beta] beta_raw;
 
   // Continuous-outcome regression
   vector[n_lm_alpha] lm_alpha_tilde;
@@ -158,6 +165,8 @@ transformed parameters {
 
   // Probability of category
   array[n_subjs] vector<lower=0, upper=1>[n_cats] probabilities;
+
+  vector[n_beta] beta = beta_raw .* beta_prior_sd;
 
 
   // Rescale parameters ----
@@ -238,7 +247,7 @@ model {
 
     if (set_priors && n_free_params > 0) {
       // Means of multivariate normal
-      target += std_normal_lpdf(beta);
+      target += std_normal_lpdf(beta_raw);
 
       // Correlations of multivariate normal
       target += lkj_corr_cholesky_lpdf(L_Omega | 1); // L_Omega ~ lkj_corr_cholesky(1);
@@ -312,6 +321,16 @@ model {
           if (theta_raw_lm[k, q] > 0) {
             for (j in 1:theta_raw_lm[k, q]) {
               x_k .*= theta_free[:, q];
+            }
+          }
+          if (delta_lm[k, q] > 0) {
+            for (j in 1:delta_lm[k, q]) {
+              x_k .*= delta[:, q];
+            }
+          }
+          if (mu_lm[k, q] > 0) {
+            for (j in 1:mu_lm[k, q]) {
+              x_k .*= latent_location[:, q];
             }
           }
         }
@@ -419,6 +438,16 @@ generated quantities {
               x_k .*= theta_free[:, q];
             }
           }
+          if (delta_lm[k, q] > 0) {
+            for (j in 1:delta_lm[k, q]) {
+              x_k .*= delta[:, q];
+            }
+          }
+          if (mu_lm[k, q] > 0) {
+            for (j in 1:mu_lm[k, q]) {
+              x_k .*= latent_location[:, q];
+            }
+          }
         }
 
         lm_predictor += x_k * lm_beta[k];
@@ -446,6 +475,16 @@ generated quantities {
   real<lower=0> t1_rep      = 0;
   real<lower=0> t2_observed = 0;
   real<lower=0> t2_rep      = 0;
+
+  // Negative sentinels remain when predictions or a discrepancy are unavailable.
+  real w_observed = -1;
+  real w_rep = -1;
+  real d_cov_observed = -1;
+  real d_cov_rep = -1;
+  real d_cov_diag_observed = -1;
+  real d_cov_diag_rep = -1;
+  real d_cov_offdiag_observed = -1;
+  real d_cov_offdiag_rep = -1;
 
   vector<lower=0>[n_subjs] t1_individual_observed = rep_vector(0.0, n_subjs);
   vector<lower=0>[n_subjs] t1_individual_rep      = rep_vector(0.0, n_subjs);
@@ -548,6 +587,9 @@ generated quantities {
       square(mean_rep - mean_expected) .* inverse_mean_expected
     );
 
+    w_observed = count_cohen_w(t1_observed, n_subjs, sum(observed_counts));
+    w_rep = count_cohen_w(t1_rep, n_subjs, sum(observed_counts));
+
     if (n_subjs > 1) {
       centered_expected =
         expected_counts - rep_matrix(mean_expected, n_subjs);
@@ -605,6 +647,21 @@ generated quantities {
         square(covariance_rep - covariance_expected)
         .* covariance_weights
       );
+
+      {
+        vector[3] rms_observed = count_covariance_rms(
+          covariance_observed, covariance_expected, inverse_sd_expected
+        );
+        vector[3] rms_rep = count_covariance_rms(
+          covariance_rep, covariance_expected, inverse_sd_expected
+        );
+        d_cov_observed = rms_observed[1];
+        d_cov_diag_observed = rms_observed[2];
+        d_cov_offdiag_observed = rms_observed[3];
+        d_cov_rep = rms_rep[1];
+        d_cov_diag_rep = rms_rep[2];
+        d_cov_offdiag_rep = rms_rep[3];
+      }
     }
   }
 }

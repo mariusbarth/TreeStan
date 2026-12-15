@@ -93,9 +93,9 @@ make_lm_reference_design <- function(
 
   model_data <- reference_grid
 
-  theta_placeholders <- names(
-    formula_frame$theta_spec
-  )
+  latent_spec <- formula_frame$latent_spec
+  if(is.null(latent_spec)) latent_spec <- formula_frame$theta_spec
+  theta_placeholders <- names(latent_spec)
 
   if(length(theta_placeholders)) {
 
@@ -225,6 +225,7 @@ lm_extract_draws <- function(x, pars) {
       "Required posterior draws were not saved: "
       , paste(missing_pars, collapse = ", ")
       , ". Refit while retaining these quantities."
+      , if(!is.null(x@standata$n_trials)) " Use 'save_trial_parameters = TRUE' for trial-specific draws."
       , call. = FALSE
     )
   }
@@ -347,7 +348,7 @@ lm_theta_draws <- function(x) {
 
 #' @keywords internal
 
-lm_prediction_data <- function(x, type, residuals) {
+lm_prediction_data <- function(x, type, residuals, predictor = "theta") {
 
   standata <- x@standata
   if(!isTRUE(standata$do_lm == 1L)) {
@@ -404,10 +405,29 @@ lm_prediction_data <- function(x, type, residuals) {
   } else {
     character()
   }
+  pars <- c(
+    pars
+    , if(predictor == "delta") "delta"
+    , if(predictor == "mu" || (type == "conditional" && any(standata$mu_lm > 0L))) {
+      "latent_location"
+    }
+  )
   draws <- if(length(pars)) lm_extract_draws(x, pars) else list()
+
+  for(name in intersect(c("delta", "latent_location"), names(draws))) {
+    if(!identical(dim(draws[[name]]), c(n_draws, n_obs, n_free))) {
+      stop("Unexpected dimensions of '", name, "' draws.", call. = FALSE)
+    }
+  }
+  mu_mean <- if("latent_location" %in% names(draws)) {
+    matrix(vapply(seq_len(n_free), FUN = function(q) {
+      drop(matrix(draws$latent_location[, , q], n_draws, n_obs) %*% weights)
+    }, FUN.VALUE = numeric(n_draws)), n_draws, n_free)
+  }
 
   list(
     theta = theta, theta_mean = theta_mean, draws = draws
+    , mu_mean = mu_mean
     , n_draws = n_draws, n_obs = n_obs
   )
 }
@@ -423,21 +443,25 @@ lm_parameter_prediction <- function(
     , type = c("conditional", "bivariate")
     , residuals = c("partial", "predictive", "none")
     , conf.int = .95
-    , theta_range = c(0, 1)
+    , theta_range = NULL
     , n = 100L
     , prediction_data = NULL
+    , predictor = c("theta", "delta", "mu")
+    , delta_at = NULL
+    , mu_at = NULL
 ) {
 
+  latent_predictor <- match.arg(predictor)
   type <- match.arg(type)
   residuals <- match.arg(residuals)
   if(!is.numeric(conf.int) || length(conf.int) != 1L
      || !is.finite(conf.int) || conf.int <= 0 || conf.int >= 1) {
     stop("'conf.int' must be a number strictly between 0 and 1.", call. = FALSE)
   }
-  if(!is.numeric(theta_range) || length(theta_range) != 2L
+  if(!is.null(theta_range) && (!is.numeric(theta_range) || length(theta_range) != 2L
      || any(!is.finite(theta_range)) || theta_range[1L] >= theta_range[2L]
-     || any(theta_range < 0 | theta_range > 1)) {
-    stop("'theta_range' must contain two increasing values in [0, 1].", call. = FALSE)
+     || (latent_predictor == "theta" && any(theta_range < 0 | theta_range > 1)))) {
+    stop("'theta_range' must contain two increasing finite values, in [0, 1] for theta.", call. = FALSE)
   }
   if(!is.numeric(n) || length(n) != 1L || !is.finite(n) || n < 2 || n != trunc(n)) {
     stop("'n' must be an integer of at least two.", call. = FALSE)
@@ -460,7 +484,7 @@ lm_parameter_prediction <- function(
   if(length(setdiff(names(theta_at), free_names))) {
     stop("'theta_at' contains unknown or constant MPT parameters.", call. = FALSE)
   }
-  if(parameter %in% names(theta_at)) {
+  if(latent_predictor == "theta" && parameter %in% names(theta_at)) {
     stop("'theta_at' must not fix the focal parameter.", call. = FALSE)
   }
   valid <- vapply(theta_at, FUN = function(value) {
@@ -470,18 +494,49 @@ lm_parameter_prediction <- function(
   if(!all(valid)) {
     stop("Each 'theta_at' value must be a finite number in [0, 1].", call. = FALSE)
   }
-  if(type == "bivariate" && (length(at) || length(theta_at))) {
-    stop("'at' and 'theta_at' apply only to conditional predictions.", call. = FALSE)
+  validate_latent_at <- function(values, name, focal) {
+    if(is.null(values)) values <- list()
+    if(!is.list(values) || (length(values) && (
+      is.null(names(values)) || anyNA(names(values))
+      || any(!nzchar(names(values))) || anyDuplicated(names(values))
+      || length(setdiff(names(values), free_names))
+      || !all(vapply(values, function(z) {
+        is.numeric(z) && length(z) == 1L && is.finite(z)
+      }, logical(1L)))
+    ))) {
+      stop("'", name, "' must be a uniquely named list of finite numeric values for free MPT parameters.", call. = FALSE)
+    }
+    if(latent_predictor == focal && parameter %in% names(values)) {
+      stop("'", name, "' must not fix the focal parameter.", call. = FALSE)
+    }
+    values
+  }
+  delta_at <- validate_latent_at(delta_at, "delta_at", "delta")
+  mu_at <- validate_latent_at(mu_at, "mu_at", "mu")
+  if(type == "bivariate" && (length(at) || length(theta_at) || length(delta_at) || length(mu_at))) {
+    stop("'at', 'theta_at', 'delta_at', and 'mu_at' apply only to conditional predictions.", call. = FALSE)
   }
 
   if(is.null(prediction_data)) {
-    prediction_data <- lm_prediction_data(x, type, residuals)
+    prediction_data <- lm_prediction_data(x, type, residuals, predictor = latent_predictor)
   }
   n_draws <- prediction_data$n_draws
   n_obs <- prediction_data$n_obs
   draws <- prediction_data$draws
   theta_mean <- prediction_data$theta_mean
   theta_focal <- matrix(prediction_data$theta[, , q], n_draws, n_obs)
+  focal_draws <- switch(
+    latent_predictor
+    , theta = theta_focal
+    , delta = matrix(draws$delta[, , q], n_draws, n_obs)
+    , mu = matrix(draws$latent_location[, , q], n_draws, n_obs)
+  )
+  if(is.null(theta_range)) {
+    theta_range <- if(latent_predictor == "theta") c(0, 1) else {
+      as.numeric(stats::quantile(focal_draws, c(.025, .975)))
+    }
+    if(diff(theta_range) == 0) theta_range <- theta_range + c(-1, 1)
+  }
   theta_new <- seq(theta_range[1L], theta_range[2L], length.out = n)
   observed <- standata$lm_y
   design <- NULL
@@ -498,11 +553,11 @@ lm_parameter_prediction <- function(
   if(type == "bivariate") {
 
     # Descriptive OLS across LM observations, separately for each theta draw.
-    theta_bar <- rowMeans(theta_focal)
-    centered <- theta_focal - theta_bar
+    theta_bar <- rowMeans(focal_draws)
+    centered <- focal_draws - theta_bar
     denominator <- rowSums(centered^2)
     if(any(!is.finite(denominator) | denominator <= 0)) {
-      stop("Bivariate slopes require variation in theta in every draw.", call. = FALSE)
+      stop("Bivariate slopes require variation in the latent predictor in every draw.", call. = FALSE)
     }
     slope <- drop(centered %*% (observed - mean(observed))) / denominator
     intercept <- mean(observed) - slope * theta_bar
@@ -525,6 +580,10 @@ lm_parameter_prediction <- function(
 
     n_alpha <- standata$n_lm_alpha
     n_beta <- standata$n_lm_beta
+    delta_map <- standata$delta_lm
+    if(is.null(delta_map)) delta_map <- matrix(0L, n_beta, length(free_names))
+    mu_map <- standata$mu_lm
+    if(is.null(mu_map)) mu_map <- matrix(0L, n_beta, length(free_names))
     lm_alpha <- matrix(if(n_alpha) draws$lm_alpha else numeric(), n_draws, n_alpha)
     lm_beta <- matrix(if(n_beta) draws$lm_beta else numeric(), n_draws, n_beta)
     if(ncol(design$X_lm_alpha) != n_alpha || ncol(design$X_lm_beta) != n_beta) {
@@ -548,10 +607,11 @@ lm_parameter_prediction <- function(
       for(k in seq_len(n_beta)) {
         multiplier <- matrix(design$X_lm_beta[1L, k], n_draws, n_points)
         active <- which(standata$theta_centered_lm[k, ] > 0L
-                        | standata$theta_raw_lm[k, ] > 0L)
+                        | standata$theta_raw_lm[k, ] > 0L
+                        | delta_map[k, ] > 0L | mu_map[k, ] > 0L)
 
         for(j in active) {
-          raw_theta <- if(j == q) {
+          raw_theta <- if(latent_predictor == "theta" && j == q) {
             focal
           } else {
             value <- if(free_names[j] %in% names(theta_at)) {
@@ -567,6 +627,26 @@ lm_parameter_prediction <- function(
           }
           exponent <- standata$theta_raw_lm[k, j]
           if(exponent > 0L) multiplier <- multiplier * raw_theta^exponent
+          exponent <- delta_map[k, j]
+          if(exponent > 0L) {
+            delta_value <- if(latent_predictor == "delta" && j == q) {
+              focal
+            } else {
+              value <- if(free_names[j] %in% names(delta_at)) delta_at[[free_names[j]]] else 0
+              matrix(value, n_draws, n_points)
+            }
+            multiplier <- multiplier * delta_value^exponent
+          }
+          exponent <- mu_map[k, j]
+          if(exponent > 0L) {
+            mu_value <- if(latent_predictor == "mu" && j == q) {
+              focal
+            } else {
+              value <- if(free_names[j] %in% names(mu_at)) mu_at[[free_names[j]]] else prediction_data$mu_mean[, j]
+              matrix(value, n_draws, n_points)
+            }
+            multiplier <- multiplier * mu_value^exponent
+          }
         }
         predictor <- predictor + multiplier * lm_beta[, k]
       }
@@ -575,7 +655,7 @@ lm_parameter_prediction <- function(
     }
 
     line_draws <- predict_at_theta(matrix(theta_new, n_draws, n, byrow = TRUE))
-    reference_draws <- predict_at_theta(theta_focal)
+    reference_draws <- predict_at_theta(focal_draws)
     full_prediction <- if(residuals != "none") {
       if(length(draws$lm_y_predicted) != n_draws * n_obs) {
         stop("Unexpected dimensions of 'lm_y_predicted'.", call. = FALSE)
@@ -598,7 +678,7 @@ lm_parameter_prediction <- function(
 
   line <- as.data.frame(summarize(line_draws))
   line$theta <- theta_new
-  theta_summary <- summarize(theta_focal)
+  theta_summary <- summarize(focal_draws)
   points <- data.frame(
     theta_lower = theta_summary[, "lower"]
     , theta = theta_summary[, "mean"]
@@ -613,123 +693,4 @@ lm_parameter_prediction <- function(
     , type = type, residuals = if(type == "bivariate") "none" else residuals
     , observation_unit = if(is.null(standata$n_trials)) "subject" else "trial"
   )
-}
-
-
-#' Plot the continuous-outcome relationship with MPT probabilities
-#'
-#' Conditional curves set LM random effects to zero and nonfocal MPT
-#' parameters to their draw-wise centering means unless supplied in theta_at.
-#' Trial fits use equal weights for MPT group means when centering; points
-#' remain individual trials. Partial residuals subtract the full fitted LM
-#' prediction, including its random effects, on the original outcome scale.
-#' Bivariate curves are descriptive OLS regressions across LM observations.
-#' Their intervals reflect posterior uncertainty in theta, not a separate
-#' bivariate outcome model. Unspecified factors retain the reference-design
-#' convention: their associated columns are zero, not averaged over levels.
-#'
-#' @method plot treestanfit
-#' @export
-
-plot.treestanfit <- function(
-    x
-    , pars
-    , component = c("mpt", "lm")
-    , type = c("conditional", "bivariate")
-    , at = NULL
-    , theta_at = NULL
-    , residuals = c("partial", "predictive", "none")
-    , conf.int = .95
-    , pt.col = "black"
-    , xlim = NULL
-    , ylim = NULL
-    , xlab = NULL
-    , ylab = NULL
-    , main = NULL
-    , ...
-) {
-
-  component <- match.arg(component)
-  type <- match.arg(type)
-  residuals <- match.arg(residuals)
-  if(component == "mpt") {
-    stop("Plots of the MPT model component are not yet implemented.", call. = FALSE)
-  }
-
-  parameter_names <- x@model_frame$parameter_names
-  free_names <- parameter_names[x@standata$is_constant == 0L]
-  if(missing(pars)) pars <- free_names
-  if(!is.character(pars) || anyNA(pars) || any(!nzchar(pars))) {
-    stop("'pars' must contain MPT parameter names.", call. = FALSE)
-  }
-  unknown <- setdiff(pars, parameter_names)
-  if(length(unknown)) {
-    stop("Unknown MPT parameters: ", paste(unknown, collapse = ", "), call. = FALSE)
-  }
-  constants <- setdiff(pars, free_names)
-  if(length(constants)) {
-    warning("Ignoring constant parameters: ", paste(constants, collapse = ", "), call. = FALSE)
-  }
-  pars <- unique(pars[pars %in% free_names])
-  if(!length(pars)) stop("No free MPT parameters to plot.", call. = FALSE)
-  if(!is.null(ylim) && (!is.numeric(ylim) || length(ylim) != 2L
-     || any(!is.finite(ylim)) || ylim[1L] >= ylim[2L])) {
-    stop("'ylim' must contain two increasing finite numbers.", call. = FALSE)
-  }
-
-  theta_range <- if(is.null(xlim)) c(0, 1) else xlim
-  prediction_data <- lm_prediction_data(x, type, residuals)
-  predictions <- setNames(lapply(pars, FUN = function(p) {
-    lm_parameter_prediction(
-      x, parameter = p, at = at, theta_at = theta_at, type = type
-      , residuals = residuals, conf.int = conf.int, theta_range = theta_range
-      , prediction_data = prediction_data
-    )
-  }), pars)
-
-  label_at <- function(value, j, default) {
-    if(is.null(value)) default else if(length(value) > 1L) value[[j]] else value
-  }
-  for(j in seq_along(pars)) {
-    p <- pars[j]
-    prediction <- predictions[[j]]
-    pts <- prediction$points
-    line <- prediction$line
-    ylim_p <- if(is.null(ylim)) {
-      range(line$lower, line$upper, pts$y_lower, pts$y_upper, finite = TRUE)
-    } else {
-      ylim
-    }
-
-    graphics::plot.new()
-    graphics::plot.window(xlim = theta_range, ylim = ylim_p, ...)
-
-    # Skip degenerate intervals; arrows() otherwise warns about zero length.
-    idx <- which(pts$theta_upper > pts$theta_lower)
-    if(length(idx)) graphics::arrows(
-      x0 = pts$theta_lower[idx], x1 = pts$theta_upper[idx], y0 = pts$y[idx]
-      , length = .02, code = 3, angle = 90, col = "grey70"
-    )
-    idx <- which(pts$y_upper > pts$y_lower)
-    if(type == "conditional" && length(idx)) graphics::arrows(
-      x0 = pts$theta[idx], y0 = pts$y_lower[idx], y1 = pts$y_upper[idx]
-      , length = .02, code = 3, angle = 90, col = "grey70"
-    )
-
-    graphics::lines(line$theta, line$mean)
-    graphics::lines(line$theta, line$lower, lty = "dashed")
-    graphics::lines(line$theta, line$upper, lty = "dashed")
-    graphics::points(pts$theta, pts$y, pch = 21, col = pt.col, bg = pt.col)
-    graphics::axis(side = 1)
-    graphics::axis(side = 2)
-    graphics::title(
-      xlab = label_at(xlab, j, p)
-      , ylab = if(is.null(ylab)) {
-        paste(deparse(x@lm_formula_frame$formula[[2L]]), collapse = " ")
-      } else ylab
-      , main = label_at(main, j, p)
-    )
-  }
-
-  invisible(predictions)
 }

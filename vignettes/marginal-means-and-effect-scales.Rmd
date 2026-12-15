@@ -1,5 +1,6 @@
 ---
 title: "Marginal Means and Effect Scales in Latent-Trait MPT Models"
+author: "Marius Barth"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Marginal Means and Effect Scales in Latent-Trait MPT Models}
@@ -16,7 +17,7 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-Latent-trait multinomial processing tree (MPT) models describe participant-specific process
+Latent-trait multinomial processing tree (MPT) models describe participant-level process
 probabilities by transforming normally distributed latent variables to the unit interval.
 This construction naturally accommodates heterogeneity between participants and correlations among
 MPT parameters.
@@ -54,12 +55,12 @@ Third, we introduce an optional joint prior on the marginal mean and participant
 Under this prior, the standard deviation of participant effects decreases as the marginal mean
 approaches zero or one, while the mean-probability interpretation of $\Phi(\eta)$ is retained.
 
-Finally, we discuss how direct access to marginal mean probabilities facilitates the formulation and
-testing of main effects and interactions.
+Finally, we discuss how direct access to marginal mean probabilities facilitates
+the formulation and testing of main effects and interactions.
 The same fitted cell means can be used to define effects as probability differences,
-probability ratios, odds ratios, or differences on the probit scale.
+probability ratios, odds ratios, probit differences, or Cohen's $h$.
 These alternatives represent different substantive hypotheses and should not be treated as
-interchangeable definitions of a single scale-free effect.
+interchangeable definitions of the same effects.
 
 The vignette is organized accordingly:
 
@@ -75,8 +76,8 @@ The vignette is organized accordingly:
 
 4. **The optional joint prior** relates participant heterogeneity to the marginal mean probability.
 
-5. **Main effects and interactions** compare additive, log-linear, logit-scale, and probit-scale
-   contrasts and discuss approaches to Bayesian estimation and hypothesis testing.
+5. **Main effects and interactions** compare probability, log-probability, logit, probit, and
+   angular contrasts and discuss approaches to Bayesian estimation and hypothesis testing.
 
 The discussion separates two questions that are sometimes conflated:
 
@@ -88,7 +89,7 @@ The scale of a main effect or interaction remains a substantive choice.
 
 ## The original latent-trait parameterization
 
-The latent-trait model proposed by Klauer represents an MPT parameter $\theta$ as the probit
+The latent-trait model proposed by Klauer (2010) represents an MPT parameter $\theta$ as the probit
 transformation of a normally distributed latent variable:
 
 $$
@@ -109,8 +110,8 @@ The parameter $\mu$ is the population location on the latent probit scale,
 whereas $\delta$ represents a participant-specific deviation from that location.
 The standard deviation $\sigma$ describes heterogeneity between participants.
 
-Because the probit transformation is monotonic, $\Phi(\mu)$ is the median of the distribution of
-participant-level probabilities:
+Because the probit transformation is monotonic,
+$\Phi(\mu)$ is the median of the distribution of participant-level probabilities:
 
 $$
 \operatorname{Md}(\theta)
@@ -143,9 +144,12 @@ E(\theta)
 \right).
 $$
 
-Thus, the mean of the participant-level probabilities depends on both the latent location $\mu$
-and the participant heterogeneity $\sigma$.
-As $\sigma$ increases, the marginal mean is pulled toward $0.5$, even when $\mu$ remains unchanged.
+Thus, the mean of the participant-level probabilities depends on both 
+the latent location $\mu$ and 
+the participant heterogeneity $\sigma$.
+As $\sigma$ increases,
+the marginal mean is pulled toward $.5$,
+even when $\mu$ remains unchanged.
 
 The original parameterization is therefore naturally interpreted in terms of the population median.
 The quantity $\Phi(\mu)$ describes the probability associated with the center of the latent-trait
@@ -157,11 +161,12 @@ participant-specific MPT probabilities.
 
 ## Mean-probability parameterization
 
-The package replaces the original latent location $\mu$ with a new latent-scale parameter $\eta$.
-Although $\mu$ and $\eta$ occupy the same probit scale, they have different interpretations.
+TreeStan optionally replaces the original latent location $\mu$ with a new latent-scale parameter $\eta$.
+Although $\mu$ and $\eta$ occupy the same probit scale, 
+they have different interpretations.
 
 In the original parameterization, $\mu$ is the mean of the participant-level latent distribution.
-In the mean-probability parameterization, $\eta$ is the probit-scale representation of the marginal
+In the mean-probability parameterization, $\eta$ is the direct probit-scale transform of the marginal
 mean probability:
 
 $$
@@ -180,9 +185,7 @@ $$
 \Phi^{-1}(m).
 $$
 
-The parameter $\eta$ is therefore not the conditional latent location around which participant effects
-vary.
-
+The parameter $\eta$ is therefore not the conditional latent location around which participant effects vary.
 If $\eta$ were inserted directly into the original latent-trait construction,
 
 $$
@@ -263,8 +266,7 @@ The revised parameterization therefore distinguishes between two latent-scale qu
 - $\eta$ is the probit-scale representation of the marginal mean probability;
 - $\widetilde{\eta}$ is the conditional latent location around which participant effects vary.
 
-The conditional latent location is derived from $\eta$ and $\sigma$ rather than estimated as an
-additional model parameter.
+The conditional latent location is derived from $\eta$ and $\sigma$.
 
 The relationship between the original and revised parameterizations can be summarized as follows:
 
@@ -292,31 +294,24 @@ where $X$ is the design matrix and $\beta$ contains the regression coefficients.
 
 The corresponding marginal mean probabilities are
 
-$$
-m
-=
-\Phi(X\beta).
-$$
+$$m = \Phi(X\beta).$$
 
 Thus, $\beta$ describes effects on the probit scale of the marginal mean probabilities.
-In contrast to the original parameterization, transforming the linear predictor directly yields the
+In contrast to the original parameterization,
+transforming the linear predictor directly yields the
 arithmetic mean of the participant-level MPT probabilities.
 
 For a design matrix $X_{\mathrm{marginal}}$ containing the cells or predictor combinations of interest,
-the marginal predictors are
+the marginal predictors are 
 
 $$
-\eta_{\mathrm{marginal}}
-=
-X_{\mathrm{marginal}}\beta,
+\eta_{\mathrm{marginal}} = X_{\mathrm{marginal}}\beta,
 $$
 
 and the corresponding marginal means are
 
 $$
-m_{\mathrm{marginal}}
-=
-\Phi(X_{\mathrm{marginal}}\beta).
+m_{\mathrm{marginal}} = \Phi(X_{\mathrm{marginal}}\beta).
 $$
 
 In the Stan implementation, the linear predictor, marginal mean, and conditional latent location are
@@ -365,12 +360,10 @@ $$
 The model-implied marginal means should be distinguished from averages of the sampled participant
 parameters in a finite data set.
 
-The arithmetic average
+The arithmetic mean
 
 $$
-\frac{1}{N}
-\sum_{s=1}^{N}
-\theta_s
+\frac{1}{N} \sum_{s=1}^{N} \theta_s
 $$
 
 depends on the particular participant effects represented in a posterior draw.
@@ -378,9 +371,7 @@ depends on the particular participant effects represented in a posterior draw.
 By contrast,
 
 $$
-m
-=
-E(\theta)
+m = E(\theta)
 $$
 
 is a population quantity obtained by integrating over the participant-effect distribution.
@@ -394,34 +385,25 @@ mean probability.
 Without the optional joint prior, the participant effect has standard deviation $\sigma$:
 
 $$
-\delta
-\sim
-\mathcal{N}(0,\sigma).
+\delta \sim \mathcal{N}(0,\sigma).
 $$
 
 The same standard deviation therefore applies across experimental conditions for a given MPT
 parameter.
 
-The package additionally provides an optional joint prior that allows participant heterogeneity to
+TreeStan additionally provides an optional joint prior that allows participant heterogeneity to
 depend on the marginal mean probability.
 
 With this prior, the effective standard deviation is
 
 $$
-\sigma_{\mathrm{eff}}
-=
-\sigma
-\sqrt{
-  4m(1-m)
-},
+\sigma_{\mathrm{eff}} = \sigma \sqrt{4m(1-m)},
 $$
 
 where
 
 $$
-m
-=
-\Phi(\eta).
+m = \Phi(\eta).
 $$
 
 The attenuation factor
@@ -432,7 +414,7 @@ $$
 
 equals one when $m=0.5$ and approaches zero as $m$ approaches zero or one.
 
-Consequently, $\sigma$ represents the maximum or base standard deviation,
+Consequently, $\sigma$ represents the maximum or *base* standard deviation,
 whereas $\sigma_{\mathrm{eff}}$ is the standard deviation that applies at a particular marginal mean.
 
 The participant-level model becomes
@@ -478,61 +460,12 @@ $$
 
 even though the amount of participant heterogeneity now depends on the marginal mean.
 
-The corresponding implementation is:
-
-```stan
-eta = X * beta;
-mean_probability = Phi(eta);
-
-effective_sigma = rep_matrix(sigma', n_subjs);
-
-if (joint_prior) {
-  effective_sigma = effective_sigma .* sqrt(
-    4 * mean_probability .* (1 - mean_probability)
-  );
-}
-
-delta = (L_Omega * delta_raw)' .* effective_sigma;
-
-eta_tilde = eta .* sqrt(
-  1 + square(effective_sigma)
-);
-```
-
 The two components of the model have separate roles:
 
-- the mean-probability parameterization makes `Phi(eta)` the marginal mean probability;
+- the mean-probability parameterization makes $\Phi(\eta)$ the marginal mean probability;
 - the optional joint prior allows participant heterogeneity to vary with that mean.
 
-The joint prior is therefore a modeling choice rather than a mathematical requirement of the
-mean-probability parameterization.
 
-### Interpretation of the joint prior
-
-The joint prior reflects the idea that less participant variation may be plausible when a process
-probability is close to zero or one.
-
-When $m=0.5$,
-
-$$
-\sigma_{\mathrm{eff}}
-=
-\sigma.
-$$
-
-When $m$ approaches either boundary,
-
-$$
-\sigma_{\mathrm{eff}}
-\longrightarrow
-0.
-$$
-
-The parameter $\sigma$ should therefore be interpreted as the largest latent-scale standard deviation
-permitted by the prior rather than as the standard deviation in every design cell.
-
-The attenuation is symmetric around $m=0.5$ and depends on the marginal mean,
-not on the conditional latent location.
 
 ### Multivariate participant effects
 
@@ -592,11 +525,11 @@ represents a base covariance matrix when the joint prior is enabled.
 
 ## Main effects and interactions
 
-The mean-probability parameterization provides direct access to marginal cell means on the probability
-scale.
+The mean-probability parameterization provides direct access to
+marginal cell means on the probability scale.
 
-This makes it possible to formulate main effects and interactions on several scales without changing
-the participant-level MPT model.
+This makes it possible to formulate main effects and interactions on several scales
+without changing the participant-level MPT model.
 
 Consider a two-by-two design with marginal cell means
 
@@ -719,10 +652,10 @@ $$
 \frac{m_{10}}{m_{00}}.
 $$
 
-Kuhlmann, Erdfelder, and Moshagen (2019) advocate this log-linear interaction concept for MPT
-parameters.
-Their proposed parameterization expresses main effects as shrinkage ratios and compares these ratios
-across conditions.
+Kuhlmann, Erdfelder, and Moshagen (2019) advocate this 
+log-linear interaction concept for MPT parameters.
+Their proposed parameterization expresses main effects as shrinkage ratios and
+compares these ratios across conditions.
 
 A log-probability effect describes a relative change in the probability of a process.
 It should not be confused with a logit effect, which describes a relative change in the odds.
@@ -805,8 +738,36 @@ $$
 Consequently, omitting an interaction term from the model formula imposes a null interaction on the
 probit scale.
 
-It does not generally impose a null interaction on the probability, log-probability,
-or logit scale.
+Under this restriction, interactions on the probability, log-probability, logit, and angular
+scales can still be nonzero.
+
+### Angular scale (Cohen's $h$)
+
+Cohen (1988, Section 6.2) defines the signed effect size $h$ for two proportions as the difference
+between their angular transformations. Applied to two marginal mean process probabilities, it is
+
+$$
+g_{\mathrm{ang}}(m)=2\arcsin\!\left(\sqrt{m}\right),
+\qquad
+h(m_1,m_0)=g_{\mathrm{ang}}(m_1)-g_{\mathrm{ang}}(m_0).
+$$
+
+The transformation is increasing and defined on the entire unit interval, including zero and one.
+A given probability difference yields a larger $|h|$ near either boundary than around $0.5$.
+
+In the two-by-two design, the simple effects of $A$ are $h_0=h(m_{10},m_{00})$ at $B=0$
+and $h_1=h(m_{11},m_{01})$ at $B=1$. The corresponding factorial contrasts are
+
+$$
+\Delta_A^{(\mathrm{ang})}=\frac{h_0+h_1}{2},
+\qquad
+I_{AB}^{(\mathrm{ang})}=h_1-h_0.
+$$
+
+A null angular interaction states that the signed Cohen's $h$ for factor $A$ is the same at both
+levels of factor $B$. The average main effect gives equal weight to the two simple effects on the
+angular scale. Applying Cohen's $h$ to the two probability means averaged over $B$ defines a
+different estimand because the angular transformation is nonlinear.
 
 ## What does boundedness imply?
 
@@ -906,6 +867,8 @@ $$
 I_{AB}^{(\log)}=0.
 $$
 
+The angular-scale null requires $h(m_{11},m_{01})=h(m_{10},m_{00})$.
+
 A test of a regression coefficient and a test of a derived contrast among marginal cell means are
 therefore generally different hypotheses.
 
@@ -974,7 +937,12 @@ contrast_2x2(cell_means)
 contrast_2x2(cell_means, transform = log)
 contrast_2x2(cell_means, transform = qlogis)
 contrast_2x2(cell_means, transform = qnorm)
+contrast_2x2(cell_means, transform = function(m) 2 * asin(sqrt(m)))
 ```
+
+In this example, factor $A$ increases the process probability by $0.15$ at both levels of $B$.
+The corresponding Cohen's $h$ values are approximately $0.302$ at $B=0$ and $0.322$ at $B=1$.
+Their difference yields an angular interaction of about $0.021$.
 
 The resulting values are expressed in different units and should not be compared as alternative
 numerical estimates of a single scale-free effect.
@@ -1001,13 +969,6 @@ For example, evidence for a positive probability-scale interaction is not equiva
 positive log-probability interaction.
 
 ## Bayesian hypothesis testing
-
-Estimation and hypothesis testing should be distinguished.
-
-Under a continuous prior, the posterior probability that an unrestricted continuous contrast is
-exactly zero is itself zero.
-A credible interval containing zero is therefore not a posterior probability for a point-null
-hypothesis.
 
 Several Bayesian approaches are available.
 
@@ -1056,8 +1017,8 @@ The approach is particularly convenient for hypotheses defined as regions of the
 parameter space.
 
 The result depends on the induced prior distribution of the contrast.
-A prior that appears symmetric on the probit scale need not be symmetric on the probability,
-log-probability, or logit scale.
+A prior that appears symmetric on the probit scale can induce asymmetric contrasts on the probability,
+log-probability, logit, or angular scale.
 
 Prior draws of the derived contrast should therefore be examined directly.
 
@@ -1081,10 +1042,11 @@ the unrestricted model.
 
 The restricted parameterization must impose the null on the intended scale:
 
-- omitting the formula interaction imposes the probit-scale null;
-- an additive probability-scale null requires a restriction among the marginal means;
-- a log-linear null requires equality of probability ratios;
-- a logit-scale null requires equality of odds ratios.
+- Omitting the formula interaction imposes the probit-scale null.
+- An additive probability-scale null requires a restriction among the marginal means.
+- A log-linear null requires equality of probability ratios.
+- A logit-scale null requires equality of odds ratios.
+- An angular-scale null requires equality of signed Cohen's $h$ values.
 
 A second option is the Savage--Dickey density ratio.
 
@@ -1125,15 +1087,14 @@ absence of an interaction without naming the scale on which that coefficient is 
    or interaction.
 
 2. Use marginal cell means as the common starting point for contrasts on the probability,
-   log-probability, logit, and probit scales.
+   log-probability, logit, probit, and angular scales.
 
 3. Fit a saturated cell-means model when several interaction definitions are to be examined,
    or when the preferred scale should not be imposed through the regression formula.
 
 4. Interpret a missing formula interaction as a probit-scale restriction.
 
-5. For estimation, calculate the desired contrast for every posterior draw and summarize its posterior
-   distribution.
+5. For estimation, calculate the desired contrast for every posterior draw and summarize its posterior distribution.
 
 6. For directional or interval hypotheses, report posterior probabilities and,
    where appropriate, compare posterior with prior odds.
@@ -1158,14 +1119,7 @@ Its probit transformation, $\Phi(\mu)$, is the median of the participant-level M
 whereas their arithmetic mean also depends on participant heterogeneity.
 
 The mean-probability parameterization replaces $\mu$ with $\eta$.
-The parameter $\eta$ is the probit-scale representation of the marginal mean probability and is modeled
-as the linear predictor
-
-$$
-\eta
-=
-X\beta.
-$$
+The parameter $\eta$ is the probit-scale representation of the marginal mean probability and is modeled as the linear predictor $\eta = X\beta$.
 
 The conditional latent location $\widetilde{\eta}$ is adjusted so that
 
@@ -1181,11 +1135,15 @@ without changing the specified marginal means.
 Together, these features make population cell means directly available for substantive contrasts.
 They do not select a unique definition of a main effect or interaction.
 
-Additive, multiplicative, logit-scale, and probit-scale contrasts remain distinct hypotheses.
-The appropriate choice depends on whether the scientific theory concerns absolute probability changes,
-relative probability changes, odds, or latent propensities.
+Probability differences, probability ratios, odds ratios, probit differences, and angular contrasts
+define different hypotheses.
 
 ## References
+
+Cohen, J. (1988).
+*Statistical power analysis for the behavioral sciences* (2nd ed.).
+Lawrence Erlbaum Associates.
+https://doi.org/10.4324/9780203771587
 
 Klauer, K. C. (2010).
 Hierarchical multinomial processing tree models: A latent-trait approach.

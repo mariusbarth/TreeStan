@@ -46,8 +46,6 @@ test_that("fit_mpt fits a trial-level latent-trait model", {
     , formula = ~ 1 + (1 | subject)
     , chains = 3L
     , cores = 3L
-    , refresh = 50L
-    , iter = 1000L
     , seed = 123
   )
 
@@ -132,43 +130,5 @@ test_that("fit_mpt fits a trial-level latent-trait model", {
     , rep(1L, 3L)
   )
 
-
-  # Posterior trial-level theta ----------------------------------------------
-
-  theta <- rstan::extract(
-    fit
-    , pars = "theta"
-  )[[1L]]
-
-  expect_equal(
-    dim(theta)[2:3]
-    , c(
-      nrow(data)
-      , fit@model_frame$n_params
-    )
-  )
-
-  expect_true(
-    all(theta > 0 & theta < 1)
-  )
-
-
-  # Posterior predictive responses ------------------------------------------
-
-  y_rep <- rstan::extract(
-    fit
-    , pars = "y_rep"
-  )[[1L]]
-
-  expect_equal(
-    ncol(y_rep)
-    , nrow(data)
-  )
-
-  expect_true(
-    all(
-      y_rep >= 1L
-      & y_rep <= fit@model_frame$n_cats
-    )
-  )
 })
+

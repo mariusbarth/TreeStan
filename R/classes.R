@@ -27,6 +27,7 @@ setClass(
     , formula_frame = "compiled_mpt_formula"
     , lm_formula_frame = "compiled_lm_formula_OR_NULL"
     , standata = "list"
+    , data = "data.frame"
   )
 )
 

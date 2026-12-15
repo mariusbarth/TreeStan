@@ -6,8 +6,9 @@
 \usage{
 fit_mpt(
   model,
-  data,
   restrictions,
+  data,
+  response = NULL,
   formula = ~1,
   lm_formula = NULL,
   chains = 4L,
@@ -15,31 +16,110 @@ fit_mpt(
   refresh = 0L,
   verbose = interactive(),
   parameterization = c("marginal_mean", "latent_location"),
-  joint_prior = TRUE,
+  joint_prior = FALSE,
+  save_trial_parameters = FALSE,
+  beta_prior_sd = NULL,
   ...
 )
 }
 \arguments{
 \item{model}{Character. Path to a file containing the MPT model equations.}
 
-\item{data}{A data frame containing the observed data. The column names must match the category names in the MPT model}
-
 \item{restrictions}{A list of parameter restrictions. See details.}
 
+\item{data}{A data frame containing the observed data.}
+
+\item{response}{Optional character naming the MPT response column.
+If supplied, \code{data} is interpreted as trial-level data with one row per
+trial. If \code{NULL}, category counts are expected in separate columns.}
+
 \item{formula}{An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).}
+
+\item{lm_formula}{Optional formula specifying the continuous-outcome model.
+Use \code{theta(D)} for a centered process-probability predictor,
+\code{theta(D, center = FALSE)} for its uncentered value, \code{delta(D)} for
+the correlated latent-normal deviation of free MPT parameter \code{D}, or
+\code{mu(D)} for its latent normal location before adding that deviation.
+These terms can be combined with observed predictors and formula
+interactions. Trial-level models also support them in outcome random slopes.}
 
 \item{chains}{Integer. Number of Markov chains to run. Default is 4.}
 
 \item{cores}{Integer. Number of CPU cores to use for parallel processing. Default is 4.}
 
-\item{verbose}{Logical. If TRUE, prints additional information during processing. Default is FALSE.}
+\item{refresh}{Integer. Number of sampling iterations between progress updates.
+Default is 0, which suppresses sampling progress output.}
+
+\item{verbose}{Logical. If \code{TRUE}, print additional information during
+processing. Defaults to \code{interactive()}.}
+
+\item{parameterization}{Character. Parameterization of the MPT regression.
+With \code{"marginal_mean"} (the default), the standard-normal cumulative
+distribution function applied to the fixed-effects linear predictor gives
+the population mean process probability after integrating over random
+effects. With \code{"latent_location"}, the linear predictor is the location of
+the latent normal distribution; its standard-normal cumulative distribution
+function gives the population median process probability, and the population
+mean also depends on random-effect variance.}
+
+\item{joint_prior}{Logical. Whether to attenuate random-effect standard
+deviations by \code{sqrt(4 * m * (1 - m))}, where \code{m} is the population mean
+process probability. Default is \code{FALSE}. This reduces heterogeneity near
+probabilities of zero and one while preserving the specified population
+mean. Only applies when \code{parameterization = "marginal_mean"}; ignored for
+\code{"latent_location"}.}
+
+\item{save_trial_parameters}{Logical. Save posterior draws of trial-specific
+\code{theta}, \code{delta}, and \code{latent_location}? Default is \code{FALSE} to reduce memory
+use. Set to \code{TRUE} to extract these draws or plot continuous-outcome
+relationships from a trial-level fit. These quantities are still computed
+during sampling and can be used in \code{lm_formula} regardless of this option.
+Only applies to trial-level models.}
+
+\item{beta_prior_sd}{Scale of fixed-effects prior. Experimental, might
+be removed in a future release.}
 
 \item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
-
-\item{lm_y}{An optional numeric vector containing the outcome variable for mediation analysis. Default is NULL (no mediation).}
+}
+\value{
+An S4 object of class \code{treestanfit}, extending \link[rstan:stanfit-class]{rstan::stanfit},
+containing posterior draws, the model and formula specifications, and the
+data supplied to Stan. Use \code{summary()} to summarize the fitted model and
+\code{coef()} to extract posterior draws of model parameters.
 }
 \description{
 This function fits a latent-trait MPT model to the provided data using Stan.
 It allows for the inclusion of predictors for the latent traits and can also
 perform mediation analysis if an outcome variable is provided.
+}
+\details{
+In \code{lm_formula}, \code{delta(parameter)} uses the effective random contribution
+that enters the probit predictor of the MPT process probability. It includes
+correlated random effects and any attenuation induced by \code{joint_prior}.
+For subject-level models this is the subject's latent deviation; for
+trial-level models it is the sum of the trial's random-intercept and
+random-slope contributions. It is not recentered over the observed sample.
+A parameter without trial-level MPT random effects has a zero \code{delta()}
+predictor. Only free MPT parameters can be used in latent predictor terms.
+
+The \code{mu(parameter)} predictor always uses \code{latent_location}, under either
+MPT parameterization. Under \code{"marginal_mean"}, this includes the variance
+adjustment that preserves the specified population mean probability and
+any dependence of that adjustment on \code{joint_prior}. Under \code{"latent_location"},
+it is the fixed-effects linear predictor. Thus, apart from the numerical
+boundary adjustment, \code{theta(D, center = FALSE) = pnorm(mu(D) + delta(D))}.
+The \code{mu()} term is not empirically centered. Its value under \code{"marginal_mean"}
+differs from \code{summary(fit)$mu}, which reports the unadjusted reference-grid
+fixed-effects predictor. For example, \code{lm_formula = y ~ mu(D) + delta(D)}
+includes the latent location and individual deviation as separate predictors.
+
+Outcome coefficients for \code{mu()} and \code{delta()} express effects per unit on
+their latent-normal scale, with the outcome standardized. For continuous-outcome plots,
+use \code{plot(fit, component = "lm", pars = "D", predictor = "delta")}.
+Conditional plots hold other latent deviations at zero unless specified in
+\code{delta_at}, and hold probability predictors at their draw-wise means unless
+specified in \code{theta_at}. Each plot varies its selected predictor while
+holding the other latent predictors fixed. Use \code{predictor = "mu"} to plot
+latent locations. Other latent locations are held at their draw-wise means
+unless specified in \code{mu_at}.
 }
