@@ -2,41 +2,36 @@
 % Please edit documentation in R/fit_eiv.R
 \name{fit_eiv}
 \alias{fit_eiv}
-\title{Estimate Latent-Trait Multinomial Processing Tree Models}
+\title{Fit the subject-level errors-in-variables model}
 \usage{
 fit_eiv(
-  eqn_file,
-  restrictions,
+  formula = list(dprime(visibility) ~ 1 + (1 | subject), dprime(task) ~ 1 + (1 |
+    subject), dprime(conditioning) ~ dprime(visibility) + (1 | subject), Binomial(k_vis,
+    n_vis) ~ dprime(visibility, by = prime), Binomial(k_con, n_con) ~ dprime(task, by =
+    target) + dprime(conditioning, by = prime)),
   data,
-  formula = ~1,
   chains = 4L,
   cores = min(chains, parallel::detectCores()),
   refresh = 0L,
-  link = c("gamma", "lognormal", "exponential", "inv_gamma", "gamma_zi",
+  link = c("gamma", "lognormal", "positive_normal", "gamma_zi", "lognormal_zi",
     "positive_normal_zi"),
-  priors = c(set_prior("mu_d_prime_vis", family = "exponential", rate = 2.2),
-    set_prior("sigma_d_prime_vis", family = "gamma", shape = 1.5, rate = 1.1),
-    set_prior("phi_d_prime_vis", family = "logit_logistic", location = 0.6, scale = 0.8)),
   ...
 )
 }
 \arguments{
-\item{eqn_file}{Character. Path to a file containing the MPT model equations.}
+\item{formula}{Three latent and two measurement formulas. The shared grouping
+column is inferred from the latent formulas; see \code{\link[=parse_eiv_model]{parse_eiv_model()}}.}
 
-\item{restrictions}{A list of parameter restrictions. See details.}
+\item{data}{One data frame containing trial-level or aggregated counts for
+both measurements. All response columns for an absent measurement are NA.}
 
-\item{data}{A data frame containing the observed data. The column names must match the category names in the MPT model}
+\item{chains, cores, refresh}{Arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
 
-\item{formula}{An optional formula specifying the predictors for the latent traits. Default is ~ 1 (intercept only).}
-
-\item{chains}{Integer. Number of Markov chains to run. Default is 4.}
-
-\item{cores}{Integer. Number of CPU cores to use for parallel processing. Default is 4.}
+\item{link}{Distribution of the nonnegative visibility effects. Appending
+\verb{_zi} selects the corresponding spike-and-slab distribution.}
 
 \item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
 }
 \description{
-This function fits a latent-trait MPT model to the provided data using Stan.
-It allows for the inclusion of predictors for the latent traits and can also
-perform mediation analysis if an outcome variable is provided.
+Fit the subject-level errors-in-variables model
 }

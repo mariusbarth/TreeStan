@@ -32,9 +32,8 @@ vignettes/*.pdf
 *.utf8.md
 *.knit.md
 
-# Shiny token, see https://shiny.rstudio.com/articles/shinyapps.html
-rsconnect/
 inst/doc
+src/*.h
 src/*.o
 src/*.so
 man/*

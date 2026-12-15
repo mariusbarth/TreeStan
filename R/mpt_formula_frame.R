@@ -10,8 +10,9 @@ compile_mpt_formula <- function(x, data, ...) {
 }
 
 
-
+#' @method compile_mpt_formula parsed_mpt_formula
 #' @keywords internal
+
 compile_mpt_formula.parsed_mpt_formula <- function(
     x
     , data

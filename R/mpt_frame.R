@@ -103,6 +103,7 @@ add_restrictions <- function(x, restrictions = NULL, ...) {
 # Equality restrictions are applied by renaming terms.
 # Numerical constants are simply recorded.
 
+#' @method add_restrictions parsed_eqn
 #' @keywords internal
 
 add_restrictions.parsed_eqn <- function(x, restrictions = NULL, verbose = FALSE) {
