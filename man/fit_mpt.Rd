@@ -18,6 +18,7 @@ fit_mpt(
   parameterization = c("marginal_mean", "latent_location"),
   joint_prior = FALSE,
   save_trial_parameters = FALSE,
+  beta_prior_sd = NULL,
   ...
 )
 }
@@ -74,6 +75,9 @@ use. Set to \code{TRUE} to extract these draws or plot continuous-outcome
 relationships from a trial-level fit. These quantities are still computed
 during sampling and can be used in \code{lm_formula} regardless of this option.
 Only applies to trial-level models.}
+
+\item{beta_prior_sd}{Scale of fixed-effects prior. Experimental, might
+be removed in a future release.}
 
 \item{...}{Further arguments passed to \code{\link[rstan:sampling]{rstan::sampling()}}.}
 }

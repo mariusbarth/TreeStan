@@ -38,10 +38,10 @@ library(TreeStan)
 
 kuhlmann <- read.csv2(
   system.file("extdata/Kuhlmann_dl7.csv", package = "TreeStan")
-)
-kuhlmann$ExpCond <- factor(kuhlmann$ExpCond, levels = 1:2, labels = c("A", "B"))
-
-model <- system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
+) |>
+  within({
+    ExpCond <- factor(ExpCond, levels = 1:2, labels = c("A", "B"))
+  })
 ```
 
 Use `fit_mpt()` to estimate the model. The optional `formula` argument
@@ -50,8 +50,8 @@ between the two experimental conditions. Omit it to fit an
 intercept-only model.
 
 ``` r
-fit <- fit_mpt(
-    model = model
+model <- fit_mpt(
+    model = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
     , data = kuhlmann
     , formula = ~ ExpCond
 )
@@ -61,8 +61,8 @@ Use `summary()` for parameter estimates and posterior-predictive checks,
 and `coef()` to extract posterior draws as `posterior::rvar` objects:
 
 ``` r
-summary(fit)
-theta <- coef(fit, pars = "theta")
+summary(model)
+theta <- coef(model, pars = "theta")
 ```
 
 ## Vignettes

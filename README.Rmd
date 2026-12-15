@@ -10,8 +10,7 @@ output: github_document
 [![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
 <!-- badges: end -->
 
-TreeStan is an R package for estimating and comparing hierarchical multinomial
-processing tree (MPT) models.
+TreeStan is an R package for estimating and comparing hierarchical multinomial processing tree (MPT) models.
 It is aimed at providing convenient user-level functions on top of [Stan](https://mc-stan.org) and
 the [bridgesampling](https://github.com/quentingronau/bridgesampling) package.
 It is currently in active development and should be considered alpha.
@@ -20,7 +19,9 @@ It is currently in active development and should be considered alpha.
 
 TreeStan can be installed from GitHub with:
 
-```r
+```{r}
+#| label: install-package
+#| eval: false
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("mariusbarth/TreeStan")
 ```
@@ -39,10 +40,11 @@ library(TreeStan)
 
 kuhlmann <- read.csv2(
   system.file("extdata/Kuhlmann_dl7.csv", package = "TreeStan")
-)
-kuhlmann$ExpCond <- factor(kuhlmann$ExpCond, levels = 1:2, labels = c("A", "B"))
+) |>
+  within({
+    ExpCond <- factor(ExpCond, levels = 1:2, labels = c("A", "B"))
+  })
 
-model <- system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
 ```
 
 Use `fit_mpt()` to estimate the model. The optional `formula` argument adds
@@ -53,8 +55,8 @@ experimental conditions. Omit it to fit an intercept-only model.
 #| label: fit-model
 #| eval: false
 
-fit <- fit_mpt(
-    model = model
+model <- fit_mpt(
+    model = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
     , data = kuhlmann
     , formula = ~ ExpCond
 )
@@ -67,8 +69,8 @@ Use `summary()` for parameter estimates and posterior-predictive checks, and
 #| label: inspect-fit
 #| eval: false
 
-summary(fit)
-theta <- coef(fit, pars = "theta")
+summary(model)
+theta <- coef(model, pars = "theta")
 ```
 
 ## Vignettes

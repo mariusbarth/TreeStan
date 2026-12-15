@@ -5,8 +5,7 @@
 #' the [base::summary()] method for objects of class `treestanfit`.
 #'
 #' @inheritParams base::summary object
-#' @param pars Currently unused. The method summarizes a fixed set of model
-#'   quantities.
+#' @param pars A character vector of parameter names.
 #' @param probs Numeric vector of probabilities in `[0, 1]` specifying the
 #'   posterior quantiles to compute. Defaults to `c(0.025, 0.975)`.
 #' @param ... Additional arguments. Currently unused.
@@ -125,9 +124,16 @@
 setMethod(
   "summary"
   , signature = c(object = "treestanfit")
-  , definition = function(object, pars = "theta", probs = c(.025, .975), ...) {
+  , definition = function(
+    object
+    , pars = c("mean", "sigma", "rho", "adequacy", "fixed_effects")
+    , probs = c(.025, .975)
+    , ...
+  ) {
 
-    # for now , we branch wrt model, but will make this fully consistent.
+    pars <- match.arg(pars, several.ok = TRUE)
+
+    # for now, we branch wrt model, but will make this fully consistent.
     trial_level <- inherits(object@formula_frame, "compiled_trial_formula")
 
     parameter_names <- names(object@parameter_index)
@@ -212,7 +218,10 @@ setMethod(
             object
             , pars = "sigma"
             , probs = probs
-          )$summary, make.names = FALSE, check.names = FALSE)
+          )$summary
+          , make.names = FALSE
+          , check.names = FALSE
+        )
       )
     }
     rownames(sigma) <- NULL
@@ -234,10 +243,10 @@ setMethod(
 
 
     # Model adequacy ----
-    adequacy <- NULL
+
 
     t_stats <- rstan::extract(object, pars = c("t1_observed", "t1_rep", "t2_observed", "t2_rep"))
-    t_means <- lapply(t_stats, mean)
+    t_means <- lapply(t_stats, FUN = mean)
 
     individual_t <- rstan::extract(object, pars = c("t1_individual_rep", "t1_individual_observed"))
 
@@ -381,3 +390,5 @@ setMethod(
       )
   }
 )
+
+

@@ -44,6 +44,8 @@
 #'   relationships from a trial-level fit. These quantities are still computed
 #'   during sampling and can be used in `lm_formula` regardless of this option.
 #'   Only applies to trial-level models.
+#' @param beta_prior_sd Scale of fixed-effects prior. Experimental, might
+#'   be removed in a future release.
 #' @param ... Further arguments passed to [rstan::sampling()].
 #'
 #' @returns An S4 object of class `treestanfit`, extending [rstan::stanfit-class],
@@ -98,12 +100,12 @@ fit_mpt <- function(
   , parameterization = c("marginal_mean", "latent_location")
   , joint_prior = FALSE
   , save_trial_parameters = FALSE
+  , beta_prior_sd = NULL
   , ...
 ) {
 
   args <- list(...)
 
-  beta_prior_sd <- args$beta_prior_sd # intermediate, non-documented interface
 
   # Filter deprecated arguments
   if(length(args$lm_y)) stop("Argument 'lm_y' is deprecated. Please check ?fit_mpt for remedies.")
