@@ -1,0 +1,24 @@
+
+if(is.null(meta$Date)) {
+  date <- Sys.Date()
+} else {
+  date <- meta$Date
+}
+
+year <- format(as.Date(date), format = "%Y")
+note <- paste("R package version", meta$Version)
+url  <- "https://github.com/mariusbarth/TreeStan"
+
+bibentry(
+  bibtype = "Manual"
+  , textVersion = sprintf(
+    "Barth, M., Aust, F. (%s). TreeStan: Hierarchical multinomial processing tree models using Stan. %s. Retrieved from %s.", year, note, url
+  )
+  , title = "{TreeStan}: Hierarchical multinomial processing tree models using {Stan}"
+  , author = c(person("Marius", "Barth"), person("Frederik", "Aust"))
+  , year = year
+  , note = note
+  , url = url
+  # , doi = "10.32614/CRAN.package.tinylabels"
+)
+
