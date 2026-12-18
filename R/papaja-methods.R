@@ -92,14 +92,15 @@ apa_print.treestanfit <- function(
     z <- y[, paste0("parameter_", 1:2), drop = FALSE]
     term_names <-papaja::sanitize_terms(as.character(interaction(z, sep = "_")))
 
-    z$estimate <- papaja::apa_num(y$mean, digits = digits, gt1 = FALSE, ...)
+    z$estimate <- papaja::apa_num(y$mean, digits = digits, ...) |>
+      sub(pattern = "^0[.]", replacement = ".")
     z$conf.int <- papaja::apa_interval(
       y[, ci_columns, drop = FALSE]
       , digits = digits
       , conf.int = conf.int
-      , gt1 = FALSE
       , ...
-    )
+    ) |>
+      gsub(pattern = "0[.]", replacement = ".")
     est_label <- "$\\rho$"
 
     tinylabels::variable_labels(z) <- list(
