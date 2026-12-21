@@ -1,0 +1,91 @@
+---
+title: "Estimating a trial-level model"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Estimating a trial-level model}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(TreeStan)
+```
+
+## Trial-level model
+
+```{r}
+# We use sum-to-zero contrasts (i.e., effects coding)
+options(contrasts = c("contr.sum", "contr.poly"))
+
+model <- system.file(
+  "extdata/2htsm.eqn"
+  , package = "TreeStan"
+)
+
+restrictions <- list(
+  D = c("D1", "D2", "D3")
+  , d = c("d1", "d2")
+  , g = c("g", "a")
+)
+
+model_frame <- TreeStan:::mpt_frame(
+  model
+  , restrictions = restrictions
+)
+```
+
+```{r}
+kuhlmann <- read.csv2(
+  system.file("extdata/Kuhlmann_dl7.csv", package = "TreeStan")
+) |>
+  within({
+    ExpCond <- factor(ExpCond, levels = 1:2, labels = LETTERS[1:2])
+  })
+
+
+trial_data <- kuhlmann |>
+  tidyr::pivot_longer(
+    cols = tidyselect::all_of(model_frame$category_names)
+    , names_to = "category"
+    , values_to = "n"
+  ) |>
+  tidyr::uncount(
+    weights = n
+  )
+```
+
+```{r}
+all_conditions_trial <- fit_mpt(
+  model = model
+  , data = trial_data
+  , response = "category"
+  , restrictions = restrictions
+  , formula = ~ ExpCond + (1 | Subject)
+  , iter = 5e2
+)
+summary(all_conditions_trial)
+```
+
+## Trial-level model with continuous outcome
+
+```{r}
+trial_data$continuous_outcome <- rnorm(n = nrow(trial_data))
+
+continuous_outcome_trial <- fit_mpt(
+  model = model
+  , data = trial_data
+  , response = "category"
+  , restrictions = restrictions
+  , formula = ~ ExpCond + (1 | Subject)
+  , lm_formula = continuous_outcome ~ theta(D)
+  , iter = 5e2
+)
+summary(continuous_outcome_trial)
+```

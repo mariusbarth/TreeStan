@@ -293,6 +293,7 @@ setMethod(
     fixed_effects <- cbind(
       list2DF(list(
         term = object@formula_frame$beta_terms[beta_idx]
+        , parameter = free_parameter_names[object@formula_frame$beta_param[beta_idx]]
       ))
       , beta_summary[
         , c("mean", grep("%$", names(beta_summary), value = TRUE))
