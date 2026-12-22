@@ -25,7 +25,8 @@ library(TreeStan)
 set.seed(42)
 ```
 
-This vignette illustrates how to estimate latent-trait MPT models (Klauer, 2010) with **TreeStan**. We first estimate separate models for two experimental conditions and then fit both
+This vignette illustrates how to estimate latent-trait MPT models [@klauer_hierarchical_2010] with
+**TreeStan**. We first estimate separate models for two experimental conditions and then fit both
 conditions jointly using a model formula.
 
 ## Separate models by condition
@@ -50,6 +51,7 @@ Separate models can be estimated by fitting the same MPT model to each subset of
 condition_1 <- fit_mpt(
   model = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
   , data   = subset(kuhlmann, ExpCond == "A")
+  , parameterization = "latent_location"
 )
 
 condition_2 <- fit_mpt(
@@ -65,11 +67,15 @@ The `summary()` provides a detailed overview of parameter estimates and posterio
 summary(condition_1)
 ```
 
-In this example the posterior-predictive checks developed by @klauer_hierarchical_2010 may be reported as
-$\bar{T}_1^\mathrm{obs} = .29$,  $\bar{T}_1^\mathrm{rep} = .24$, $p_B = .361$
-and
-$\bar{T}_2^\mathrm{obs} = 21.59$,  $\bar{T}_2^\mathrm{rep} = 19.89$, $p_B = .410$,
-respectively.
+TreeStan uses a reference grid to derive marginal predictions for MPT parameters.
+For each reference-grid row,
+the summary method returns the marginal means of MPT parameters $E(\theta)$ and,
+depending on the specific parameterization, the latent location $\eta$ or $\mu$.
+It also reports random-effect standard deviations and correlation on the probit scale.
+Finally,
+posterior-predictive checks $T_1$ and $T_2$ [@klauer_hierarchical_2010] are reported.
+
+
 
 
 ## Multiple conditions
@@ -98,11 +104,12 @@ all_conditions <- fit_mpt(
 )
 ```
 
-With `summary()`, one may get an overview of parameter estimates and posterior predictive checks. 
+
+Bayes Factors for fixed effects are calculated using the Savage-Dickey density ratio.
+*Bayes factors should be considered experimental.*
 
 ```{r}
-#| label: summarize-condition-effects
-summary(all_conditions)
+summary(all_conditions, "fixed")
 ```
 
 
@@ -119,15 +126,6 @@ coef(all_conditions, pars = "theta")
 
 
 
-## Comparison with TreeBUGS
-
-For the `kuhlmann` data set, we also estimated a similar latent-trait MPT using TreeBUGS.
-
-```{r}
-#| label: show-treebugs-reference
-data(TreeBUGS_reference, "TreeStan")
-TreeBUGS_reference
-```
 
 
 

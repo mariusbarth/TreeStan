@@ -38,14 +38,12 @@
 #'       `T2` checks their covariance structure, and `individual_T1` contains
 #'       checks for individual subjects or grouping units. Additional tables
 #'       `w`, `d_cov`, `d_cov_diag`, and `d_cov_offdiag` contain observed and
-#'       replicated draw medians and the requested `probs` quantiles. Unavailable
-#'       draws are omitted; all-unavailable quantities and older fits without
-#'       saved effect sizes return `NA` summaries.}
+#'       replicated draw medians and the requested `probs` quantiles.}
 #'     \item{fixed_effects}{A data frame of non-intercept MPT regression
 #'       effects, with columns `term`, `parameter`, `mean`, the requested
 #'       `probs` quantiles, `logBF`, `BF_10`, and `BF_01`. Means and quantiles
 #'       summarize the MPT regression coefficients `beta` on the probit
-#'       predictor scale.}
+#'       scale.}
 #'     \item{lm_alpha}{A data frame of continuous-outcome intercept and
 #'       observed-predictor effects when an `lm_formula` was supplied, with
 #'       columns `term`, `estimate`, `logBF`, `BF_10`, and `BF_01`. Estimates
@@ -60,8 +58,6 @@
 #'   (`sd`), the requested quantiles, effective sample sizes (`n_eff`), and
 #'   convergence diagnostics (`Rhat`), as computed by
 #'   [RStan's summary method][rstan::summary,stanfit-method].
-#'   The `parameterization` attribute is `"mean_probability"` or
-#'   `"latent_location"`, according to the fitted model.
 #'
 #' @details
 #' Cohen's `w` is the square root of the pooled Pearson discrepancy divided
@@ -71,16 +67,9 @@
 #' entry once, including cross-tree pairs. `d_cov_diag` uses only variances;
 #' `d_cov_offdiag` uses only covariances. Expected nonpositive variances are
 #' excluded. Covariance summaries require at least two participants or grouping
-#' units; `w` requires a positive total response count. All require predictions.
+#' units
 #'
-#' Observed effect sizes are descriptive discrepancies. Their draw quantiles
-#' describe variation over fitted draws. Replicated values use the existing PPC
-#' replicate and provide the model's sampling baseline at the observed design.
-#' No automatic fit cutoffs are applied. The covariance measure is a
-#' model-standardized adaptation of RMS residuals, not a correlation difference
-#' unless observed and expected marginal variances agree.
-#'
-#' The reference grid contains all combinations of factor levels, with numeric
+#' The reference grid contains all combinations of factor levels, with continuous
 #' predictors held at their observed means. The `mean` component summarizes
 #' population mean probabilities after integrating over random effects.
 #' The `mu` component summarizes the fixed-effects linear predictor: the probit
@@ -88,9 +77,9 @@
 #' latent normal location under `parameterization = "latent_location"`.
 #'
 #' Bayes factors are computed using the Savage--Dickey density ratio for a
-#' zero-coefficient null hypothesis. `BF_10`
-#' compares the unrestricted effect with the zero effect, `BF_01` is its
-#' reciprocal, and `logBF` is the natural logarithm of this Bayes factor.
+#' zero-coefficient null hypothesis. `BF_10` compares the unrestricted effect
+#' with the zero effect, `BF_01` is its reciprocal, and `logBF` is the natural
+#' logarithm of this Bayes factor.
 #'
 #' With a two-level factor coded `+1` and `-1` (as in [stats::contr.sum()]),
 #' its coefficient is half the difference between the two probit predictors,
@@ -98,8 +87,7 @@
 #' interactions, this interpretation applies where the other interacting
 #' predictors are zero.
 #'
-#' The print method displays the outermost requested quantiles and omits
-#' Monte Carlo standard errors. Use `print(x, individual = TRUE)` to display the individual
+#' Use `print(x, individual = TRUE)` to display the individual
 #' posterior predictive checks, where `x` is the returned summary.
 #'
 #' @seealso [base::summary()] for the generic, [fit_mpt()] for model fitting,
@@ -247,9 +235,10 @@ setMethod(
           , p.value    = colMeans(individual_t$t1_individual_observed < individual_t$t1_individual_rep)
         ))
       )
-
-      adequacy <- c(adequacy, summarize_count_effect_sizes(object, probs = probs))
+      # effect sizes for misfit are currently omitted
+      # adequacy <- c(adequacy, summarize_count_effect_sizes(object, probs = probs))
     }
+
 
     # Fixed effects: a paths -----------------------------------------------------
     if("fixed_effects" %in% pars) {
