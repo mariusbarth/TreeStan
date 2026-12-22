@@ -3,9 +3,7 @@
 #' Evaluate the category-probability Jacobian at every saved posterior draw of
 #' the population mean MPT probabilities, separately for each reference-grid row.
 #'
-#' @param fit A subject-level `treestanfit` fitted by [fit_mpt()] with
-#'   `parameterization = "marginal_mean"` and saved
-#'   `reference_mean_probability` draws.
+#' @param x A `treestanfit` model fitted with [fit_mpt()]
 #' @param tol Relative numerical rank tolerance, strictly between zero and one.
 #'   Singular values greater than `tol` times the largest singular value count
 #'   towards the rank.
@@ -23,26 +21,26 @@
 #' Full column rank at every evaluated draw supports local identifiability at
 #' those population mean probabilities; it does not establish global
 #' identifiability. Rank deficiency indicates a failure of this local rank
-#' diagnostic, which depends on `tol`. No participant probabilities, posterior
-#' averages, or probabilities at zero random effects are substituted for the
-#' population means. Trial-level models and the latent-location parameterization
+#' diagnostic, which depends on `tol`.
+#'
+#' Trial-level models and the latent-location parameterization
 #' are currently unsupported. Warmup is excluded and chains are merged using
 #' [rstan::extract()].
 #' @examples
 #' \dontrun{
-#' diagnostic <- check_identifiability(fit)
+#' diagnostic <- identifiability(x)
 #' diagnostic$summary
 #' diagnostic$ranks
 #' }
 #' @export
-check_identifiability <- function(fit, tol = 1e-8) {
-  if(!inherits(fit, "treestanfit")) {
-    stop("'fit' must be a treestanfit object.", call. = FALSE)
+identifiability <- function(x, tol = 1e-8) {
+  if(!inherits(x, "treestanfit")) {
+    stop("'x' must be a treestanfit object.", call. = FALSE)
   }
-  if(inherits(fit@formula_frame, "compiled_trial_formula")) {
+  if(inherits(x@formula_frame, "compiled_trial_formula")) {
     stop("Identifiability checks currently support subject-level models only.", call. = FALSE)
   }
-  if(!isTRUE(fit@standata$mean_probability_parameterization == 1L)) {
+  if(!isTRUE(x@standata$mean_probability_parameterization == 1L)) {
     stop("Identifiability checks require parameterization = 'marginal_mean'.", call. = FALSE)
   }
   if(!is.numeric(tol) || length(tol) != 1L || !is.finite(tol) ||
@@ -50,12 +48,12 @@ check_identifiability <- function(fit, tol = 1e-8) {
     stop("'tol' must be a number strictly between zero and one.", call. = FALSE)
   }
 
-  data <- fit@standata
+  data <- x@standata
   free <- which(data$is_constant == 0L)
   n_free <- length(free)
-  reference_grid <- fit@formula_frame$reference_grid
+  reference_grid <- x@formula_frame$reference_grid
   n_reference <- nrow(reference_grid)
-  draws <- identifiability_mean_draws(fit)
+  draws <- rstan::extract(x, pars = "reference_mean_probability")[[1L]]
   sizes <- dim(draws)
   if(length(sizes) != 3L || sizes[1L] < 1L ||
      sizes[2L] != n_reference || sizes[3L] != n_free ||
@@ -99,38 +97,29 @@ check_identifiability <- function(fit, tol = 1e-8) {
   )
 }
 
-identifiability_mean_draws <- function(fit) {
-  if(!"reference_mean_probability" %in% fit@sim$pars_oi) {
-    stop("Saved 'reference_mean_probability' draws are required.", call. = FALSE)
-  }
-  rstan::extract(fit, pars = "reference_mean_probability")$reference_mean_probability
-}
-
 # Differentiate the polynomial directly, avoiding division by theta or 1-theta
 # so that fixed and free probabilities at the boundaries remain well defined.
 mpt_probability_jacobian <- function(
     theta
-    , theta_to_branch_a
-    , theta_to_branch_b
+    , a
+    , b
     , branches_to_cats
     , free = seq_along(theta)
 ) {
-  a <- theta_to_branch_a
-  b <- theta_to_branch_b
+
   factors <- matrix(1, nrow(a), ncol(a))
   for(p in seq_along(theta)) {
     factors[, p] <- theta[p]^a[, p] * (1 - theta[p])^b[, p]
   }
+
   derivatives <- matrix(0, nrow(a), length(free))
   for(i in seq_along(free)) {
     p <- free[i]
     positive <- a[, p] > 0
     negative <- b[, p] > 0
     derivative <- numeric(nrow(a))
-    derivative[positive] <- a[positive, p] *
-      theta[p]^(a[positive, p] - 1) * (1 - theta[p])^b[positive, p]
-    derivative[negative] <- derivative[negative] - b[negative, p] *
-      theta[p]^a[negative, p] * (1 - theta[p])^(b[negative, p] - 1)
+    derivative[positive] <- a[positive, p] * theta[p]^(a[positive, p] - 1) * (1 - theta[p])^b[positive, p]
+    derivative[negative] <- derivative[negative] - b[negative, p] * theta[p]^a[negative, p] * (1 - theta[p])^(b[negative, p] - 1)
     others <- setdiff(seq_along(theta), p)
     derivatives[, i] <- derivative * apply(factors[, others, drop = FALSE], 1L, prod)
   }

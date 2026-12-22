@@ -9,7 +9,9 @@ editor_options:
   chunk_output_type: console
 ---
 
-```{r  include = FALSE}
+```{r}
+#| label: configure-vignette
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE
   , comment = "#>"
@@ -18,7 +20,8 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r setup}
+```{r}
+#| label: load-kuhlmann-data
 library(TreeStan)
 
 kuhlmann <- read.csv2(
@@ -31,6 +34,7 @@ kuhlmann <- read.csv2(
 
 
 ```{r}
+#| label: fit-condition-effects-model
 # We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
 
@@ -49,6 +53,7 @@ all_conditions <- fit_mpt(
 
 
 ```{r}
+#| label: summarize-model-adequacy
 summ <- summary(all_conditions)
 summ
 ```
@@ -61,16 +66,19 @@ then plot means, standard deviations, and correlations of category counts.
 **Note that the following functions are not yet reviewed.**
 
 ```{r}
+#| label: plot-category-means
 model_adequacy <- adequacy(all_conditions)
 
 plot(model_adequacy, "mean")
 ```
 
 ```{r}
+#| label: plot-category-standard-deviations
 plot(model_adequacy, "sd")
 ```
 
 ```{r}
+#| label: plot-category-correlations
 plot(model_adequacy, "correlations", include_redundant = FALSE)
 ```
 

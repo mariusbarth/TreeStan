@@ -2,9 +2,6 @@
 #   - reference_grid_values() returns values to use in the reference grid
 #   - make_reference_grid() constructs the reference grid
 
-
-
-
 reference_grid_values <- function(
     x
     , variable
@@ -281,14 +278,7 @@ compile_latent_trait_formula <- function(
 }
 
 
-#' Compile Trial-Level MPT Formula
-#'
-#' @param formula_frame A parsed MPT formula object returned by
-#'   [parse_mpt_formula()].
-#' @param data A data frame containing one row per trial.
-#'
-#' @return An object of class `"compiled_trial_formula"`.
-#'
+
 #' @keywords internal
 
 compile_trial_formula <- function(

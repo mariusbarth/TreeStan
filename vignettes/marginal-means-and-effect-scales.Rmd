@@ -8,7 +8,9 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include=FALSE}
+```{r}
+#| label: configure-vignette
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE
   , comment = "#>"
@@ -887,7 +889,8 @@ applying a transformation to the four cell means.
 
 The input should be a named vector with elements `"00"`, `"10"`, `"01"`, and `"11"`.
 
-```{r contrast-helper}
+```{r}
+#| label: define-factorial-contrast-helper
 contrast_2x2 <- function(
   means
   , transform = identity
@@ -925,7 +928,8 @@ contrast_2x2 <- function(
 
 For example:
 
-```{r contrast-example}
+```{r}
+#| label: compare-contrasts-across-effect-scales
 cell_means <- c(
   "00" = 0.40
   , "10" = 0.55

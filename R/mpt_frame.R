@@ -104,7 +104,7 @@ add_restrictions <- function(x, restrictions = NULL, ...) {
 # Numerical constants are simply recorded.
 
 #' @method add_restrictions parsed_eqn
-#' @keywords internal
+#' @export
 
 add_restrictions.parsed_eqn <- function(x, restrictions = NULL, verbose = FALSE) {
 

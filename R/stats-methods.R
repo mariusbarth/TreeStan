@@ -10,9 +10,9 @@
 #'     arranged as subjects by MPT parameters.
 #'   * `"delta"`: subject-specific deviations on the latent normal scale,
 #'     arranged as subjects by free MPT parameters.
-#'   * `"delta_raw"`: standardized subject effects with independent
-#'     standard-normal priors, arranged as free MPT parameters by subjects.
 #'   * `"beta"`: the vector of MPT fixed-effect regression coefficients.
+#'   * `"sigma"`: the vector of standard deviations of subject-specific deviations
+#'     on the latent-normal scale.
 #' @param ... Other arguments. Currently ignored.
 #'
 #' @returns Model coefficients extracted from `object`, represented as a
@@ -54,7 +54,7 @@
 
 coef.treestanfit <- function(
     object
-    , pars = c("theta", "delta", "delta_raw", "beta", "sigma")
+    , pars = c("theta", "delta", "beta", "sigma")
     , ...
   ) {
 
@@ -78,7 +78,7 @@ coef.treestanfit <- function(
     , "sigma" = list(
       term = object@formula_frame$term_names
     )
-    , "reference_mean_probabiliy" = list(
+    , "reference_mean_probability" = list(
       reference = rownames(object@formula_frame)
       , parameter = names(object@parameter_index)[free_param_idx]
     )

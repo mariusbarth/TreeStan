@@ -9,23 +9,23 @@ editor_options:
   chunk_output_type: console
 ---
 
-```{r, include = FALSE}
+```{r}
+#| label: configure-vignette
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE
   , comment = "#>"
-  , cache = FALSE
 )
 ```
 
-```{r setup}
+```{r}
+#| label: load-treestan-and-set-seed
 library(TreeStan)
 
-treestan_options(refresh = 0L)
 set.seed(42)
 ```
 
-This vignette illustrates how to estimate latent-trait multinomial processing tree models with
-**TreeStan**. We first estimate separate models for two experimental conditions and then fit both
+This vignette illustrates how to estimate latent-trait MPT models (Klauer, 2010) with **TreeStan**. We first estimate separate models for two experimental conditions and then fit both
 conditions jointly using a model formula.
 
 ## Separate models by condition
@@ -34,6 +34,7 @@ The data set contains observations from two experimental conditions.
 After importing the data, we convert the condition variable to a factor.
 
 ```{r}
+#| label: load-kuhlmann-data
 kuhlmann <- read.csv2(
   system.file("extdata/Kuhlmann_dl7.csv", package = "TreeStan")
 ) |>
@@ -45,6 +46,7 @@ kuhlmann <- read.csv2(
 Separate models can be estimated by fitting the same MPT model to each subset of the data.
 
 ```{r}
+#| label: fit-separate-condition-models
 condition_1 <- fit_mpt(
   model = system.file("extdata/2HTSM_Submodel4.eqn", package = "TreeStan")
   , data   = subset(kuhlmann, ExpCond == "A")
@@ -59,6 +61,7 @@ condition_2 <- fit_mpt(
 The `summary()` provides a detailed overview of parameter estimates and posterior-predictive checks.
 
 ```{r}
+#| label: summarize-first-condition-model
 summary(condition_1)
 ```
 
@@ -79,6 +82,7 @@ Main effects and interactions can be specified in the formula in the same way as
 It is possible to include both categorical and continuous predictors for MPT parameters.
 
 ```{r}
+#| label: fit-condition-effects-model
 # We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
 
@@ -94,16 +98,11 @@ all_conditions <- fit_mpt(
 )
 ```
 
-The `summary()` method reports estimated marginal means on the probability scale.
+With `summary()`, one may get an overview of parameter estimates and posterior predictive checks. 
 
 ```{r}
-summary(all_conditions)$mean
-```
-
-Moreover, Bayes Factors for fixed effects are calculated using the Savage-Dickey density ratio.
-
-```{r}
-summary(all_conditions)$fixed_effects
+#| label: summarize-condition-effects
+summary(all_conditions)
 ```
 
 
@@ -113,8 +112,24 @@ Parameters may be extracted using the `coef()` method (or its alias `coefficient
 An object of class `posterior::rvar` is returned.
 
 ```{r}
+#| label: extract-participant-probabilities
 coef(all_conditions, pars = "theta")
 ```
+
+
+
+
+## Comparison with TreeBUGS
+
+For the `kuhlmann` data set, we also estimated a similar latent-trait MPT using TreeBUGS.
+
+```{r}
+#| label: show-treebugs-reference
+data(TreeBUGS_reference, "TreeStan")
+TreeBUGS_reference
+```
+
+
 
 
 ## Predicting a continuous outcome
@@ -122,6 +137,7 @@ coef(all_conditions, pars = "theta")
 In this example, we predict the continuous outcome with subject-level process probabilities $\theta$.
 
 ```{r}
+#| label: fit-probability-outcome-model
 # We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
 
@@ -142,6 +158,7 @@ summary(continuous_outcome_model)
 ```
 
 ```{r}
+#| label: plot-probability-outcome-relationship
 plot(
   continuous_outcome_model
   , component = "lm"
@@ -156,6 +173,7 @@ Note that $\delta$ represents deviations from the model-implied condition means 
 Including $\mu$ alongside $\delta$ allows separate associations of the condition means and the subject-specific deviations with the outcome.
 
 ```{r}
+#| label: fit-latent-outcome-model
 # We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
 
@@ -176,6 +194,7 @@ summary(continuous_outcome_model)
 ```
 
 ```{r}
+#| label: plot-latent-deviation-outcome-relationship
 plot(
   continuous_outcome_model
   , component = "lm"

@@ -7,20 +7,25 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r}
+#| label: configure-vignette
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  cache = TRUE
 )
 ```
 
-```{r setup}
+```{r}
+#| label: load-treestan
 library(TreeStan)
 ```
 
 ## Trial-level model
 
 ```{r}
+#| label: define-trial-mpt-model
 # We use sum-to-zero contrasts (i.e., effects coding)
 options(contrasts = c("contr.sum", "contr.poly"))
 
@@ -42,6 +47,7 @@ model_frame <- TreeStan:::mpt_frame(
 ```
 
 ```{r}
+#| label: expand-category-counts-to-trials
 kuhlmann <- read.csv2(
   system.file("extdata/Kuhlmann_dl7.csv", package = "TreeStan")
 ) |>
@@ -62,6 +68,7 @@ trial_data <- kuhlmann |>
 ```
 
 ```{r}
+#| label: fit-trial-mpt-model
 all_conditions_trial <- fit_mpt(
   model = model
   , data = trial_data
@@ -76,6 +83,7 @@ summary(all_conditions_trial)
 ## Trial-level model with continuous outcome
 
 ```{r}
+#| label: fit-trial-continuous-outcome-model
 trial_data$continuous_outcome <- rnorm(n = nrow(trial_data))
 
 continuous_outcome_trial <- fit_mpt(

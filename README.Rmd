@@ -15,6 +15,7 @@ It is aimed at providing convenient user-level functions on top of [Stan](https:
 the [bridgesampling](https://github.com/quentingronau/bridgesampling) package.
 It is currently in active development and should be considered alpha.
 
+
 ## Installation
 
 TreeStan can be installed from GitHub with:
@@ -47,9 +48,10 @@ kuhlmann <- read.csv2(
 
 ```
 
-Use `fit_mpt()` to estimate the model. The optional `formula` argument adds
-predictors for the MPT parameters; here, parameters can differ between the two
-experimental conditions. Omit it to fit an intercept-only model.
+Use `fit_mpt()` to estimate a latent-trait MPT model (Klauer, 2010). 
+The optional `formula` argument adds predictors for the MPT parameters; 
+here, parameters can differ between the two experimental conditions.
+Omit it to fit an intercept-only model.
 
 ```{r}
 #| label: fit-model
@@ -90,6 +92,9 @@ The vignettes cover the detailed workflows and model interpretation:
 
 If vignettes were built during installation, browse them in R with:
 
-```r
+```{r}
+#| eval: false
 browseVignettes("TreeStan")
 ```
+
+

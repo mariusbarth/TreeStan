@@ -1,19 +1,8 @@
 
 
-# ------------------------------------------------------------------------------
-# Compile formulas into model matrices
-
-
-#' @keywords internal
-compile_mpt_formula <- function(x, data, ...) {
-  UseMethod("compile_mpt_formula", x)
-}
-
-
-#' @method compile_mpt_formula parsed_mpt_formula
 #' @keywords internal
 
-compile_mpt_formula.parsed_mpt_formula <- function(
+compile_mpt_formula <- function(
     x
     , data
     , ...

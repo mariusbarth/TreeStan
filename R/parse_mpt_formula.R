@@ -34,7 +34,7 @@ parse_mpt_formula.formula <- function(formula, model_frame, ...) {
   )
 }
 
-#' @method parse_mpt_formula list
+#' @method parse_mpt_formula formula
 #' @export
 
 parse_mpt_formula.list <- function(formula, model_frame, ...) {
@@ -155,6 +155,8 @@ parse_mpt_formula.list <- function(formula, model_frame, ...) {
   )
 }
 
+
+#' @method parse_mpt_formula formula
 #' @export
 
 parse_mpt_formula.default <- function(formula, model_frame, ...) {

@@ -4,7 +4,7 @@
 \alias{coef.treestanfit}
 \title{Extract Model Coefficients}
 \usage{
-\method{coef}{treestanfit}(object, pars = c("theta", "delta", "delta_raw", "beta", "sigma"), ...)
+\method{coef}{treestanfit}(object, pars = c("theta", "delta", "beta", "sigma"), ...)
 }
 \arguments{
 \item{object}{an object for which the extraction of model coefficients is
@@ -16,9 +16,9 @@
 arranged as subjects by MPT parameters.
 \item \code{"delta"}: subject-specific deviations on the latent normal scale,
 arranged as subjects by free MPT parameters.
-\item \code{"delta_raw"}: standardized subject effects with independent
-standard-normal priors, arranged as free MPT parameters by subjects.
 \item \code{"beta"}: the vector of MPT fixed-effect regression coefficients.
+\item \code{"sigma"}: the vector of standard deviations of subject-specific deviations
+on the latent-normal scale.
 }}
 
 \item{...}{Other arguments. Currently ignored.}

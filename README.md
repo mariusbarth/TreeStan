@@ -44,10 +44,10 @@ kuhlmann <- read.csv2(
   })
 ```
 
-Use `fit_mpt()` to estimate the model. The optional `formula` argument
-adds predictors for the MPT parameters; here, parameters can differ
-between the two experimental conditions. Omit it to fit an
-intercept-only model.
+Use `fit_mpt()` to estimate a latent-trait MPT model (Klauer, 2010). The
+optional `formula` argument adds predictors for the MPT parameters;
+here, parameters can differ between the two experimental conditions.
+Omit it to fit an intercept-only model.
 
 ``` r
 model <- fit_mpt(
