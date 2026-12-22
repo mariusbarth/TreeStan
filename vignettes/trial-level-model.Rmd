@@ -38,7 +38,6 @@ Two parameterizations of the MPT mixed model are available:
 - the mean-probability parameterization, in which the probit-transformed fixed predictor determines
   the population mean process probability (i.e., the marginal distribution of trial-level $\theta$).
 
-The distinction matters whenever random-effect variance is nonzero.
 
 ## Notation and data structure
 
@@ -278,7 +277,7 @@ The two parameterizations can be summarized as follows:
 | $\Phi(\eta_{\ell s})$ represents | Population median                           | Population mean                                     |
 
 In the mean-probability parameterization, regression coefficients describe effects on the probit
-scale of population mean probabilities. They do not directly equal probability differences.
+scale of population mean probabilities.
 
 ## Optional joint prior on means and heterogeneity
 
@@ -349,8 +348,10 @@ mean-probability parameterization.
 
 ## Trial-wise likelihood
 
-Conditional on the fixed effects and grouping-unit effects, responses are independent categorical
-observations. The likelihood is
+Conditional on the fixed effects and grouping-unit effects,
+responses are independent categorical
+observations.
+The likelihood is
 
 $$
 p(\mathbf{y}\mid\boldsymbol\beta,\mathbf{u},\boldsymbol\tau,
@@ -416,8 +417,7 @@ $$
 $$
 
 The gamma distribution is expressed using Stan's shape--rate convention. The LKJ density with
-parameter one is uniform over correlation matrices. For a single random-effect coefficient the
-correlation matrix is the one-by-one identity and requires no correlation prior.
+parameter one is uniform over correlation matrices.
 
 The non-centered variables always receive their defining standard-normal distribution,
 
@@ -544,7 +544,7 @@ T_{1g}^{\mathrm{rep}}
 $$
 
 The implementation adds a tiny constant to the denominators to handle categories with an expected
-count of zero numerically.
+count of zero.
 
 ### Mean-count discrepancy
 
@@ -574,7 +574,7 @@ T_1^{\mathrm{obs}}
 $$
 
 with $T_1^{\mathrm{rep}}$ obtained by replacing $\bar{\mathbf O}$ with
-$\bar{\mathbf R}$. It assesses whether the model reproduces average category counts.
+$\bar{\mathbf R}$. It assesses whether the model reproduces mean category counts.
 
 ### Covariance discrepancy
 
