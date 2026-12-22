@@ -15,7 +15,23 @@ setClassUnion(
 )
 
 
-#' @import methods
+#' Fitted TreeStan models
+#'
+#' S4 classes extending [rstan::stanfit-class] with the model specification,
+#' input data, and parameter indices used by TreeStan's extraction methods.
+#'
+#' @slot parameter_index Integer indices of model parameters.
+#' @slot model_frame Compiled MPT equations for `treestanfit`, or an input
+#'   data frame for `eiv_regression`.
+#' @slot formula_frame Compiled subject-level or trial-level MPT formulas.
+#' @slot lm_formula_frame Compiled continuous-outcome formula, or `NULL`.
+#' @slot standata List of data supplied to Stan.
+#' @slot data Original data frame used to fit a `treestanfit` model.
+#' @slot marginal_means Reference data frame for an `eiv_regression` model.
+#' @seealso [fit_mpt()], [fit_eiv()]
+#' @name treestanfit-class
+#' @rdname treestanfit-class
+#' @template api-status
 #' @importClassesFrom rstan stanfit
 
 setClass(
@@ -31,6 +47,7 @@ setClass(
   )
 )
 
+#' @rdname treestanfit-class
 setClass(
   "eiv_regression"
   , contains = "stanfit"

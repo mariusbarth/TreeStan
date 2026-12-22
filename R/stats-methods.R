@@ -50,6 +50,7 @@
 #' }
 #'
 #' @method coef treestanfit
+#' @template api-status
 #' @export
 
 coef.treestanfit <- function(

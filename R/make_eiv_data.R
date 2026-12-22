@@ -21,6 +21,7 @@
 #'   model_frame (unique groups), frames (validated measurement rows), row_id
 #'   (original row indices), and design_id (each original row's index in
 #'   model_frame).
+#' @template api-status
 #' @export
 make_eiv_data <- function(formula, data) {
   components <- c("visibility", "conditioning")

@@ -112,14 +112,4 @@ The \code{mu()} term is not empirically centered. Its value under \code{"margina
 differs from \code{summary(fit)$mu}, which reports the unadjusted reference-grid
 fixed-effects predictor. For example, \code{lm_formula = y ~ mu(D) + delta(D)}
 includes the latent location and individual deviation as separate predictors.
-
-Outcome coefficients for \code{mu()} and \code{delta()} express effects per unit on
-their latent-normal scale, with the outcome standardized. For continuous-outcome plots,
-use \code{plot(fit, component = "lm", pars = "D", predictor = "delta")}.
-Conditional plots hold other latent deviations at zero unless specified in
-\code{delta_at}, and hold probability predictors at their draw-wise means unless
-specified in \code{theta_at}. Each plot varies its selected predictor while
-holding the other latent predictors fixed. Use \code{predictor = "mu"} to plot
-latent locations. Other latent locations are held at their draw-wise means
-unless specified in \code{mu_at}.
 }

@@ -32,6 +32,7 @@
 #' diagnostic$summary
 #' diagnostic$ranks
 #' }
+#' @template api-status
 #' @export
 identifiability <- function(x, tol = 1e-8) {
   if(!inherits(x, "treestanfit")) {
@@ -128,8 +129,7 @@ mpt_probability_jacobian <- function(
   jacobian
 }
 
-#' @rdname check_identifiability
-#' @param x An object returned by `check_identifiability()`.
+#' @rdname identifiability
 #' @param ... Further arguments passed to [print.data.frame()].
 #' @export
 print.treestan_identifiability <- function(x, ...) {

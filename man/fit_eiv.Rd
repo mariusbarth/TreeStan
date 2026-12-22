@@ -35,3 +35,9 @@ both measurements. All response columns for an absent measurement are NA.}
 \description{
 Fit the subject-level errors-in-variables model
 }
+\section{API status}{
+
+This interface is provisional and may be changed or removed in a future
+release. It remains available in the current release.
+}
+

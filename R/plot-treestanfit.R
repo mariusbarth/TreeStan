@@ -130,6 +130,7 @@
 #' }
 #'
 #' @method plot treestanfit
+#' @template api-status
 #' @export
 
 plot.treestanfit <- function(
@@ -356,6 +357,8 @@ plot.treestanfit <- function(
 }
 
 
+#' @rdname plot.treestanfit
+#' @param y Missing; included for the S4 `plot()` generic.
 #' @exportMethod plot
 
 methods::setMethod(

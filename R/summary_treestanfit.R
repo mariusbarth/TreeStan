@@ -111,6 +111,7 @@
 #' s$mean
 #' }
 #'
+#' @template api-status
 #' @exportMethod summary
 
 setMethod(

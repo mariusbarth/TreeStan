@@ -74,15 +74,6 @@
 #' fixed-effects predictor. For example, `lm_formula = y ~ mu(D) + delta(D)`
 #' includes the latent location and individual deviation as separate predictors.
 #'
-#' Outcome coefficients for `mu()` and `delta()` express effects per unit on
-#' their latent-normal scale, with the outcome standardized. For continuous-outcome plots,
-#' use `plot(fit, component = "lm", pars = "D", predictor = "delta")`.
-#' Conditional plots hold other latent deviations at zero unless specified in
-#' `delta_at`, and hold probability predictors at their draw-wise means unless
-#' specified in `theta_at`. Each plot varies its selected predictor while
-#' holding the other latent predictors fixed. Use `predictor = "mu"` to plot
-#' latent locations. Other latent locations are held at their draw-wise means
-#' unless specified in `mu_at`.
 #'
 #' @export
 

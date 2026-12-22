@@ -17,6 +17,7 @@
 #' @param formula A list of five two-sided formulas.
 #' @return A parsed_eiv_model containing the canonical latent and measurement
 #'   specifications, the grouping-column name, and the original formula list.
+#' @template api-status
 #' @export
 parse_eiv_model <- function(formula) {
   if(!is.list(formula) || inherits(formula, "formula") || !length(formula)) {

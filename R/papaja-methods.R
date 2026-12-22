@@ -16,6 +16,7 @@
 #'
 #' @importFrom papaja apa_print
 #' @method apa_print treestanfit
+#' @template api-status
 #' @export
 
 apa_print.treestanfit <- function(

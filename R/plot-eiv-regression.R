@@ -14,7 +14,6 @@
 #'   regression line are included.
 #' @param xlab,ylab Axis labels.
 #' @param interval_col Color of participant and regression intervals.
-#' @param regression_col Color of the posterior regression line.
 #' @param col,bg,pch,cex Parameters for plotting points.
 #' @param interval_lty Line type of the regression credible limits.
 #' @param regression_lty Line type of the posterior mean regression line.
@@ -23,6 +22,7 @@
 #'
 #' @return Invisibly, a list containing the participant and regression data
 #'   used for plotting.
+#' @template api-status
 #' @exportMethod plot
 methods::setMethod(
   "plot"
@@ -201,7 +201,19 @@ methods::setMethod(
   }
 )
 
+#' Plot individual posterior spike probabilities
+#'
+#' Display posterior means and equal-tailed intervals, ordered by decreasing
+#' posterior mean spike probability.
+#' @param x An `eiv_spike_probability` object returned by [p_spike()].
+#' @param probs Two probabilities defining the posterior interval.
+#' @param xlim,ylim Axis limits.
+#' @param xlab,ylab Axis labels.
+#' @param pch,col,bg Point symbol, outline color, and background color.
+#' @param ... Reserved for additional graphical arguments. Currently unused.
+#' @return `NULL`, invisibly, as returned by [graphics::points()].
 #' @method plot eiv_spike_probability
+#' @template api-status
 #' @export
 
 plot.eiv_spike_probability <- function(

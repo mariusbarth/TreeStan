@@ -58,6 +58,7 @@
 #' plot(checks, "correlations", conf.int = .90)
 #' report_data <- as.data.frame(checks, type = "sd", include_redundant = FALSE)
 #' }
+#' @template api-status
 #' @export
 adequacy <- function(object, ...) {
   UseMethod("adequacy")
@@ -296,6 +297,8 @@ adequacy_category_labels <- function(x) {
 #' @param observed.col Color for the observed statistics.
 #' @param replicated.col Color for replicated violins.
 #' @param observed.cex Size of observed triangles.
+#' @method plot treestan_adequacy
+#' @rawNamespace export(plot.treestan_adequacy)
 #' @export
 plot.treestan_adequacy <- function(
     x, type = c("correlations", "sd", "mean"), categories = x$categories,

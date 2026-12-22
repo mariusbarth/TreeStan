@@ -9,6 +9,7 @@
 #' @param ... Further arguments passed to the `stanfit` summary method.
 #'
 #' @return An object of class `summary_eiv_regression`.
+#' @template api-status
 #' @exportMethod summary
 methods::setMethod(
   "summary"

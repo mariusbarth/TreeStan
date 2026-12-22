@@ -79,8 +79,13 @@
 #' @name TreeStan-package
 #' @aliases TreeStan
 #' @useDynLib TreeStan, .registration = TRUE
-#' @import methods
-#' @import Rcpp
+#' @importFrom methods setClass setClassUnion setGeneric setMethod setOldClass
+#' @importFrom Rcpp loadModule
+#' @importFrom RcppParallel RcppParallelLibs
+#' @importFrom graphics arrows points
+#' @importFrom stats delete.response formula runif setNames terms
+#' @importFrom utils head read.table tail
 #' @importFrom rstan sampling
+#' @importFrom rstantools rstan_config
 #' @keywords package models
 "_PACKAGE"

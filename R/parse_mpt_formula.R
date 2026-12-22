@@ -1,5 +1,14 @@
 # Parse parameter-specific MPT regression formulas ----------------------------
 
+#' Parse MPT regression formulas
+#'
+#' Normalize a one-sided formula or a list of parameter-specific formulas.
+#' @param formula A formula or formula list accepted by [fit_mpt()].
+#' @param model_frame A compiled MPT model frame.
+#' @param ... Additional arguments passed to methods.
+#' @return A `parsed_mpt_formula` list of one-sided formulas, parameter names,
+#'   and parameter indices.
+#' @template api-status
 #' @keywords internal
 
 parse_mpt_formula <- function(formula, model_frame, ...) {
@@ -7,6 +16,7 @@ parse_mpt_formula <- function(formula, model_frame, ...) {
 }
 
 #' @method parse_mpt_formula formula
+#' @rdname parse_mpt_formula
 #' @export
 
 parse_mpt_formula.formula <- function(formula, model_frame, ...) {
@@ -34,7 +44,8 @@ parse_mpt_formula.formula <- function(formula, model_frame, ...) {
   )
 }
 
-#' @method parse_mpt_formula formula
+#' @method parse_mpt_formula list
+#' @rdname parse_mpt_formula
 #' @export
 
 parse_mpt_formula.list <- function(formula, model_frame, ...) {
@@ -156,7 +167,8 @@ parse_mpt_formula.list <- function(formula, model_frame, ...) {
 }
 
 
-#' @method parse_mpt_formula formula
+#' @method parse_mpt_formula default
+#' @rdname parse_mpt_formula
 #' @export
 
 parse_mpt_formula.default <- function(formula, model_frame, ...) {

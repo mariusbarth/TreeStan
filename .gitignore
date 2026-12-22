@@ -37,4 +37,7 @@ src/*.h
 src/*.o
 src/*.so
 man/*
+!man/*.Rd
+!man/roxygen/
+!man/roxygen/**
 !man/check_identifiability.Rd

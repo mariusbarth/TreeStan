@@ -5,6 +5,7 @@
 #' @param digits Decimal places for posterior summaries.
 #' @param ... Additional arguments passed to [print.data.frame()].
 #' @return The original summary, invisibly.
+#' @template api-status
 #' @export
 print.summary_eiv_regression <- function(x, digits = 3L, ...) {
 

@@ -7,6 +7,7 @@
 #' @param ... Additional arguments passed to [base::print.data.frame()].
 #' @return The original table, invisibly.
 #' @method print coefficient_table
+#' @template api-status
 #' @export
 print.coefficient_table <- function(x, digits = 3L, row.names = TRUE, ...) {
 
@@ -78,6 +79,7 @@ print.coefficient_table <- function(x, digits = 3L, row.names = TRUE, ...) {
 #' @param individual Print individual posterior predictive T1 checks.
 #' @param ... Additional arguments passed to print.data.frame().
 #' @return The original summary, invisibly.
+#' @template api-status
 #' @export
 print.summary_treestanfit <- function(x, digits = 3L, individual = FALSE, ...) {
 

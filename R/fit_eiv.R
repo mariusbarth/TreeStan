@@ -8,6 +8,7 @@
 #' @param link Distribution of the nonnegative visibility effects. Appending
 #'   `_zi` selects the corresponding spike-and-slab distribution.
 #' @param ... Further arguments passed to [rstan::sampling()].
+#' @template api-status
 #' @export
 fit_eiv <- function(
   formula = list(

@@ -89,8 +89,15 @@ parse_eqn <- function(eqn_file) {
 
 
 
+#' Apply restrictions to parsed MPT equations
+#'
+#' @param x Parsed MPT equations.
+#' @param restrictions A list of equality or constant restrictions.
+#' @param ... Additional arguments passed to methods.
+#' @param verbose Print the updated parameter mapping.
+#' @return Parsed MPT equations with restrictions applied.
+#' @template api-status
 #' @keywords internal
-
 add_restrictions <- function(x, restrictions = NULL, ...) {
   UseMethod("add_restrictions", x)
 }
@@ -104,9 +111,10 @@ add_restrictions <- function(x, restrictions = NULL, ...) {
 # Numerical constants are simply recorded.
 
 #' @method add_restrictions parsed_eqn
+#' @rdname add_restrictions
 #' @export
 
-add_restrictions.parsed_eqn <- function(x, restrictions = NULL, verbose = FALSE) {
+add_restrictions.parsed_eqn <- function(x, restrictions = NULL, verbose = FALSE, ...) {
 
   if(!length(restrictions)) return(x)
   verbose <- isTRUE(verbose)

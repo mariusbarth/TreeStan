@@ -47,6 +47,12 @@ to obtain an ordinary array whose first dimension indexes posterior draws.
 Draws are extracted with \code{\link[rstan:extract]{rstan::extract()}} using its default settings, so
 warmup is excluded and chains are merged.
 }
+\section{API status}{
+
+This interface is provisional and may be changed or removed in a future
+release. It remains available in the current release.
+}
+
 \examples{
 \dontrun{
 # Given a fitted subject-level model returned by fit_mpt():

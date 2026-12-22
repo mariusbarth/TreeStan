@@ -39,6 +39,7 @@
 #' @return A data frame containing the grouping column and `rvar` columns for
 #'   visibility, conditioning, fitted conditioning, the regression residual,
 #'   and spike membership.
+#' @template api-status
 #' @export
 eiv_individual_rvars <- function(object) {
   if(!methods::is(object, "eiv_regression")) {
@@ -63,6 +64,16 @@ eiv_individual_rvars <- function(object) {
   out
 }
 
+#' Extract individual posterior spike probabilities
+#'
+#' Extract saved subject-specific probabilities of belonging to the spike
+#' component of a fitted zero-inflated EIV model.
+#' @param x An `eiv_regression` fit containing `p_spike_subject` draws.
+#' @param ... Reserved for additional arguments. Currently unused.
+#' @return A [posterior::rvar()] with additional class
+#'   `eiv_spike_probability`, with one probability per subject.
+#' @seealso [eiv_individual_rvars()], [plot.eiv_spike_probability()]
+#' @template api-status
 #' @export
 p_spike <- function(x, ...) {
   out <- .eiv_rvar(x, "p_spike_subject")
@@ -82,6 +93,7 @@ p_spike <- function(x, ...) {
 #' @param length_out Number of points in the automatically constructed grid.
 #' @return A data frame with numeric `visibility` and an `rvar` column named
 #'   `conditioning_mean`.
+#' @template api-status
 #' @export
 eiv_regression_rvars <- function(
   object

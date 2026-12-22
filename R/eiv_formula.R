@@ -9,6 +9,7 @@
 #' @param n Two factor levels, or the number 2.
 #' @param contrasts Whether to return contrasts rather than indicators.
 #' @param sparse Whether to return a sparse matrix.
+#' @template api-status
 #' @export
 contr_dprime <- function(n, contrasts = TRUE, sparse = FALSE) {
   out <- stats::contr.sum(n, contrasts = contrasts, sparse = sparse)
@@ -85,6 +86,7 @@ contr_dprime <- function(n, contrasts = TRUE, sparse = FALSE) {
 #' @param formula A two-sided measurement formula.
 #' @return A `parsed_eiv_formula` containing the component, response expressions,
 #'   named contrast columns, intercept flag and original formula.
+#' @template api-status
 #' @export
 parse_eiv_formula <- function(formula) {
   if(!inherits(formula, "formula") || length(formula) != 3L) {
@@ -170,6 +172,7 @@ parse_eiv_formula <- function(formula) {
 #' @return An `eiv_formula_frame` with the parsed formula, integer `k`/`n`,
 #'   a numeric `by` matrix whose columns identify the latent effects, and
 #'   `contrasts`, the level-to-contrast matrices indexed by latent effect.
+#' @template api-status
 #' @export
 eiv_formula_frame <- function(formula, data, row_id = seq_len(nrow(data))) {
   parsed <- parse_eiv_formula(formula)
